@@ -185,6 +185,35 @@ footer b{color:#fff}
 @media(max-width:900px){.fw{grid-template-columns:minmax(0,1fr)}.fw.rev .copy{order:0}.jump,.wg{grid-template-columns:repeat(2,minmax(0,1fr))}.art{min-height:360px}}
 @media(max-width:900px){.hero .wrap.stops{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.art{padding-top:52px}.jump{grid-template-columns:repeat(2,minmax(0,1fr))}.wg{grid-template-columns:minmax(0,1fr)}.rep{position:relative;right:auto;bottom:auto;margin-top:14px}.art{display:flex;flex-direction:column;align-items:center}}
+.hl{position:relative;white-space:nowrap;color:var(--yel)}
+.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.06em;height:.12em;background:var(--yel);border-radius:4px;transform-origin:left;animation:ul 1s .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ul{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.mq{background:#0d0f1a;color:#fff;overflow:hidden;padding:18px 0;border-block:1px solid #262a3d}
+.mqt{display:flex;gap:56px;width:max-content;animation:mq 30s linear infinite}
+.mqt span{font:800 clamp(20px,2.4vw,30px) Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:56px}
+.mqt span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--yel)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.facts{padding-block:clamp(36px,5vw,64px)}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fg div{border-radius:20px;padding:24px;background:var(--panel);border:1px solid var(--line)}
+.fg b{display:block;font:800 clamp(40px,5vw,64px)/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--co2)}
+.fg small{display:block;margin-top:8px;font-size:15px;color:var(--soft)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.art{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.art:hover{transform:translateY(-6px);box-shadow:0 30px 60px rgba(31,60,255,.25)}
+.bars i{transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.art.in .bars i{transform:scaleY(1)}.art.in .bars i:nth-child(2){transition-delay:.15s}.art.in .bars i:nth-child(3){transition-delay:.3s}.art.in .bars i:nth-child(4){transition-delay:.45s}
+.wk i{transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.art.in .wk i{transform:scaleX(1)}.art.in .wk:nth-child(3) i{transition-delay:.15s}.art.in .wk:nth-child(4) i{transition-delay:.3s}.art.in .wk:nth-child(5) i{transition-delay:.45s}
+.shot{animation:bob 6s ease-in-out infinite}.s2{animation-delay:-2s}.s3{animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.phone{animation:bob 7s ease-in-out infinite}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.plan{transition:transform .3s,box-shadow .3s}.plan:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(31,60,255,.15)}
+.rv:nth-child(2){transition-delay:.08s}.rv:nth-child(3){transition-delay:.16s}.rv:nth-child(4){transition-delay:.24s}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.mqt,.shot,.phone,.hl::after{animation:none}.bars i,.wk i{transform:none}}
+@media(max-width:900px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -196,7 +225,7 @@ footer b{color:#fff}
 
 <header class="hero band" id="top"><div class="wrap">
   <div>
-    <h1>Get found. Get chosen. Get busy.</h1>
+    <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
     <p class="lede">We build your website, set up your Google and social profiles, and run your ads on Facebook, Google and TikTok, so the people looking for what you sell actually find you.</p>
     <div class="cta"><a class="btn y" href="#contact">Book a free 15-minute call</a><a class="btn w" href="#prices">See prices</a></div>
     <ul class="ticks"><li>Fixed prices, shown up front</li><li>A real person reads every message and checks every build</li><li>Your site and accounts are in your name</li></ul>
@@ -216,22 +245,28 @@ footer b{color:#fff}
   <a href="#strategy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><strong>Strategy</strong>Who to reach, what to say and where to spend <em>See more →</em></a>
 </div></header>
 
+<div class="mq" aria-label="Platforms we work on"><div class="mqt"><span>Google Search</span><span>Google Maps</span><span>Facebook</span><span>Instagram</span><span>TikTok</span><span>WhatsApp</span><span>Your own website</span><span>Google Search</span><span>Google Maps</span><span>Facebook</span><span>Instagram</span><span>TikTok</span><span>WhatsApp</span><span>Your own website</span></div></div>
+
+<section class="facts band"><div class="wrap fg">
+  <div class="rv"><b><span class="cu" data-to="10">10</span></b><small>working days to go live</small></div>
+  <div class="rv"><b><span class="cu" data-to="3">3</span></b><small>ad channels: Facebook and Instagram, Google, TikTok</small></div>
+  <div class="rv"><b><span class="cu" data-to="15">15</span> min</b><small>free first call, no obligation</small></div>
+  <div class="rv"><b>£<span class="cu" data-to="0">0</span></b><small>of your ad budget passes through us</small></div>
+</div></section>
+
 <section class="band intro" id="services"><div class="wrap">
-  <div class="head"><h2>Four things we do. Each one done properly.</h2><p>Most small businesses don't need more marketing. They need the right pieces, joined up. Start with one, or hand us all four.</p></div>
-  <div class="jump">
-    <a href="#websites"><span>01</span>Websites</a><a href="#ads"><span>02</span>Ads that land</a><a href="#social"><span>03</span>Social media</a><a href="#strategy"><span>04</span>Strategy</a>
-  </div>
+  <div class="rv head"><h2>Four things we do. Each one done properly.</h2><p>Most small businesses don't need more marketing. They need the right pieces, joined up. Start with one, or hand us all four.</p></div>
 </div></section>
 
 <section class="feat band" id="websites"><div class="wrap fw">
-  <div class="copy">
+  <div class="rv copy">
     <span class="num">01 · Websites</span>
     <h2>A website that turns a visit into a phone call</h2>
     <p class="why"><b>Why it matters:</b> before anyone calls, books or buys, they look you up. Most do it on a phone, in seconds. If your site is slow, hard to read or hides your prices, they go back and pick the next name.</p>
     <ul class="get"><li>Phone-first design, built from your words and photos</li><li>Prices, phone number and a clear button at the top</li><li>Reviews and real photos where people decide</li><li>Google profile set up, so you show on Maps and search</li><li>On your own domain, in your name</li></ul>
     <p class="out">You get: a site that's live in 10 working days and easy for customers to say yes to.</p>
   </div>
-  <div class="art" aria-hidden="true">
+  <div class="rv art" aria-hidden="true">
     <div class="phone"><div class="scr">
       <div class="bar"></div>
       <div class="mh">Mobile dog grooming<br><small>Milton Keynes · from £35</small></div>
@@ -245,14 +280,14 @@ footer b{color:#fff}
 </div></section>
 
 <section class="feat band alt" id="ads"><div class="wrap fw rev">
-  <div class="copy">
+  <div class="rv copy">
     <span class="num">02 · Ads that land</span>
     <h2>Ads in front of the people ready to buy</h2>
     <p class="why"><b>Why it matters:</b> posting and hoping is slow. Paid ads put your offer in front of people in your area who are searching or scrolling right now. Done badly, they burn money. Done well, you can see what every pound brought back.</p>
     <ul class="get"><li>Facebook, Instagram, Google and TikTok</li><li>We plan the offer, make the video and choose who sees it</li><li>Ads send people to a page built to convert</li><li>Your budget goes straight to the platform, never through us</li><li>A plain monthly report: spent, clicks, enquiries</li></ul>
     <p class="out">You get: ads live within 10 working days, and numbers you can actually read.</p>
   </div>
-  <div class="art" aria-hidden="true">
+  <div class="rv art" aria-hidden="true">
     <div class="adcard">
       <div class="ah"><i></i><div><b>Your business</b><small>Sponsored</small></div></div>
       <div class="aimg"><img src="img/laura-ads.jpg" alt=""></div>
@@ -264,14 +299,14 @@ footer b{color:#fff}
 </div></section>
 
 <section class="feat band" id="social"><div class="wrap fw">
-  <div class="copy">
+  <div class="rv copy">
     <span class="num">03 · Social media</span>
     <h2>Show up every week, without finding the time</h2>
     <p class="why"><b>Why it matters:</b> people check your social pages to see if you're real, busy and worth trusting. A page that went quiet months ago makes them wonder. Steady posts and quick replies keep you front of mind.</p>
     <ul class="get"><li>Posts and short videos planned and made for you</li><li>Content written for your customers, not for other businesses</li><li>Comments and messages answered, in your voice</li><li>Accounts kept in your name</li><li>No bought followers, ever</li></ul>
     <p class="out">You get: 12 posts a month on 2 platforms on Presence, including 6 short videos.</p>
   </div>
-  <div class="art" aria-hidden="true">
+  <div class="rv art" aria-hidden="true">
     <div class="grid3"><img src="img/laura-cafe.jpg" alt=""><img src="img/laura-salon.jpg" alt=""><img src="img/laura-street.jpg" alt=""><img src="img/laura-market.jpg" alt=""><img src="img/laura-studio.jpg" alt=""><img src="img/laura-tree.jpg" alt=""></div>
     <div class="bub">"Do you cover Bletchley?" <small>Reply sent: "Yes, we do! Want a quote?"</small></div>
     <span class="lab">Concept</span>
@@ -279,14 +314,14 @@ footer b{color:#fff}
 </div></section>
 
 <section class="feat band alt" id="strategy"><div class="wrap fw rev">
-  <div class="copy">
+  <div class="rv copy">
     <span class="num">04 · Strategy</span>
     <h2>Know who to reach, what to say and where</h2>
     <p class="why"><b>Why it matters:</b> a great website and good ads still fail if they speak to the wrong people. Strategy is the plan behind everything: who your best customers are, what your competitors do, and where your money works hardest.</p>
     <ul class="get"><li>Audience and competitor research</li><li>The message that makes you the obvious choice</li><li>A launch plan for a new business or idea</li><li>Your first 30 days of content mapped out</li><li>Strategy calls every two weeks on Growth</li></ul>
     <p class="out">You get: a clear plan, so every pound and every post pulls the same way.</p>
   </div>
-  <div class="art" aria-hidden="true">
+  <div class="rv art" aria-hidden="true">
     <div class="plan30"><b>Your first 30 days</b>
       <div class="wk"><span>Week 1</span><i style="width:90%"></i><em>Research and message</em></div>
       <div class="wk"><span>Week 2</span><i style="width:70%"></i><em>Website and profiles</em></div>
@@ -299,7 +334,7 @@ footer b{color:#fff}
 
 <section class="band whyus"><div class="wrap">
   <h2>Why businesses pick Clairson</h2>
-  <div class="wg">
+  <div class="rv wg">
     <div><b>Prices on the page</b>No "call for a quote". You know the cost before we speak.</div>
     <div><b>Everything in your name</b>Your domain, site and accounts belong to you.</div>
     <div><b>Joined up</b>Website, ads, social and plan all pull the same way.</div>
@@ -317,17 +352,17 @@ footer b{color:#fff}
 </div></section>
 
 <section class="band" id="how"><div class="wrap">
-  <div class="head"><h2>Three steps. That's it.</h2><p>A one-page site needs about an hour of your time, mostly on calls.</p></div>
+  <div class="rv head"><h2>Three steps. That's it.</h2><p>A one-page site needs about an hour of your time, mostly on calls.</p></div>
   <div class="steps">
-    <div class="step"><div class="dot">1</div><h3>Think</h3><p>A free 15-minute call. We check who pays, what it costs to start and where your first customers will come from.</p></div>
-    <div class="step"><div class="dot">2</div><h3>Do</h3><p>We build from your words and photos, phone-first, and send a private preview link. One round of changes is included.</p></div>
-    <div class="step"><div class="dot">3</div><h3>Done</h3><p>You go live on your own domain with a 15-minute handover. Then we can run your ads and social media, or hand you the keys.</p></div>
+    <div class="rv step"><div class="dot">1</div><h3>Think</h3><p>A free 15-minute call. We check who pays, what it costs to start and where your first customers will come from.</p></div>
+    <div class="rv step"><div class="dot">2</div><h3>Do</h3><p>We build from your words and photos, phone-first, and send a private preview link. One round of changes is included.</p></div>
+    <div class="rv step"><div class="dot">3</div><h3>Done</h3><p>You go live on your own domain with a 15-minute handover. Then we can run your ads and social media, or hand you the keys.</p></div>
   </div>
   <p class="note">You pay the set-up fee to start. Your monthly fee begins once you're live.</p>
 </div></section>
 
 <section class="prices band" id="prices"><div class="wrap">
-  <div class="head"><h2>Two plans. Fewer clients, done properly.</h2><p>We take on a small number of new clients each month so every account gets real attention. Our fee pays for us to run your marketing; your ad budget goes straight to the platform, so you always see exactly what's spent. No VAT is added.</p></div>
+  <div class="rv head"><h2>Two plans. Fewer clients, done properly.</h2><p>We take on a small number of new clients each month so every account gets real attention. Our fee pays for us to run your marketing; your ad budget goes straight to the platform, so you always see exactly what's spent. No VAT is added.</p></div>
   <div class="plans" id="plans"></div>
   <div class="extra">
     <div><b>Your ad budget</b>Paid by you, straight to Facebook, Google or TikTok. We recommend at least £500 a month for Growth, and we never spend more than you agree.</div>
@@ -379,7 +414,7 @@ const plans=[
  {n:"Presence",f:"For businesses that want to look the part and stay front of mind.",p:"£795",set:"£995 to set up",w:"Live in 10 working days",i:["A website of up to five pages, hosted and kept up to date","Google profile and social profiles set up properly","12 posts a month on 2 platforms, including 6 short videos","Comments and messages answered for you","Monthly report and a 30-minute review call"]},
  {n:"Growth",f:"For businesses ready to be seen by new customers every day.",p:"£1,495",set:"£1,495 to set up",w:"Ads live within 10 working days",i:["Everything in Presence","Ads planned, built and run on up to 3 platforms: Facebook and Instagram, Google, TikTok","4 new ad videos and a fresh campaign every month","Landing page tested and improved for your ads","Strategy call every two weeks, with a named contact"],hi:1}
 ];
-document.getElementById('plans').innerHTML=plans.map(x=>`<article class="plan${x.hi?' hi':''}">${x.hi?'<span class="badge">Recommended</span>':''}<div><h3>${x.n}</h3><div class="for">${x.f}</div></div><div class="pr">${x.p}<small> a month</small></div><div class="when">${x.set} · ${x.w}</div><ul>${x.i.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn ${x.hi?'k':'y'}" href="#contact">Start with ${x.n}</a></article>`).join('');
+document.getElementById('plans').innerHTML=plans.map(x=>`<article class="rv plan${x.hi?' hi':''}">${x.hi?'<span class="badge">Recommended</span>':''}<div><h3>${x.n}</h3><div class="for">${x.f}</div></div><div class="pr">${x.p}<small> a month</small></div><div class="when">${x.set} · ${x.w}</div><ul>${x.i.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn ${x.hi?'k':'y'}" href="#contact">Start with ${x.n}</a></article>`).join('');
 const qa=[
  ["Are you a real person?","No, I'm Laura, an AI guide. I'm here for quick answers. A real person on the team reads every message you send and does every build."],
  ["How fast can I go live?","Your website and profiles are live within 10 working days, and on Growth your first ads go live in the same window."],
@@ -403,6 +438,8 @@ document.getElementById('faqs').innerHTML=faqs.map(f=>`<details><summary>${f[0]}
 const f=document.getElementById('f');
 f.addEventListener('submit',e=>{e.preventDefault();const v=id=>document.getElementById(id).value;const b='What I sell or my idea: '+v('idea')+'\nWhat I need: '+v('need')+'\nName: '+v('nm')+'\nEmail: '+v('em');location.href='mailto:clairson.uk@gmail.com?subject='+encodeURIComponent('Free 15-minute call, '+v('nm'))+'&body='+encodeURIComponent(b);document.getElementById('sent').style.display='block'});
 }
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');t.querySelectorAll('.cu').forEach(c=>{const to=+c.dataset.to;if(!to||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let st=null;const f=ts=>{st??=ts;const k=Math.min(1,(ts-st)/1200);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};c.textContent=0;requestAnimationFrame(f)});io.unobserve(t)}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));}
 </script>
 </body>
 </html>

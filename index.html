@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear Path redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a local studio's website, warm, confident, plain-spoken
+   IDEA a route sign: every business walks one clear path, idea to found to chosen
+   PICTURE Laura in real scenes on a cobalt field, a bold yellow route line threading the stops
+   COLOUR cobalt #1f3cff dominant, white, ink #0d0f1a, sign yellow #ffd43b accent; night ink ground
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: hero band, cobalt full-bleed, title top-left, photo strip right with route; phone: title, photos, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1a);--ink:light-dark(#0d0f1a,#f3f4f8);--soft:light-dark(#4a4f63,#b4b8c8);--line:light-dark(#e3e5ee,#262a3d);--panel:light-dark(#f4f5fa,#161a2b);--co:#1f3cff;--co2:light-dark(#1f3cff,#4f66ff);--yel:#ffd43b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.prev{background:var(--yel);color:#0d0f1a;font-size:14px;text-align:center;padding:8px 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--co);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font:800 22px Archivo,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo svg{width:30px;height:30px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:500;font-size:15px;opacity:.9}
+nav .links a:hover{opacity:1;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:inherit}
+.btn.y{background:var(--yel);color:#0d0f1a}
+.btn.w{border-color:#fff;color:#fff;background:transparent}
+.btn.k{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hero{background:var(--co);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,68px);font-weight:800}
+.hero p.lede{font-size:19px;margin:20px 0 26px;max-width:32em;color:#e4e8ff}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.ticks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:8px;font-size:15px;color:#e4e8ff}
+.ticks li{display:flex;gap:10px;align-items:baseline}
+.ticks li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--yel);transform:translateY(1px)}
+.route{position:relative;height:clamp(420px,46vw,560px)}
+.route svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shot{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(5,10,60,.35);border:4px solid #fff;background:#0d0f1a}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot span{position:absolute;left:10px;bottom:10px;background:#0d0f1a;color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.s1{left:0;top:6%;width:30%;aspect-ratio:3/4}
+.s2{left:34%;top:28%;width:31%;aspect-ratio:3/4}
+.s3{right:0;top:0;width:31%;aspect-ratio:3/4}
+.ai{position:absolute;right:0;bottom:0;background:#fff;color:#0d0f1a;border-radius:14px;padding:12px 14px;font-size:14px;max-width:270px;box-shadow:0 10px 30px rgba(5,10,60,.3)}
+.ai b{display:block;font-size:15px}
+.stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.25);margin-top:clamp(28px,4vw,48px);padding-top:18px}
+.stops div{padding-right:14px;font-size:14px;color:#e4e8ff}
+.stops strong{display:block;color:#fff;font:700 17px Archivo,sans-serif;margin-bottom:2px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:36px}
+.head p{color:var(--soft);font-size:17px}
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--co);display:grid;place-items:center}
+.card .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card p{color:var(--soft);font-size:15px}
+.card ul{margin:4px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+.xmas{background:#0d0f1a;color:#fff}
+.xmas .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:center}
+.xmas p{color:#c9cde0;font-size:17px;margin:14px 0 22px;max-width:34em}
+.xmas .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xmas .pics img{border-radius:14px;aspect-ratio:4/5;object-fit:cover;width:100%;border:3px solid var(--yel)}
+.xmas h2 em{font-style:normal;color:var(--yel)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;position:relative}
+.steps::before{content:"";position:absolute;left:24px;right:24px;top:23px;height:6px;background:var(--yel);border-radius:3px}
+.step{position:relative;padding-right:24px}
+.dot{width:52px;height:52px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;font:800 20px Archivo,sans-serif;border:5px solid var(--bg);position:relative}
+.step h3{margin:16px 0 8px;font-size:24px}
+.step p{color:var(--soft)}
+.note{margin-top:28px;color:var(--soft);font-size:15px}
+.prices{background:var(--panel)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:980px}
+.plan{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:12px;position:relative}
+.badge{position:absolute;top:-13px;right:22px;background:var(--yel);color:#0d0f1a;font-weight:600;font-size:13px;padding:4px 12px;border-radius:999px}
+.plan .for{font-size:15px}
+.plan .pr{font-size:48px}
+.plan.hi{border:2px solid var(--co2)}
+.plan .for{font-size:14px;color:var(--soft)}
+.plan .pr{font:800 38px Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.plan .pr small{font:500 15px Inter,sans-serif;color:var(--soft)}
+.plan .when{font-size:14px;font-weight:600;color:var(--co2)}
+.plan ul{margin:0;padding-left:18px;font-size:15px;display:grid;gap:4px;flex:1}
+.plan .btn{width:100%}
+.extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.extra div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px}
+.extra b{display:block;font-size:16px}
+.laura{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.laura .ph{position:relative}
+.laura .ph img{border-radius:20px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.tag{position:absolute;left:14px;top:14px;background:var(--yel);color:#0d0f1a;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px}
+.laura p{color:var(--soft);font-size:17px;margin-top:16px}
+.chat{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.qs{display:flex;flex-wrap:wrap;gap:8px}
+.qs button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.qs button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+.ans{margin-top:14px;display:flex;gap:12px;align-items:flex-start}
+.ans img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.ans div{background:var(--bg);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:15px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{font:700 18px Archivo,sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--co2)}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{color:var(--soft);margin-top:10px;max-width:60em}
+.faqw{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,56px)}
+.contact{background:var(--co);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
+.contact p{color:#e4e8ff;font-size:17px;margin-top:14px}
+form{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,28px);display:grid;gap:14px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input,select,textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sent{display:none;background:var(--panel);border-radius:12px;padding:14px;font-size:15px}
+footer{background:#0d0f1a;color:#b4b8c8;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer b{color:#fff}
+@media(prefers-reduced-motion:no-preference){.route .p1{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.2s ease-out .3s forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+@media(max-width:900px){.svc,.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap,.xmas .wrap,.laura,.contact .wrap,.faqw{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}.route{height:clamp(380px,80vw,520px)}}
+@media(max-width:600px){nav .links{display:none}.svc,.plans,.extra,.steps,.stops{grid-template-columns:minmax(0,1fr)}.steps{gap:24px}.steps::before{left:23px;right:auto;top:24px;bottom:24px;width:6px;height:auto}.step{padding-left:70px;padding-right:0}.dot{position:absolute;left:0;top:0}.step h3{margin-top:10px}.stops{gap:14px}.row2{grid-template-columns:minmax(0,1fr)}.ai{position:relative;max-width:none;margin-top:12px}.route{height:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.route .shot{position:relative;inset:auto;width:auto}.route svg.path{display:none}}
+</style>
+</head>
+<body>
+<div class="prev">Design preview for Isreal and Kwaku, 29 Nov 2026. Not the live site.</div>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#fff"/><path d="M7 23 C 12 17, 10 11, 16 9 S 22 8, 24 6" stroke="#1f3cff" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="24" cy="6" r="2.6" fill="#ffd43b"/></svg>Clear Path</a>
+  <div class="links"><a href="#services">Services</a><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#laura">Laura</a><a href="#faq">Questions</a></div>
+  <a class="btn y" href="#contact">Book a free call</a>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>Get found. Get chosen. Get busy.</h1>
+    <p class="lede">We build your website, set up your Google and social profiles, and run your ads on Facebook, Google and TikTok, so the people looking for what you sell actually find you.</p>
+    <div class="cta"><a class="btn y" href="#contact">Book a free 15-minute call</a><a class="btn w" href="#prices">See prices</a></div>
+    <ul class="ticks"><li>Fixed prices, shown up front</li><li>A real person reads every message and checks every build</li><li>Your site and accounts are in your name</li></ul>
+  </div>
+  <div class="route" aria-label="Laura, our AI guide, in three scenes from our videos">
+    <svg class="path" viewBox="0 0 700 520" preserveAspectRatio="none" aria-hidden="true"><path class="p1" d="M40 470 C 140 440, 150 330, 250 330 S 380 420, 470 300 S 560 120, 680 60" fill="none" stroke="#ffd43b" stroke-width="10" stroke-linecap="round"/></svg>
+    <figure class="shot s1" style="margin:0"><img src="img/laura-street.jpg" alt="Laura, our AI guide, on a London street at dusk"><span>Idea</span></figure>
+    <figure class="shot s2" style="margin:0"><img src="img/laura-studio.jpg" alt="Laura beside a screen of search results"><span>Found</span></figure>
+    <figure class="shot s3" style="margin:0"><img src="img/laura-cafe.jpg" alt="Laura at a cafe table with a laptop"><span>Chosen</span></figure>
+    <div class="ai"><b>Meet Laura, our AI guide</b>She's AI, and she's in every video. A person on our team reads every message and does every build.</div>
+  </div>
+</div>
+<div class="wrap stops">
+  <div><strong>Websites</strong>One page to five, live in days</div>
+  <div><strong>Ads</strong>Facebook, Google, TikTok</div>
+  <div><strong>Social media</strong>Posts, videos and replies</div>
+  <div><strong>Strategy</strong>Who to reach, and how</div>
+</div></header>
+
+<section class="band" id="services"><div class="wrap">
+  <div class="head"><h2>Everything a business needs to be seen online</h2><p>Start with one piece or hand us the lot. Every job begins with a short check of who your customers are and where they look.</p></div>
+  <div class="svc">
+    <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div><h3>Websites</h3><p>Phone-first sites built from your words and photos, on your own domain.</p><ul><li>Prices and phone number up top</li><li>Reviews and photos where they count</li><li>Google profile set up</li></ul></article>
+    <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18V8l12-4v18L4 18zM16 9h3a2 2 0 0 1 0 6h-3"/></svg></div><h3>Ads that land</h3><p>We plan, build and run your ads on Facebook, Instagram, Google and TikTok.</p><ul><li>The offer, the video, who sees it</li><li>Ad spend paid by you, straight to the platform</li><li>Plain monthly report</li></ul></article>
+    <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6h4M9 12l2 2 4-4"/></svg></div><h3>Social media</h3><p>Posts, short videos and replies, planned and handled for you.</p><ul><li>Content made for your customers</li><li>Accounts kept in your name</li><li>No bought followers, ever</li></ul></article>
+    <article class="card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div><h3>Strategy</h3><p>Who to reach, what to say and where, checked against your competitors.</p><ul><li>Audience and competitor research</li><li>Launch plan for new ideas</li><li>First 30 days of content</li></ul></article>
+  </div>
+</div></section>
+
+<section class="xmas band"><div class="wrap">
+  <div>
+    <h2>It's not too late to start your <em>Christmas campaign</em></h2>
+    <p>Your customers are scrolling right now. We'll build the offer, make the video and choose who sees it, then run it on Facebook, Google and TikTok until New Year.</p>
+    <a class="btn y" href="#contact">Message us "Christmas"</a>
+  </div>
+  <div class="pics"><img src="img/laura-market.jpg" alt="Laura at a Christmas market at night"><img src="img/laura-tree.jpg" alt="Laura by a Christmas tree holding a mug"></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <div class="head"><h2>Three steps. That's it.</h2><p>A one-page site needs about an hour of your time, mostly on calls.</p></div>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><h3>Think</h3><p>A free 15-minute call. We check who pays, what it costs to start and where your first customers will come from.</p></div>
+    <div class="step"><div class="dot">2</div><h3>Do</h3><p>We build from your words and photos, phone-first, and send a private preview link. One round of changes is included.</p></div>
+    <div class="step"><div class="dot">3</div><h3>Done</h3><p>You go live on your own domain with a 15-minute handover. Then we can run your ads and social media, or hand you the keys.</p></div>
+  </div>
+  <p class="note">You pay the set-up fee to start. Your monthly fee begins once you're live.</p>
+</div></section>
+
+<section class="prices band" id="prices"><div class="wrap">
+  <div class="head"><h2>Two plans. Fewer clients, done properly.</h2><p>We take on a small number of new clients each month so every account gets real attention. Our fee pays for us to run your marketing; your ad budget goes straight to the platform, so you always see exactly what's spent. No VAT is added.</p></div>
+  <div class="plans" id="plans"></div>
+  <div class="extra">
+    <div><b>Your ad budget</b>Paid by you, straight to Facebook, Google or TikTok. We recommend at least £500 a month for Growth, and we never spend more than you agree.</div>
+    <div><b>Founding clients</b>Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results.</div>
+    <div><b>Simple terms</b>3 months to start, then month to month with 30 days' notice. Your website and accounts stay in your name. Just need a website? Ask on your free call.</div>
+  </div>
+</div></section>
+
+<section class="band" id="laura"><div class="wrap laura">
+  <div class="ph"><img src="img/laura-ads.jpg" alt="Laura, our AI guide, in the studio"><span class="tag">AI guide</span></div>
+  <div>
+    <h2>Hi, I'm Laura. I'm the AI on the team.</h2>
+    <p>I front our videos, explain marketing in plain words and answer your first questions. I'm an AI, not a person. Real people on our team read every message and do every build.</p>
+    <div class="chat">
+      <div class="qs" id="qs"></div>
+      <div class="ans"><img src="img/laura-salon.jpg" alt=""><div id="ans" aria-live="polite"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band faq" id="faq" style="background:var(--panel)"><div class="wrap faqw">
+  <h2>Questions people ask</h2>
+  <div id="faqs"></div>
+</div></section>
+
+<section class="contact band" id="contact"><div class="wrap">
+  <div>
+    <h2>Tell us what you sell</h2>
+    <p>We'll reply within one working day with a link for a free 15-minute video call. No obligation, no app needed.</p>
+    <p>Prefer email? clearpathcustomer@outlook.com</p>
+  </div>
+  <form id="f" novalidate>
+    <label for="idea">What do you sell, or what's your idea?<textarea id="idea" placeholder="For example: mobile dog grooming in Milton Keynes"></textarea></label>
+    <label for="need">What do you need?<select id="need"><option>Not sure yet</option><option>A website</option><option>Ads on Facebook, Google or TikTok</option><option>Social media management</option><option>A Christmas campaign</option><option>All of it</option></select></label>
+    <div class="row2"><label for="nm">Your name<input id="nm" autocomplete="name"></label><label for="em">Email<input id="em" type="email" autocomplete="email"></label></div>
+    <button class="btn k" type="submit">Send to Clear Path</button>
+    <div class="sent" id="sent" role="status">This is a design preview, so nothing was sent. On the live site this goes straight to our inbox.</div>
+  </form>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span><b>Clear Path</b> · Websites, ads and social media for UK businesses · Milton Keynes, working anywhere in the UK by video call</span>
+  <span>Laura is an AI guide. No cookies, no tracking.</span>
+</div></footer>
+
+<script>
+{
+const plans=[
+ {n:"Presence",f:"For businesses that want to look the part and stay front of mind.",p:"£795",set:"£995 to set up",w:"Live in 10 working days",i:["A website of up to five pages, hosted and kept up to date","Google profile and social profiles set up properly","12 posts a month on 2 platforms, including 6 short videos","Comments and messages answered for you","Monthly report and a 30-minute review call"]},
+ {n:"Growth",f:"For businesses ready to be seen by new customers every day.",p:"£1,495",set:"£1,495 to set up",w:"Ads live within 10 working days",i:["Everything in Presence","Ads planned, built and run on up to 3 platforms: Facebook and Instagram, Google, TikTok","4 new ad videos and a fresh campaign every month","Landing page tested and improved for your ads","Strategy call every two weeks, with a named contact"],hi:1}
+];
+document.getElementById('plans').innerHTML=plans.map(x=>`<article class="plan${x.hi?' hi':''}">${x.hi?'<span class="badge">Recommended</span>':''}<div><h3>${x.n}</h3><div class="for">${x.f}</div></div><div class="pr">${x.p}<small> a month</small></div><div class="when">${x.set} · ${x.w}</div><ul>${x.i.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn ${x.hi?'k':'y'}" href="#contact">Start with ${x.n}</a></article>`).join('');
+const qa=[
+ ["Are you a real person?","No, I'm Laura, an AI guide. I'm here for quick answers. A real person on the team reads every message you send and does every build."],
+ ["How fast can I go live?","Your website and profiles are live within 10 working days, and on Growth your first ads go live in the same window."],
+ ["Who pays for the ads?","You pay the platform directly, from your own ad account, so you always see exactly what's spent. Our fee for running them is separate."],
+ ["Who owns my site?","You do, once it's paid for. The domain, the site and your social and ad accounts are all set up in your name."],
+ ["What do I need to send?","A few lines about what you sell, your prices, some photos if you have them, and about an hour for calls."]
+];
+const qs=document.getElementById('qs'),ans=document.getElementById('ans');
+qs.innerHTML=qa.map((q,i)=>`<button type="button" id="q${i}" aria-pressed="${i===0}">${q[0]}</button>`).join('');
+const pick=i=>{qs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));ans.textContent=qa[i][1]};
+qs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1))});
+pick(0);
+const faqs=[
+ ["Do you promise more customers?","No one honestly can. We build things that make it easy for people to find and choose you, run them carefully, and show you the real numbers every month."],
+ ["How does paying work?","The set-up fee is paid before we start. Your monthly fee begins once you're live and is paid at the start of each month. Invoices are due within 7 days."],
+ ["Can I just have ads, without a website?","Yes. We'll check where your ads will send people first, because ads that land on a page with no prices or phone number waste money."],
+ ["Can I cancel?","If you're buying as a consumer you can cancel within 14 days. Monthly services like Care can be cancelled any time by email."],
+ ["Do you work outside Milton Keynes?","Yes, anywhere in the UK. Everything happens over video calls and email."]
+];
+document.getElementById('faqs').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+const f=document.getElementById('f');
+f.addEventListener('submit',e=>{e.preventDefault();document.getElementById('sent').style.display='block'});
+}
+</script>
+</body>
+</html>

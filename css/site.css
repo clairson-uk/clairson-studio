@@ -182,7 +182,7 @@ a{color:inherit}
 .tier h3{font-size:24px}
 .tier .for{font-size:14px;color:var(--soft);min-height:3em}
 .tier.hi .for,.tier.dark .for{color:#d5d9ee}
-.tier .pr{font:800 44px/1 Archivo,sans-serif;letter-spacing:-.03em}
+.tier .pr{font:800 clamp(32px,2.8vw,42px)/1 Archivo,sans-serif;letter-spacing:-.03em;white-space:nowrap}
 .tier .pr small{font:500 15px Inter,sans-serif;opacity:.75;letter-spacing:0}
 .tier .set{font-size:14px;font-weight:600;color:var(--co)}
 .tier.hi .set,.tier.dark .set{color:var(--yel)}

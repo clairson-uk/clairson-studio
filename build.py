@@ -1,8 +1,9 @@
 # Builds every page of www.clairson.co.uk from one place, so the header, footer, prices and wording stay consistent.
 # Run: python3 build.py   (writes index.html and the folder pages)
-import json, os, html as H
+import json, os, hashlib, html as H
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+VER = hashlib.md5(open(os.path.join(ROOT,"css/site.css"),"rb").read()+open(os.path.join(ROOT,"js/site.js"),"rb").read()).hexdigest()[:8]  # busts browser cache when styles change
 EMAIL = "clairson.uk@gmail.com"
 
 I = {  # line icons
@@ -72,7 +73,7 @@ def page(path, title, desc, body, cur=""):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%231f3cff'/%3E%3Cpath d='M7 23 C 12 17, 10 11, 16 9 S 22 8, 24 6' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='6' r='2.6' fill='%23ffd43b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css?v={VER}">
 </head>
 <body>
 {header(cur)}
@@ -80,7 +81,7 @@ def page(path, title, desc, body, cur=""):
 {body}
 </main>
 {FOOT}
-<script src="/js/site.js" defer></script>
+<script src="/js/site.js?v={VER}" defer></script>
 </body>
 </html>
 '''

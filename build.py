@@ -1,0 +1,440 @@
+# Builds every page of www.clairson.co.uk from one place, so the header, footer, prices and wording stay consistent.
+# Run: python3 build.py   (writes index.html and the folder pages)
+import json, os, html as H
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+EMAIL = "clairson.uk@gmail.com"
+
+I = {  # line icons
+ "web": '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/>',
+ "ads": '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
+ "social": '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6h4M9 12l2 2 4-4"/>',
+ "strategy": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ "phone": '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+ "pin": '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ "star": '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ "key": '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+ "chart": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ "chat": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+ "video": '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ "target": '<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+ "search": '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-5-6.7"/>',
+ "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+ "layers": '<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+ "check": '<path d="M5 12l5 5L20 7"/>',
+}
+def ic(k, y=False): return f'<span class="ic{" y" if y else ""}"><svg viewBox="0 0 24 24" aria-hidden="true">{I[k]}</svg></span>'
+AR = '<span class="ar" aria-hidden="true">→</span>'
+LOGO = '<svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#1f3cff"/><path d="M7 23 C 12 17, 10 11, 16 9 S 22 8, 24 6" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="24" cy="6" r="2.6" fill="#ffd43b"/></svg>'
+
+SERV = [
+ ("websites", "Websites", "web", "Phone-first sites that turn a visit into a call."),
+ ("ads", "Ads that land", "ads", "Facebook, Instagram, Google and TikTok ads, run for you."),
+ ("social-media", "Social media", "social", "Posts, short videos and replies, handled every week."),
+ ("strategy", "Strategy", "strategy", "Who to reach, what to say and where to spend."),
+]
+
+def header(cur):
+    sub = "".join(f'<a href="/{s}/">{ic(i)}<span><b>{n}</b><small>{d}</small></span></a>' for s, n, i, d in SERV)
+    def a(href, label): return f'<a href="{href}"{" aria-current=page" if cur == href else ""}>{label}</a>'
+    mob = "".join(f'<a href="/{s}/">{n}</a>' for s, n, _, _ in SERV)
+    return f'''<header class="top"><div class="wrap">
+  <a class="logo" href="/">{LOGO}Clairson</a>
+  <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
+  {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}</nav>
+  <a class="btn y" href="/contact/">Book a free call {AR}</a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</div></header>
+<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a class="btn y" href="/contact/">Book a free call {AR}</a></nav>'''
+
+FOOT = f'''<footer><div class="wrap fgrid">
+  <div><a class="logo" href="/">{LOGO}Clairson</a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
+  <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
+  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+  <div><h4>Talk to us</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact/">Book a free 15-minute call</a></li><li><a href="/privacy/">Privacy notice</a></li></ul></div>
+</div><div class="wrap fbot"><span>© 2026 Clairson. Run by Isreal Jackson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
+
+def page(path, title, desc, body, cur=""):
+    canon = "https://www.clairson.co.uk" + path
+    out = f'''<!DOCTYPE html>
+<html lang="en-GB" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{H.escape(desc)}">
+<link rel="canonical" href="{canon}">
+<meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="https://www.clairson.co.uk/img/work/svc-websites.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#1f3cff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%231f3cff'/%3E%3Cpath d='M7 23 C 12 17, 10 11, 16 9 S 22 8, 24 6' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='6' r='2.6' fill='%23ffd43b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+{header(cur)}
+<main>
+{body}
+</main>
+{FOOT}
+<script src="/js/site.js" defer></script>
+</body>
+</html>
+'''
+    d = os.path.join(ROOT, path.strip("/"))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w").write(out)
+
+# ---------- shared blocks ----------
+def cta(h="Let's get you found.", p="Tell us what you sell. We'll reply within one working day with a link for a free 15-minute video call. No obligation, no app needed.", need=""):
+    q = f"?need={need}" if need else ""
+    return f'''<section class="band"><div class="wrap"><div class="cta rv"><div><h2>{h}</h2><p class="lede">{p}</p></div>
+<div class="row"><a class="btn y" href="/contact/{q}">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div></div></section>'''
+
+def faq_html(items):
+    return "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
+
+def steps(items, n=None):
+    n = n or len(items)
+    return f'<div class="steps" style="--n:{n}">' + "".join(f'<div class="st rv d{min(i,3)}"><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(items)) + '</div>'
+
+def feats(items):
+    return '<div class="feat">' + "".join(f'<div class="card rv d{i%3}">{ic(k)}<h3>{h}</h3><p>{p}</p></div>' for i, (k, h, p) in enumerate(items)) + '</div>'
+
+MARQ = '<div class="mq" aria-label="Where we put your business"><div class="mqt">' + "".join(f"<span>{x}</span>" for x in ["Google Search", "Google Maps", "Facebook", "Instagram", "TikTok", "WhatsApp", "Your own website"] * 2) + "</div></div>"
+
+# ---------- prices (match the live offer, 30 Nov 2026) ----------
+TIERS = [
+ dict(n="Free call", pr="£0", per="", set="15 minutes, by video", for_="For anyone thinking about a website, ads or social media.", cls="",
+      groups=[("What happens", ["We look at where you are now: your website, Google profile and social pages", "We tell you what we'd do first, and what it would cost", "No obligation and no pushy follow-up", "No app needed, just a link"])],
+      btn=("Book a free call", "/contact/?need=Not sure yet", "o")),
+ dict(n="Presence", pr="£795", per=" a month", set="£995 to set up · live in 10 working days", for_="For businesses that want to look the part and be easy to find.", cls="",
+      groups=[("Your website", ["Up to five pages, built for phones first", "Hosted and kept up to date for you", "On your own domain, in your name"]),
+              ("Getting found", ["Google Business Profile set up properly", "Your social profiles set up to match"]),
+              ("Social media", ["12 posts a month on 2 platforms", "6 of them short videos", "Comments and messages answered for you"]),
+              ("Every month", ["A plain-English summary of what we did and what came in", "A 30-minute review call"])],
+      btn=("Choose Presence", "/contact/?need=Presence", "y")),
+ dict(n="Growth", pr="£1,495", per=" a month", set="£1,495 to set up · ads live in 10 working days", for_="For businesses ready to win new customers every week.", cls="hi", badge="Recommended",
+      groups=[("Everything in Presence, plus", []),
+              ("Ads", ["Ads planned, built and run on up to 3 platforms: Facebook and Instagram, Google, TikTok", "4 new ad videos and a fresh campaign every month", "A landing page tested and improved for your ads"]),
+              ("Support", ["A strategy call every two weeks", "One named contact who knows your business"])],
+      btn=("Choose Growth", "/contact/?need=Growth", "y")),
+ dict(n="Custom", pr="Let's talk", per="", set="Priced after a free call", for_="For a website on its own, a big launch, more locations or something different.", cls="dark",
+      groups=[("We can build", ["A website on its own, ads on their own or social on its own", "More platforms, more posts, more videos", "A launch plan for a new business or idea", "A plan shaped around your goals and budget"])],
+      btn=("Talk to us", "/contact/?need=Something custom", "y")),
+]
+def tiers_html():
+    out = '<div class="tiers">'
+    for i, t in enumerate(TIERS):
+        g = "".join((f'<h4>{h}</h4>' + (f'<ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul>' if xs else '')) for h, xs in t["groups"])
+        badge = f'<span class="badge">{t["badge"]}</span>' if t.get("badge") else ""
+        b, href, k = t["btn"]
+        out += f'''<article class="tier {t["cls"]} rv d{i}">{badge}<h3>{t["n"]}</h3><p class="for">{t["for_"]}</p><div class="pr">{t["pr"]}<small>{t["per"]}</small></div><div class="set">{t["set"]}</div><hr>{g}<div class="fill"></div><a class="btn {k}" href="{href}">{b} {AR}</a></article>'''
+    return out + '</div>'
+PRICE_NOTES = '''<div class="g3" style="margin-top:20px">
+<div class="card rv"><h3>Your ad budget</h3><p>Paid by you, straight to Facebook, Google or TikTok, so you see every pound. We recommend at least £500 a month on Growth, and we never spend more than you agree.</p></div>
+<div class="card rv d1"><h3>Founding clients</h3><p>Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results.</p></div>
+<div class="card rv d2"><h3>Simple terms</h3><p>3 months to start, then month to month with 30 days' notice. No VAT is added. Your website and accounts stay in your name.</p></div></div>'''
+
+# ---------- FAQ bank ----------
+FAQ = {
+ "Getting started": [
+  ("What happens on the free call?", "It's 15 minutes by video, with a link we send you. We ask what you sell, who buys it and where you are now. Then we tell you what we'd do first and what it would cost. No obligation."),
+  ("How fast can I go live?", "Your website and profiles go live within 10 working days. On Growth, your first ads go live in the same window."),
+  ("What do I need to send you?", "A few lines about what you sell, your prices, some photos if you have them, and about an hour of your time for calls. We do the rest."),
+  ("Do you work outside Milton Keynes?", "Yes, anywhere in the UK. Everything happens over video calls and email."),
+ ],
+ "Prices and paying": [
+  ("How does paying work?", "The set-up fee is paid before we start. Your monthly fee begins once you're live and is paid at the start of each month. Invoices are due within 7 days."),
+  ("Is VAT added?", "No. The prices you see are the prices you pay."),
+  ("Who pays for the ads?", "You pay the platform directly, from your own ad account, so you always see exactly what's spent. Our fee for running them is separate."),
+  ("How much should I spend on ads?", "On Growth we recommend at least £500 a month, paid to the platform. We agree the amount with you first and never spend more."),
+  ("Is there an offer for early clients?", "Yes. Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results."),
+ ],
+ "Websites": [
+  ("Can I just have a website?", "Yes. Choose Custom or ask on your free call and we'll quote it."),
+  ("Who owns my website?", "You do, once it's paid for. The domain, the site and your social and ad accounts are all set up in your name."),
+  ("Do you keep it up to date?", "Yes. On Presence and Growth your site is hosted and kept up to date as part of the monthly fee. Tell us what needs changing and we handle it."),
+ ],
+ "Ads": [
+  ("Can I have ads without a new website?", "Yes. We'll check where your ads will send people first, because ads that land on a page with no prices or phone number waste money."),
+  ("Which platforms do you run ads on?", "Facebook and Instagram, Google and TikTok. On Growth we run up to three, chosen with you based on where your customers are."),
+  ("Do you promise more customers?", "No one honestly can. We build things that make it easy for people to find and choose you, run them carefully, and show you the real numbers every month."),
+ ],
+ "Social media": [
+  ("Which platforms do you post on?", "Presence covers two platforms. We choose them with you, based on where your customers spend their time."),
+  ("Do you reply to comments and messages?", "Yes, comments and messages are answered for you, in your voice. Anything that needs you, we pass straight on."),
+  ("Do you buy followers?", "Never. Bought followers don't buy anything from you."),
+ ],
+ "Contracts and ownership": [
+  ("How long is the contract?", "3 months to start, then month to month with 30 days' notice."),
+  ("Can I cancel?", "If you're buying as a consumer you can cancel within 14 days. After the first 3 months, plans run month to month and you can cancel with 30 days' notice by email."),
+  ("What happens to my accounts if I leave?", "They're yours. Your domain, website and social and ad accounts are in your name from day one."),
+ ],
+ "Laura and AI": [
+  ("Is Laura a real person?", "No. Laura is our AI guide. She presents our videos and answers quick questions. A real person reads every message and checks every build."),
+  ("Do you use AI?", "Yes, to work faster on drafts, ideas and checks. A person on our team checks everything before it reaches you or your customers."),
+ ],
+}
+
+# ---------- HOME ----------
+qa = [["Are you a real person?", "No, I'm Laura, an AI guide. I'm here for quick answers. A real person on the team reads every message you send and checks every build."],
+      ["How fast can I go live?", "Your website and profiles are live within 10 working days, and on Growth your first ads go live in the same window."],
+      ["Who pays for the ads?", "You pay the platform directly, from your own ad account, so you always see exactly what's spent. Our fee for running them is separate."],
+      ["Who owns my site?", "You do, once it's paid for. The domain, the site and your social and ad accounts are all set up in your name."],
+      ["What do I need to send?", "A few lines about what you sell, your prices, some photos if you have them, and about an hour for calls."]]
+
+svc_tiles = "".join(f'''<a class="rv d{i%2}" href="/{s}/"><div class="pic"><img src="/img/work/svc-{'social' if s=='social-media' else s}.jpg" alt="Concept example of our {n.lower()} work" loading="lazy"><span class="tagc">Concept</span></div>
+<div class="tx"><span class="n">0{i+1}</span><h3>{n}</h3><p>{d}</p><span class="go">Explore {n.lower()} {AR}</span></div></a>''' for i, (s, n, _, d) in enumerate(SERV))
+
+home = f'''<section class="hero band"><div class="wrap">
+ <div>
+  <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
+  <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
+  <div class="row"><a class="btn y" href="/contact/">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
+  <ul class="ticks"><li>Prices on the page, no "call for a quote"</li><li>A real person checks every build and reads every message</li><li>Your website and accounts are in your name</li></ul>
+ </div>
+ <div class="stage" aria-label="Concept websites we designed">
+  <div class="dev lap swap"><span class="tagc">Concept</span><img class="on" src="/img/work/plumb.jpg" alt="Concept website for a plumber"><img src="/img/work/barber.jpg" alt="Concept website for a barber"><img src="/img/work/cafe.jpg" alt="Concept website for a café"><img src="/img/work/groom.jpg" alt="Concept website for a dog groomer"></div>
+  <div class="dev ph swap"><img class="on" src="/img/work/groom-m.jpg" alt="The dog groomer concept on a phone"><img src="/img/work/plumb-m.jpg" alt=""><img src="/img/work/barber-m.jpg" alt=""><img src="/img/work/cafe-m.jpg" alt=""></div>
+  <div class="chip c1"><i></i>Built for phones first</div>
+  <div class="chip c2">{ic("ads",True)}Ads that land on a page that sells</div>
+ </div>
+</div></section>
+{MARQ}
+<section class="band tight"><div class="wrap facts">
+ <div class="rv"><b><span class="cu" data-to="10">10</span></b><small>working days to go live</small></div>
+ <div class="rv d1"><b><span class="cu" data-to="4">4</span></b><small>services, joined up by one plan</small></div>
+ <div class="rv d2"><b><span class="cu" data-to="15">15</span> min</b><small>free first call, no obligation</small></div>
+ <div class="rv d3"><b>£<span class="cu" data-to="0">0</span></b><small>of your ad budget passes through us</small></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">What we do</span><h2>Four services. One team. One plan.</h2></div><p class="lede rv d1">Most businesses don't need more marketing. They need the right pieces, built properly and pulling the same way. Start with one, or hand us all four.</p></div>
+ <div class="svc">{svc_tiles}</div>
+</div></section>
+
+<section class="band night"><div class="wrap">
+ <div class="split">
+  <div class="rv"><span class="eyebrow">Why it matters</span><h2>Your next customer is <span class="yel">already looking.</span></h2>
+   <p class="lede">They're on their phone, searching Google, scrolling Facebook or watching TikTok. In a few seconds they decide who looks trustworthy, who's easy to contact and who to call. We make sure that's you.</p>
+   <div class="row"><a class="btn y" href="/contact/">Book a free call {AR}</a></div></div>
+  <div class="g2">
+   <div class="card rv">{ic("search",True)}<h3>Be there when they search</h3><p>A clear website and a proper Google profile, so you show up and make sense.</p></div>
+   <div class="card rv d1">{ic("star",True)}<h3>Look like the safe choice</h3><p>Real photos, prices and reviews where people decide.</p></div>
+   <div class="card rv d2">{ic("ads",True)}<h3>Reach people who aren't searching yet</h3><p>Ads put your offer in front of locals while they scroll.</p></div>
+   <div class="card rv d3">{ic("chat",True)}<h3>Never leave them waiting</h3><p>Comments and messages answered fast, in your voice.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Our work</span><h2>See what we can build.</h2></div><p class="lede rv d1">We're a new studio, so until our first clients say yes to sharing their results, here are concept designs in our style. Every one is labelled concept.</p></div>
+ <div class="work">
+  <a class="wk rv" href="/work/"><div class="frame"><img src="/img/work/plumb.jpg" alt="Concept website for a plumber" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/plumb-m.jpg" alt="" loading="lazy"></div></div><div class="tags"><span>Website</span><span>Google profile</span><span>Ads</span></div><h3>A plumber who gets the call first</h3><p>Price before we start, a tap-to-call button and the area in the first line.</p></a>
+  <a class="wk rv d1" href="/work/"><div class="frame"><img src="/img/work/barber.jpg" alt="Concept website for a barber" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/barber-m.jpg" alt="" loading="lazy"></div></div><div class="tags"><span>Website</span><span>Social media</span><span>TikTok ads</span></div><h3>A barber with a full chair</h3><p>Online booking up top, prices on show and short videos people share.</p></a>
+ </div>
+ <div class="row" style="margin-top:56px"><a class="btn b" href="/work/">See all our work {AR}</a></div>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Think. Do. Done.</h2></div><p class="lede rv d1">A one-page site needs about an hour of your time, mostly on calls. We handle the rest.</p></div>
+ {steps([("Think","A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price."),("Do","We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included."),("Done","You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.")])}
+</div></section>
+
+<section class="band"><div class="wrap">
+ <div class="head center" style="grid-template-columns:1fr;justify-items:center"><div class="rv"><span class="eyebrow">Pricing</span><h2>Clear prices. Pick your pace.</h2></div><p class="lede rv d1">Start free, grow when you're ready, or ask for something built around you. Our fee pays for the work; your ad budget goes straight to the platform.</p></div>
+ {tiers_html()}
+ <div class="row" style="justify-content:center;margin-top:36px"><a class="btn o" href="/pricing/">Compare plans in full {AR}</a></div>
+</div></section>
+
+<section class="band night"><div class="wrap">
+ <h2 class="rv">Why businesses pick Clairson</h2>
+ <div class="vals" style="margin-top:36px">
+  <div class="rv"><b>Prices on the page</b><p>You know the cost before we speak.</p></div>
+  <div class="rv d1"><b>Yours to keep</b><p>Your domain, site and accounts belong to you.</p></div>
+  <div class="rv d2"><b>Joined up</b><p>Website, ads, social and plan all pull the same way.</p></div>
+  <div class="rv d3"><b>Honest numbers</b><p>We show you what happened, good or bad, every month.</p></div>
+ </div>
+</div></section>
+
+<section class="band panel"><div class="wrap laura">
+ <div class="ph rv"><img src="/img/laura-ads.jpg" alt="Laura, our AI guide" loading="lazy"><span class="tag">AI guide</span></div>
+ <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>The AI who explains it all in plain English.</h2>
+  <p class="lede">Laura fronts our videos and answers quick questions. She's an AI, not a person, and we always say so. Real people on our team read every message and check every build.</p>
+  <div class="chat"><div class="qs" id="qs" data-qa='{H.escape(json.dumps(qa))}'></div><div class="ans"><img src="/img/laura-salon.jpg" alt=""><div id="ans" aria-live="polite"></div></div></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap split" style="align-items:start">
+ <div class="rv"><span class="eyebrow">Q&amp;A</span><h2>Questions people ask.</h2><p class="lede">Can't see yours? Ask on a free call, or read the full Q&amp;A.</p><div class="row"><a class="btn o" href="/faq/">All questions {AR}</a></div></div>
+ <div class="faq rv d1">{faq_html([FAQ["Getting started"][0], FAQ["Getting started"][1], FAQ["Prices and paying"][2], FAQ["Contracts and ownership"][0], FAQ["Ads"][2]])}</div>
+</div></section>
+{cta()}'''
+page("/", "Clairson · Websites, ads, social media and strategy for UK businesses", "Clairson builds websites, runs Facebook, Instagram, Google and TikTok ads, and handles social media for UK businesses. Clear prices, live in 10 working days.", home)
+
+# ---------- SERVICE PAGES ----------
+SP = {
+"websites": dict(name="Websites", icon="web", img="svc-websites", need="Not sure yet",
+  h1='Websites that turn a visit into a <span class="yel">phone call.</span>',
+  lede="Before anyone calls, books or buys, they look you up. Most do it on a phone, in seconds. We build sites that load fast, look the part and make saying yes easy.",
+  why="If your site is slow, hard to read or hides your prices, people go back and pick the next name. A good website doesn't need to be big. It needs to answer three questions fast: what do you do, what does it cost, and how do I get in touch.",
+  feats=[("phone","Built for phones first","Designed for the screen your customers actually use, then scaled up for laptops."),("clock","Fast and simple","Pages that load quickly and get to the point. No clutter, no stock waffle."),("target","Clear next step","Prices, phone number and a bold button at the top of every page."),("star","Trust where it counts","Your real photos and reviews placed right where people decide."),("pin","Found on Google","Your Google Business Profile set up properly, so you show on Maps and search."),("key","Yours to keep","Your own domain, in your name. Hosted and kept up to date on our plans.")],
+  steps=[("Free call","15 minutes. What you sell, who buys it, what your site needs to do."),("Your words and photos","You send a few lines and some pictures. We write, design and build."),("Private preview","A link to the site on your phone. One round of changes included."),("Live","On your own domain within 10 working days, with a 15-minute handover.")],
+  plan="Included in Presence and Growth: a website of up to five pages, hosted and kept up to date. Just need a website? Choose Custom and we'll quote it.",
+  faq=[FAQ["Websites"][0],FAQ["Websites"][1],FAQ["Websites"][2],FAQ["Getting started"][2]],
+  gallery=["plumb","barber","cafe","groom"]),
+"ads": dict(name="Ads that land", icon="ads", img="svc-ads", need="Ads on Facebook, Google or TikTok",
+  h1='Ads in front of the people <span class="yel">ready to buy.</span>',
+  lede="We plan, build and run your ads on Facebook and Instagram, Google and TikTok. The offer, the video, who sees it and the page it lands on, all handled for you.",
+  why="Posting and hoping is slow. Paid ads put your offer in front of people in your area who are searching or scrolling right now. Done badly, they burn money. Done well, you can see what every pound brought back. That's why we look after the whole journey, not just the ad.",
+  feats=[("target","The right people","Local, interested and likely to buy, not everyone with a phone."),("video","Ads people stop for","4 new ad videos and a fresh campaign every month on Growth."),("web","Pages that convert","Your ads land on a page tested and improved to turn clicks into enquiries."),("key","Your budget, your account","Ad spend goes straight to the platform from your own account. We never hold it."),("chart","Numbers you can read","Every month: what was spent, who clicked and who got in touch."),("users","A named contact","A strategy call every two weeks with someone who knows your business.")],
+  steps=[("Plan","Who to reach, what to offer, how much to spend. Agreed before a penny goes out."),("Make","We write the ads, make the videos and build or fix the page they land on."),("Launch","Ads live within 10 working days on up to three platforms."),("Improve","Every two weeks we look at what's working, move money to it and try something new.")],
+  plan="Included in Growth: ads on up to three platforms, 4 new ad videos and a fresh campaign every month, landing page testing and a strategy call every two weeks. Ad budget is separate, paid by you to the platform; we recommend at least £500 a month.",
+  faq=[FAQ["Ads"][0],FAQ["Ads"][1],FAQ["Prices and paying"][2],FAQ["Prices and paying"][3],FAQ["Ads"][2]],
+  gallery=["ad-plumb","ad-barber","ad-cafe","ad-groom"]),
+"social-media": dict(name="Social media", icon="social", img="svc-social", need="Social media management",
+  h1='Show up every week, <span class="yel">without finding the time.</span>',
+  lede="Posts, short videos and replies, planned and handled for you. Content made for your customers, in your voice, on the platforms they actually use.",
+  why="People check your social pages to see if you're real, busy and worth trusting. A page that went quiet months ago makes them wonder. Steady posts and quick replies keep you front of mind, so when they need you, they remember you.",
+  feats=[("layers","Planned for you","A month of posts mapped out around your offers, seasons and busy times."),("video","Short videos","6 short videos a month on Presence, the format people watch most."),("chat","Replies handled","Comments and messages answered for you. Anything that needs you comes straight to you."),("users","Made for customers","Written for the people who buy from you, not for other businesses."),("key","Your accounts","Everything stays in your name. We just keep it busy."),("check","No shortcuts","No bought followers, ever. Real people only.")],
+  steps=[("Get to know you","What you sell, who buys it and how you like to sound."),("Plan the month","Topics, videos and dates agreed with you."),("Post and reply","We publish, answer comments and messages and pass on enquiries."),("Look back","A plain-English summary and a 30-minute review call each month.")],
+  plan="Included in Presence and Growth: 12 posts a month on 2 platforms, 6 of them short videos, with comments and messages answered for you. Want more platforms or more posts? Choose Custom.",
+  faq=[FAQ["Social media"][0],FAQ["Social media"][1],FAQ["Social media"][2],FAQ["Laura and AI"][1]],
+  gallery=["post-p1","post-p2","post-p3","post-p4","post-p5","post-p6"]),
+"strategy": dict(name="Strategy", icon="strategy", img="svc-strategy", need="Not sure yet",
+  h1='Know who to reach, what to say <span class="yel">and where.</span>',
+  lede="Strategy is the plan behind everything: who your best customers are, what your competitors do, and where your money and time work hardest.",
+  why="A great website and good ads still fail if they speak to the wrong people. A clear plan means every post, every page and every pound pulls in the same direction, and you know why you're doing each thing.",
+  feats=[("users","Your best customers","Who buys, why they buy and where they look first."),("search","Your competitors","What they say, what they charge and where they're weak."),("spark","Your message","The few words that make you the obvious choice."),("target","Your channels","Where to show up first, and what to leave for later."),("layers","Launch plans","For a new business or idea: the first steps, in order."),("chart","Your first 30 days","Content and actions mapped out, so nothing stalls.")],
+  steps=[("Listen","A free call to understand your business, goals and budget."),("Research","We look at your customers, your area and your competitors."),("Plan","A clear, short plan: who, what, where and what it costs."),("Review","On Growth, a strategy call every two weeks to adjust as results come in.")],
+  plan="Strategy is built into every plan. Growth adds a strategy call every two weeks with a named contact. Launching something new? Choose Custom and we'll build a launch plan with you.",
+  faq=[FAQ["Getting started"][0],("Do I need strategy if I just want a website?","A little goes a long way. Even a one-page site works better when it's written for the right customers, so every build starts with a short check of who they are and where they look."),FAQ["Ads"][2]],
+  gallery=None),
+}
+for slug, s in SP.items():
+    if s["gallery"] and slug == "websites":
+        gal = '<div class="work">' + "".join(f'<div class="wk rv d{i%2}"><div class="frame"><img src="/img/work/{g}.jpg" alt="Concept website" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/{g}-m.jpg" alt="" loading="lazy"></div></div></div>' for i, g in enumerate(s["gallery"])) + '</div>'
+    elif s["gallery"] and slug == "ads":
+        gal = '<div class="g4">' + "".join(f'<img class="rv d{i}" src="/img/work/{g}.jpg" alt="Concept ad" loading="lazy" style="border-radius:18px;box-shadow:0 14px 30px rgba(13,15,26,.12)">' for i, g in enumerate(s["gallery"])) + '</div>'
+    elif s["gallery"]:
+        gal = '<div class="posts">' + "".join(f'<img class="rv d{i%3}" src="/img/work/{g}.jpg" alt="Concept social post" loading="lazy">' for i, g in enumerate(s["gallery"])) + '</div>'
+    else:
+        gal = f'<div class="shot rv"><img src="/img/work/{s["img"]}.jpg" alt="Concept strategy board" loading="lazy"><span class="tagc">Concept</span></div>'
+    others = "".join(f'<a class="card rv d{i}" href="/{o}/" style="text-decoration:none">{ic(oi)}<h3>{on}</h3><p>{od}</p><span class="go" style="color:var(--co);font-weight:600">Explore {AR}</span></a>' for i, (o, on, oi, od) in enumerate([x for x in SERV if x[0] != slug]))
+    body = f'''<section class="phero band"><div class="wrap">
+ <div><div class="crumbs"><a href="/">Home</a> / Services / {s["name"]}</div><h1>{s["h1"]}</h1><p class="lede">{s["lede"]}</p>
+  <div class="row"><a class="btn y" href="/contact/?need={H.escape(s["need"])}">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div>
+ <div class="pshot"><img src="/img/work/{s["img"]}.jpg" alt="Concept example of our {s["name"].lower()} work"><span class="tagc">Concept</span></div>
+</div></section>
+<section class="band"><div class="wrap split">
+ <div class="rv"><span class="eyebrow">Why it matters</span><h2>{ {"websites":"Your website is your first impression.","ads":"Ads work when the whole journey works.","social-media":"Quiet pages lose customers.","strategy":"Doing more isn't the answer. Doing the right things is."}[slug] }</h2><p class="why">{s["why"]}</p></div>
+ <div class="rv d1">{gal}</div>
+</div></section>
+<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What you get</span><h2>Everything done properly.</h2></div><p class="lede rv d1">No jargon, no padding. Here's exactly what's included.</p></div>{feats(s["feats"])}</div></section>
+<section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>From first call to live.</h2></div></div>{steps(s["steps"],4)}</div></section>
+<section class="band night"><div class="wrap split">
+ <div class="rv"><span class="eyebrow">Which plan</span><h2>{ {"websites":"Where websites fit.","ads":"Where ads fit.","social-media":"Where social media fits.","strategy":"Where strategy fits."}[slug] }</h2><p class="lede">{s["plan"]}</p><div class="row"><a class="btn y" href="/pricing/">Compare plans {AR}</a></div></div>
+ <div class="faq rv d1" style="--line:#262a3d">{faq_html(s["faq"]).replace("<p>","<p style='color:#b4b8c8'>")}</div>
+</div></section>
+<section class="band"><div class="wrap"><h2 class="rv" style="margin-bottom:32px">Works even better with</h2><div class="g3">{others}</div></div></section>
+{cta(need=s["need"])}'''
+    page(f"/{slug}/", f"{s['name']} · Clairson", s["lede"][:155], body, cur=f"/{slug}/")
+
+# ---------- PRICING ----------
+rows = [("Website",None),("Website up to five pages, phone-first","P","G"),("Hosted and kept up to date","P","G"),("Google Business Profile set up","P","G"),("Social profiles set up","P","G"),
+        ("Social media",None),("12 posts a month on 2 platforms","P","G"),("6 short videos a month","P","G"),("Comments and messages answered","P","G"),
+        ("Ads",None),("Ads on up to 3 platforms","","G"),("4 new ad videos a month","","G"),("A fresh campaign every month","","G"),("Landing page tested and improved","","G"),
+        ("Support",None),("Monthly summary and 30-minute review call","P","G"),("Strategy call every two weeks","","G"),("One named contact","","G"),
+        ("Timing",None),("Live in","10 working days","10 working days")]
+tb = ""
+for r in rows:
+    if r[1] is None: tb += f'<tr class="sec"><td colspan="3">{r[0]}</td></tr>'; continue
+    cell = lambda v: '<span class="y1">✓</span>' if v in ("P","G") else ('<span class="n1">·</span>' if v == "" else v)
+    tb += f'<tr><td>{r[0]}</td><td>{cell(r[1])}</td><td>{cell(r[2])}</td></tr>'
+pricing = f'''<section class="phero band solo"><div class="wrap"><div class="center" style="max-width:860px;margin:0 auto"><div class="crumbs"><a href="/">Home</a> / Pricing</div><h1>Clear prices. <span class="yel">No surprises.</span></h1><p class="lede" style="margin-inline:auto">Start with a free call, choose a plan, or ask for something built around you. No VAT is added and your ad budget always goes straight to the platform.</p></div></div></section>
+<section class="band" style="margin-top:-40px"><div class="wrap">{tiers_html()}{PRICE_NOTES}</div></section>
+<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Compare</span><h2>Presence and Growth, side by side.</h2></div><p class="lede rv d1">Growth is everything in Presence, plus ads run for you and more support.</p></div>
+ <div class="tblw rv"><table class="cmp"><thead><tr><th></th><th>Presence<br><small style="font:500 13px Inter;opacity:.8">£795 a month · £995 set-up</small></th><th>Growth<br><small style="font:500 13px Inter;opacity:.8">£1,495 a month · £1,495 set-up</small></th></tr></thead><tbody>{tb}</tbody></table></div>
+</div></section>
+<section class="band"><div class="wrap split" style="align-items:start"><div class="rv"><span class="eyebrow">Q&amp;A</span><h2>Money questions, answered.</h2></div><div class="faq rv d1">{faq_html(FAQ["Prices and paying"]+FAQ["Contracts and ownership"][:2])}</div></div></section>
+{cta("Not sure which plan?","Book a free 15-minute call. We'll tell you honestly which plan fits, or whether you need a plan at all.")}'''
+page("/pricing/", "Pricing · Clairson", "Clairson prices: a free 15-minute call, Presence at £795 a month, Growth at £1,495 a month, or a custom plan. No VAT added.", pricing, cur="/pricing/")
+
+# ---------- WORK ----------
+CON = [("plumb","Northfield Plumbing","A plumber who gets the call first","Emergency work is won by whoever looks trustworthy and is easiest to call. So the price comes first, the phone number is one tap away and the area is in the first line.",["Website","Google profile","Facebook ads"]),
+       ("barber","Fade & Co","A barber with a full chair","Younger customers book on their phones and find barbers on TikTok. Online booking sits at the top, prices are on show and the look carries into short videos.",["Website","Social media","TikTok ads"]),
+       ("cafe","Bean There","A café people make a detour for","Cafés are chosen on feel. Warm colours, the menu one tap away, opening hours up top and posts that show the food at its best.",["Website","Instagram","Google profile"]),
+       ("groom","Pawfect Grooming","A mobile groomer booked weeks ahead","Pet owners want calm and care. Soft colours, prices from day one and booking that takes seconds, backed by local Facebook ads.",["Website","Facebook ads","Social media"])]
+cases = ""
+for i, (k, n, h, p, t) in enumerate(CON):
+    rev = " rev" if i % 2 else ""
+    cases += f'''<div class="split{rev}" style="margin-bottom:clamp(56px,8vw,110px)"><div class="wk rv"><div class="frame"><img src="/img/work/{k}.jpg" alt="Concept website for {n}" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/{k}-m.jpg" alt="" loading="lazy"></div></div></div>
+<div class="rv d1"><div class="tags">{"".join(f"<span>{x}</span>" for x in t)}</div><h2 style="margin-top:14px">{h}</h2><p class="lede">{p}</p><p style="margin-top:14px;color:var(--soft);font-size:14px">{n} is a made-up business we designed to show our style.</p></div></div>'''
+work = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:900px"><div class="crumbs"><a href="/">Home</a> / Our work</div><h1>Work that shows what <span class="yel">we can do.</span></h1><p class="lede">We're a new studio, and we only share client work with the client's written yes. Until then, here are concept designs: made-up businesses, built in our style, to show you how we think. Every one is labelled concept.</p></div></div></section>
+<section class="band"><div class="wrap">{cases}</div></section>
+<section class="band night"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Ads</span><h2>Ads people stop scrolling for.</h2></div><p class="lede rv d1">One clear offer, one clear action, in the brand's own look. Concepts for the four businesses above.</p></div>
+ <div class="g4">{"".join(f'<img class="rv d{i}" src="/img/work/{g}.jpg" alt="Concept ad" loading="lazy" style="border-radius:18px">' for i,g in enumerate(["ad-plumb","ad-barber","ad-cafe","ad-groom"]))}</div></div></section>
+<section class="band"><div class="wrap split"><div class="rv"><span class="eyebrow">Social media</span><h2>Posts that are useful, not noise.</h2><p class="lede">Tips, behind the scenes and before-and-afters that answer what customers actually ask. Concepts, in each business's style.</p></div>
+ <div class="posts">{"".join(f'<img class="rv d{i%3}" src="/img/work/post-p{i+1}.jpg" alt="Concept social post" loading="lazy">' for i in range(6))}</div></div></section>
+<section class="band panel"><div class="wrap"><div class="cta rv" style="background:var(--night)"><div><span class="eyebrow">Real build</span><h2>A trades marketplace we built.</h2><p class="lede">We built a marketplace that connects customers with local tradespeople. We keep it unnamed here, but we're happy to talk it through on a call.</p></div><div class="row"><a class="btn y" href="/contact/">Ask about it {AR}</a></div></div></div></section>
+{cta("Want yours to be the first real one here?","Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results.")}'''
+page("/work/", "Our work · Clairson", "Concept websites, ads and social posts by Clairson, plus a trades marketplace we built.", work, cur="/work/")
+
+# ---------- ABOUT ----------
+about = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:920px"><div class="crumbs"><a href="/">Home</a> / About</div><h1>Good businesses should be <span class="yel">easy to find.</span></h1><p class="lede">Clairson is a Milton Keynes studio for websites, ads, social media and strategy. We help UK businesses get found, get chosen and get busy, with clear prices and no jargon.</p></div></div></section>
+<section class="band"><div class="wrap split">
+ <div class="rv"><span class="eyebrow">Our story</span><h2>Why Clairson exists.</h2>
+  <p class="lede">Too many small businesses are great at what they do and hard to find online. Their website is out of date, their Google profile is half filled in, their social pages went quiet, and the agencies they ask hide their prices.</p>
+  <p class="lede">Clairson was started in Milton Keynes in 2026 by Isreal Jackson to do it differently: put the prices on the page, join every piece up with one plan, keep everything in the client's name and show the real numbers every month.</p></div>
+ <div class="rv d1"><div class="card" style="background:var(--co);color:#fff;border:0;padding:clamp(28px,4vw,48px)"><p class="quote">"Clair" means clear. That's the whole idea: clear prices, clear plans, and a business customers can see clearly.</p></div></div>
+</div></section>
+<section class="band night"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What we believe</span><h2>How we work.</h2></div></div>
+ <div class="vals">
+  <div class="rv"><b>Prices on the page</b><p>No "call for a quote" on our plans. You know the cost before we speak.</p></div>
+  <div class="rv d1"><b>Yours to keep</b><p>Your domain, website and social and ad accounts are in your name from day one.</p></div>
+  <div class="rv d2"><b>Real only</b><p>No bought followers, no fake reviews, no made-up results. Concepts are labelled concept.</p></div>
+  <div class="rv d3"><b>Plain English</b><p>We explain what we're doing and why, and show you what happened every month.</p></div>
+ </div></div></section>
+<section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">The team</span><h2>People and AI, each doing what they're best at.</h2></div><p class="lede rv d1">We use AI tools to work faster. People make the decisions and check everything.</p></div>
+ <div class="g3">
+  <div class="card rv">{ic("users")}<h3>Isreal Jackson, founder</h3><p>Runs Clairson, leads the strategy and is your point of contact. Every plan, build and campaign goes past him.</p></div>
+  <div class="card rv d1">{ic("spark")}<h3>Laura, our AI guide</h3><p>Fronts our videos and answers quick questions. She's an AI, not a person, and she's always labelled as one.</p></div>
+  <div class="card rv d2">{ic("check")}<h3>A real person on every job</h3><p>Every message you send is read by a person, and every build is checked before it goes live.</p></div>
+ </div></div></section>
+<section class="band panel"><div class="wrap split"><div class="rv"><span class="eyebrow">Where we are</span><h2>Milton Keynes, working across the UK.</h2><p class="lede">We're based in Milton Keynes and work with businesses anywhere in the UK by video call and email. No travel, no long meetings, no app to download.</p></div>
+ <div class="g2 rv d1"><div class="card">{ic("pin")}<h3>Based in</h3><p>Milton Keynes</p></div><div class="card">{ic("video")}<h3>Working</h3><p>Anywhere in the UK, by video call</p></div><div class="card">{ic("mail")}<h3>Email</h3><p>{EMAIL}</p></div><div class="card">{ic("clock")}<h3>Reply time</h3><p>Within one working day</p></div></div></div></section>
+{cta()}'''
+page("/about/", "About · Clairson", "Clairson is a Milton Keynes studio for websites, ads, social media and strategy, founded in 2026 by Isreal Jackson.", about, cur="/about/")
+
+# ---------- FAQ ----------
+tabs = "".join(f'<a href="#q{i}">{k}</a>' for i, k in enumerate(FAQ))
+cats = "".join(f'<h3 class="faqcat" id="q{i}">{k}</h3>{faq_html(v)}' for i, (k, v) in enumerate(FAQ.items()))
+faqp = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / Q&amp;A</div><h1>Questions and <span class="yel">straight answers.</span></h1><p class="lede">Everything people ask us about prices, websites, ads, social media and how we work. Still stuck? Book a free call.</p></div></div></section>
+<section class="band"><div class="wrap" style="max-width:980px"><div class="qtabs">{tabs}</div><div class="faq">{cats}</div></div></section>
+{cta("Still have a question?","Ask us on a free 15-minute call. No obligation.")}'''
+page("/faq/", "Q&A · Clairson", "Answers about Clairson's prices, websites, ads, social media, contracts and Laura, our AI guide.", faqp, cur="/faq/")
+
+# ---------- CONTACT ----------
+opts = ["Not sure yet","A website","Ads on Facebook, Google or TikTok","Social media management","Presence","Growth","Something custom","All of it"]
+contact = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / Contact</div><h1>Tell us what <span class="yel">you sell.</span></h1><p class="lede">We'll reply within one working day with a link for a free 15-minute video call. No obligation, no app needed.</p></div></div></section>
+<section class="band"><div class="wrap ct">
+ <div class="rv"><span class="eyebrow">What happens next</span><h2>Three easy steps.</h2>
+  {steps([("You send this form","It opens your email app with your message ready. Just press send."),("We reply","Within one working day, with a link for a free 15-minute video call."),("We talk","What you sell, who buys it, what we'd do first and what it costs.")],1)}
+  <div class="info"><div>{ic("mail")}<span><b>Email</b><br><a href="mailto:{EMAIL}">{EMAIL}</a></span></div><div>{ic("pin")}<span><b>Based in</b><br>Milton Keynes, working anywhere in the UK</span></div></div>
+ </div>
+ <form id="f" class="rv d1" novalidate>
+  <label for="idea">What do you sell, or what's your idea?<textarea id="idea" placeholder="For example: mobile dog grooming in Milton Keynes"></textarea></label>
+  <label for="need">What do you need?<select id="need">{"".join(f"<option>{o}</option>" for o in opts)}</select></label>
+  <div class="r2"><label for="nm">Your name<input id="nm" autocomplete="name"></label><label for="em">Email<input id="em" type="email" autocomplete="email"></label></div>
+  <label for="ph">Phone (optional)<input id="ph" type="tel" autocomplete="tel"></label>
+  <button class="btn b" type="submit">Send to Clairson {AR}</button>
+  <p style="font-size:13px;color:var(--soft)">We only use your details to reply to you. See our <a href="/privacy/">privacy notice</a>.</p>
+  <div class="sent" id="sent" role="status">Your email app should now open with your message ready. Just press send. If it didn't open, email us at {EMAIL}.</div>
+ </form>
+</div></section>'''
+page("/contact/", "Contact · Clairson", "Book a free 15-minute video call with Clairson. We reply within one working day.", contact, cur="/contact/")
+print("built")

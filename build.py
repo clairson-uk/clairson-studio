@@ -124,7 +124,7 @@ TIERS = [
       btn=("Choose Growth", "/contact/?need=Growth", "y")),
  dict(n="Custom", pr="Let's talk", per="", set="Priced after a free call", for_="For a website on its own, a big launch, more locations or something different.", cls="dark",
       groups=[("We can build", ["A website on its own, ads on their own or social on its own", "More platforms, more posts, more videos", "A launch plan for a new business or idea", "A plan shaped around your goals and budget"])],
-      btn=("Talk to us", "/contact/?need=Something custom", "y")),
+      btn=("Talk to us", "/contact/?need=Something custom", "k")),
 ]
 def tiers_html():
     out = '<div class="tiers">'
@@ -380,7 +380,7 @@ work = f'''<section class="phero band solo"><div class="wrap"><div style="max-wi
  <div class="g4">{"".join(f'<img class="rv d{i}" src="/img/work/{g}.jpg" alt="Concept ad" loading="lazy" style="border-radius:18px">' for i,g in enumerate(["ad-plumb","ad-barber","ad-cafe","ad-groom"]))}</div></div></section>
 <section class="band"><div class="wrap split"><div class="rv"><span class="eyebrow">Social media</span><h2>Posts that are useful, not noise.</h2><p class="lede">Tips, behind the scenes and before-and-afters that answer what customers actually ask. Concepts, in each business's style.</p></div>
  <div class="posts">{"".join(f'<img class="rv d{i%3}" src="/img/work/post-p{i+1}.jpg" alt="Concept social post" loading="lazy">' for i in range(6))}</div></div></section>
-<section class="band panel"><div class="wrap"><div class="cta rv" style="background:var(--night)"><div><span class="eyebrow">Real build</span><h2>A trades marketplace we built.</h2><p class="lede">We built a marketplace that connects customers with local tradespeople. We keep it unnamed here, but we're happy to talk it through on a call.</p></div><div class="row"><a class="btn y" href="/contact/">Ask about it {AR}</a></div></div></div></section>
+<section class="band panel"><div class="wrap"><div class="cta rv"><div><span class="eyebrow">Real build</span><h2>A trades marketplace we built.</h2><p class="lede">We built a marketplace that connects customers with local tradespeople. We keep it unnamed here, but we're happy to talk it through on a call.</p></div><div class="row"><a class="btn y" href="/contact/">Ask about it {AR}</a></div></div></div></section>
 {cta("Want yours to be the first real one here?","Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results.")}'''
 page("/work/", "Our work · Clairson", "Concept websites, ads and social posts by Clairson, plus a trades marketplace we built.", work, cur="/work/")
 
@@ -390,7 +390,7 @@ about = f'''<section class="phero band solo"><div class="wrap"><div style="max-w
  <div class="rv"><span class="eyebrow">Our story</span><h2>Why Clairson exists.</h2>
   <p class="lede">Too many small businesses are great at what they do and hard to find online. Their website is out of date, their Google profile is half filled in, their social pages went quiet, and the agencies they ask hide their prices.</p>
   <p class="lede">Clairson was started in Milton Keynes in 2026 by Isreal Jackson to do it differently: put the prices on the page, join every piece up with one plan, keep everything in the client's name and show the real numbers every month.</p></div>
- <div class="rv d1"><div class="card" style="background:var(--co);color:#fff;border:0;padding:clamp(28px,4vw,48px)"><p class="quote">"Clair" means clear. That's the whole idea: clear prices, clear plans, and a business customers can see clearly.</p></div></div>
+ <div class="rv d1"><div class="card" style="background:var(--co);color:#fff;border:0;padding:clamp(28px,4vw,48px)"><p class="quote" style="color:#fff">"Clair" means clear. That's the whole idea: clear prices, clear plans, and a business customers can see clearly.</p></div></div>
 </div></section>
 <section class="band night"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What we believe</span><h2>How we work.</h2></div></div>
  <div class="vals">

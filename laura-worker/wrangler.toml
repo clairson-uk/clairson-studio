@@ -25,3 +25,19 @@ namespace_id = "1001"
 
 [observability]
 enabled = true
+
+# Laura's memory (questions with contact details removed, leads who chose to send details, her weekly notes). EU only.
+[[d1_databases]]
+binding = "DB"
+database_name = "laura-memory"
+database_id = "REPLACE_AFTER_CREATE"
+migrations_dir = "migrations"
+
+# Lead and weekly digest emails, sent only to Isreal's verified inbox.
+[[send_email]]
+name = "MAIL"
+destination_address = "clairson.uk@gmail.com"
+
+# Weekly learning: Mondays 06:13 UTC.
+[triggers]
+crons = ["13 6 * * 1"]

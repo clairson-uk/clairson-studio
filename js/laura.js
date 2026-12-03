@@ -30,10 +30,35 @@
       .then(function(x){
         t.remove();
         if(!x.ok||!x.j.reply){hist.pop();add('l',esc(x.j.error||'Something went wrong. Try again.'));return}
-        hist.push({role:'assistant',content:x.j.reply});add('l',fmt(x.j.reply),x.j.sources);
+        hist.push({role:'assistant',content:x.j.reply});add('l',fmt(x.j.reply),x.j.sources);if(x.j.leadForm)leadForm();
       })
       .catch(function(){t.remove();hist.pop();add('l','I can\'t connect right now. Try again, or email <a href="mailto:clairson.uk@gmail.com">clairson.uk@gmail.com</a>.')})
       .then(function(){busy=false;sendBtn.disabled=false;input.focus()});
+  }
+  var leadDone=false;
+  function transcript(){return hist.map(function(m){return (m.role==='user'?'Visitor: ':'Laura: ')+m.content}).join('\n\n')}
+  function leadForm(){
+    if(leadDone||log.querySelector('.llead'))return;
+    var f=d.createElement('form');f.className='lm l llead';
+    f.innerHTML='<p><b>Get help from Isreal</b><br>He\'ll reply within one working day. Free, no obligation.</p>'
+      +'<input name="name" placeholder="Your name" autocomplete="name" required maxlength="80">'
+      +'<input name="email" type="email" placeholder="Your email" autocomplete="email" required maxlength="120">'
+      +'<input name="business" placeholder="Your business and town (optional)" maxlength="200">'
+      +'<label class="lcons"><input type="checkbox" name="consent"> Send my details and this chat to Clairson so Isreal can reply. <a href="/privacy/#laura">Privacy</a></label>'
+      +'<div class="lrow"><button type="submit">Send to Isreal</button><button type="button" class="lno">Not now</button></div><p class="lerr" role="status"></p>';
+    log.appendChild(f);log.scrollTop=log.scrollHeight;
+    f.querySelector('.lno').addEventListener('click',function(){f.remove()});
+    f.addEventListener('submit',function(e){
+      e.preventDefault();var g=function(n){return f.elements[n].value.trim()},err=f.querySelector('.lerr');
+      if(!g('name')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('email'))){err.textContent='Please add your name and a valid email.';return}
+      if(!f.elements.consent.checked){err.textContent='Please tick the box so we can send it.';return}
+      var b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Sending…';
+      fetch(API+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g('name'),email:g('email'),business:g('business'),need:(hist.filter(function(m){return m.role==='user'}).slice(-1)[0]||{}).content||'',page:location.pathname,consent:true,transcript:transcript()})})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+        .then(function(x){if(!x.ok){b.disabled=false;err.textContent=x.j.error||'That didn\'t send. Try again.';return}
+          leadDone=true;f.outerHTML='<div class="lm l"><p><b>Sent.</b> Isreal will reply to '+esc(g('email'))+' within one working day. Anything else I can help with meanwhile?</p></div>';log.scrollTop=log.scrollHeight})
+        .catch(function(){b.disabled=false;err.textContent='That didn\'t send. Email clairson.uk@gmail.com instead.'});
+    });
   }
   function open(prefill){
     box.classList.add('open');d.body.classList.add('laura-open');
@@ -43,12 +68,14 @@
     var w=d.createElement('div');w.id='laura';
     w.innerHTML='<button class="lfab" type="button" aria-label="Chat with Laura, our AI guide"><img src="/img/laura-studio.jpg" alt=""><span><b>Ask Laura</b><small>AI guide · any business question</small></span></button>'
      +'<section class="lbox" role="dialog" aria-label="Chat with Laura, Clairson\'s AI guide"><header><img src="/img/laura-studio.jpg" alt=""><div><b>Laura</b><small><span class="ltag">AI guide</span> Growth, ads, social, admin</small></div><button type="button" class="lx" aria-label="Close chat">×</button></header>'
+     +'<button type="button" class="lget">Want Isreal to help? Send your details</button>'
      +'<div class="llog" aria-live="polite"><div class="lm l"><p>Hi, I\'m Laura, Clairson\'s AI guide. Ask me anything about getting more customers: Google, your website, ads, social media, reviews, pricing or the admin side.</p></div></div>'
      +'<div class="lchips"><button type="button">How do I get more Google reviews?</button><button type="button">Are Facebook ads worth it for a small business?</button><button type="button">What should I sort before I start trading?</button></div>'
      +'<form class="lform"><textarea rows="1" maxlength="1500" placeholder="Ask Laura anything…" aria-label="Your message"></textarea><button type="submit" aria-label="Send">↑</button></form>'
      +'<p class="lnote">Laura is an AI and can make mistakes. Don\'t share passwords or bank details. <a href="/privacy/#laura">Privacy</a></p></section>';
     d.body.appendChild(w);box=w;log=w.querySelector('.llog');input=w.querySelector('textarea');sendBtn=w.querySelector('.lform button');
     w.querySelector('.lfab').addEventListener('click',function(){open()});
+    w.querySelector('.lget').addEventListener('click',function(){leadForm()});
     w.querySelector('.lx').addEventListener('click',function(){box.classList.remove('open');d.body.classList.remove('laura-open')});
     w.querySelector('.lform').addEventListener('submit',function(e){e.preventDefault();send(input.value)});
     input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(input.value)}});

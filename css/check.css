@@ -35,8 +35,8 @@
 .bcc{font:500 15px Inter,sans-serif;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:11px 18px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;text-align:left}
 .bcc:hover{border-color:var(--yel);transform:translateY(-1px)}
 .bcc[aria-pressed=true]{background:var(--yel);color:#0d0f1a;border-color:var(--yel)}
-.bc-text{display:flex;gap:10px;flex-wrap:wrap;width:100%}
-.bc-text input{flex:1 1 220px;min-height:50px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;padding:0 20px;font:16px Inter,sans-serif}
+.bc-text{display:flex;gap:10px;flex-wrap:wrap;width:100%;background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+.bc-text input{width:auto;flex:1 1 220px;min-height:50px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;padding:0 20px;font:16px Inter,sans-serif}
 .bc-text .btn.o{color:#fff}
 .bc-start{padding:34px 24px 38px;text-align:center}
 .bc-start h2{font-size:clamp(26px,3vw,36px)}

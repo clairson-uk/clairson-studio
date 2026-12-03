@@ -125,7 +125,7 @@
       +'<ol class="plan">'+L.map(function(x){return '<li><b>'+x[1]+'</b><span>'+x[2]+'</span></li>'}).join('')+'</ol>'
       +(missingAdmin.length?'<h3 class="sub">Your admin checklist</h3><p class="note">Information to check, not legal or tax advice.</p><ul class="adm">'+missingAdmin.map(function(x){return '<li><b>'+x[1]+'</b><span>'+x[2]+'</span></li>'}).join('')+'</ul>':'<div class="leak ok"><span class="k">Admin</span><b>All six sorted.</b><p>You\'re set up better than most. Keep the weekly bookkeeping habit.</p></div>')
       +'<div class="us"><span class="k">Or let Clairson do it for you</span><h3>'+plan[0]+' fits what you told us.</h3><p>'+plan[1]+'</p><div class="row"><a class="btn y" href="/contact/?need='+plan[0]+'">Book a free 15-minute call</a><a class="btn o" href="/pricing/">See prices</a></div></div>'
-      +'<div class="row tools"><button type="button" class="btn b" data-mail>Email me this plan</button><button type="button" class="btn o" data-copy>Copy my plan</button><button type="button" class="btn o" data-again>Start again</button></div><p class="note" id="bc-copied" role="status"></p>';
+      +'<div class="row tools"><button type="button" class="btn y" data-laura hidden>Ask Laura about my results</button><button type="button" class="btn b" data-mail>Email me this plan</button><button type="button" class="btn o" data-copy>Copy my plan</button><button type="button" class="btn o" data-again>Start again</button></div><p class="note" id="bc-copied" role="status"></p>';
     res.hidden=false;
     requestAnimationFrame(function(){res.classList.add('in')});
     res.querySelectorAll('.cu').forEach(function(c){var to=+c.dataset.to;if(rm||!to)return;var st=null;var f=function(ts){st=st||ts;var k=Math.min(1,(ts-st)/1400);c.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString('en-GB');if(k<1)requestAnimationFrame(f)};c.textContent='0';requestAnimationFrame(f)});
@@ -148,6 +148,9 @@
       if(navigator.clipboard) navigator.clipboard.writeText(text()).then(done,function(){d.getElementById('bc-copied').textContent='Copy didn\'t work in this browser. Use "Email me this plan" instead.'});
     });
     res.querySelector('[data-again]').addEventListener('click',function(){location.reload()});
+    var lb=res.querySelector('[data-laura]');
+    var showL=function(){if(window.lauraOpen)lb.hidden=false};showL();d.addEventListener('laura:ready',showL);
+    lb.addEventListener('click',function(){window.lauraOpen('I just did the Business Check. '+text().replace('My Clairson Business Check\n','').split('\n\nBusiness type')[0]+'\n\nI run a '+(TYPES[A.type]||'local')+' business'+(A.town?' in '+A.town:'')+'. What should I focus on first, and how?')});
   }
 
   d.getElementById('bc-start').addEventListener('click',function(){

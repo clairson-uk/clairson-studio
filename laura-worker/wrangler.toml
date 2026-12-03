@@ -1,0 +1,27 @@
+# Laura, Clairson's live AI guide (Cloudflare Worker).
+# Deploy from this folder: npx wrangler@latest deploy
+# The AI key is a secret, added by Isreal only: npx wrangler secret put ANTHROPIC_API_KEY
+name = "laura"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+routes = [
+  { pattern = "laura.clairson.co.uk", custom_domain = true }
+]
+
+[vars]
+MODEL = "claude-sonnet-5-5"
+ALLOWED_ORIGINS = "https://www.clairson.co.uk,https://clairson.co.uk"
+
+# Per-visitor limit: 8 messages a minute. The monthly money limit is set in the Anthropic console.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
+[observability]
+enabled = true

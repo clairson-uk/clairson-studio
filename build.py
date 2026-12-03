@@ -3,7 +3,8 @@
 import json, os, hashlib, html as H
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.md5(open(os.path.join(ROOT,"css/site.css"),"rb").read()+open(os.path.join(ROOT,"js/site.js"),"rb").read()).hexdigest()[:8]  # busts browser cache when styles change
+VER = hashlib.md5(open(os.path.join(ROOT,"css/site.css"),"rb").read()+open(os.path.join(ROOT,"js/site.js"),"rb").read()).hexdigest()[:8]
+LV = hashlib.md5(open(os.path.join(ROOT,"css/laura.css"),"rb").read()+open(os.path.join(ROOT,"js/laura.js"),"rb").read()).hexdigest()[:8]  # Laura chat  # busts browser cache when styles change
 EMAIL = "clairson.uk@gmail.com"
 
 I = {  # line icons
@@ -74,6 +75,7 @@ def page(path, title, desc, body, cur=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css?v={VER}">
+<link rel="stylesheet" href="/css/laura.css?v={LV}">
 </head>
 <body>
 {header(cur)}
@@ -82,6 +84,7 @@ def page(path, title, desc, body, cur=""):
 </main>
 {FOOT}
 <script src="/js/site.js?v={VER}" defer></script>
+<script src="/js/laura.js?v={LV}" defer></script>
 </body>
 </html>
 '''

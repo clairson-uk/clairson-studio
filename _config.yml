@@ -1,0 +1,4 @@
+exclude:
+  - laura-worker
+  - build.py
+  - README.md

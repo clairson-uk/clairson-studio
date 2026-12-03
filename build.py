@@ -45,16 +45,16 @@ def header(cur):
     return f'''<header class="top"><div class="wrap">
   <a class="logo" href="/">{LOGO}Clairson</a>
   <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
-  {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}</nav>
+  {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}{a("/check/","Free check")}</nav>
   <a class="btn y" href="/contact/">Book a free call {AR}</a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
-<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a class="btn y" href="/contact/">Book a free call {AR}</a></nav>'''
+<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="/contact/">Book a free call {AR}</a></nav>'''
 
 FOOT = f'''<footer><div class="wrap fgrid">
   <div><a class="logo" href="/">{LOGO}Clairson</a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
-  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
   <div><h4>Talk to us</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact/">Book a free 15-minute call</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61596949237619" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="wrap fbot"><span>© 2026 Clairson. Run by Isreal Jackson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
@@ -93,7 +93,7 @@ def page(path, title, desc, body, cur=""):
 def cta(h="Let's get you found.", p="Tell us what you sell. We'll reply within one working day with a link for a free 15-minute video call. No obligation, no app needed.", need=""):
     q = f"?need={need}" if need else ""
     return f'''<section class="band"><div class="wrap"><div class="cta rv"><div><h2>{h}</h2><p class="lede">{p}</p></div>
-<div class="row"><a class="btn y" href="/contact/{q}">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div></div></section>'''
+<div class="row"><a class="btn y" href="/contact/{q}">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>'''
 
 def faq_html(items):
     return "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
@@ -212,6 +212,8 @@ home = f'''<section class="hero band"><div class="wrap">
  <div class="rv d2"><b><span class="cu" data-to="15">15</span> min</b><small>free first call, no obligation</small></div>
  <div class="rv d3"><b>£<span class="cu" data-to="0">0</span></b><small>of your ad budget passes through us</small></div>
 </div></section>
+<section class="band tight"><div class="wrap"><div class="cta rv" style="background:var(--night);color:#fff"><div><span class="eyebrow">New · free · 2 minutes</span><h2>Where is your business losing customers?</h2><p class="lede" style="color:#d5d9ee">Take the free Business Check. Answer 14 quick questions and get your score, what missed enquiries may be costing you, and a plan for this week.</p></div>
+<div class="row"><a class="btn y" href="/check/">Take the free check {AR}</a></div></div></div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">What we do</span><h2>Four services. One team. One plan.</h2></div><p class="lede rv d1">Most businesses don't need more marketing. They need the right pieces, built properly and pulling the same way. Start with one, or hand us all four.</p></div>
@@ -438,4 +440,33 @@ contact = f'''<section class="phero band solo"><div class="wrap"><div style="max
  </form>
 </div></section>'''
 page("/contact/", "Contact · Clairson", "Book a free 15-minute video call with Clairson. We reply within one working day.", contact, cur="/contact/")
+
+# ---------- BUSINESS CHECK ----------
+CV = hashlib.md5(open(os.path.join(ROOT,"css/check.css"),"rb").read()+open(os.path.join(ROOT,"js/check.js"),"rb").read()).hexdigest()[:8]
+checkp = f'''<link rel="stylesheet" href="/css/check.css?v={CV}">
+<section class="phero band night bc-hero" style="padding-bottom:140px"><div class="wrap"><div style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / Business Check</div><span class="eyebrow">Free · 2 minutes · No sign-up</span><h1>The free <span class="yel">Business Check.</span></h1><p class="lede">Find out where customers are slipping away, what missed enquiries may be costing you, and the first things to fix. Built for UK trades, salons, cafes, shops and local services.</p>
+<div class="bc-pills"><span>Your score out of 100</span><span>Your missed-enquiry cost</span><span>A plan for this week</span><span>An admin checklist</span></div></div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="bc" id="bc">
+  <div class="bc-top"><img src="/img/laura-studio.jpg" alt="Laura, Clairson's AI guide"><div><b>Laura · AI guide</b><small>Clairson Business Check</small></div><span class="dot" aria-hidden="true"></span></div>
+  <div class="bc-prog"><i id="bc-bar"></i></div>
+  <div class="bc-start"><h2>Ready when you are.</h2><p>14 quick questions about how people find you, trust you and reach you, plus your admin. Tap your answers, no typing needed.</p><button class="btn y" id="bc-start" type="button">Start my free check {AR}</button></div>
+  <div id="bc-chat" aria-live="polite"></div>
+  <div id="bc-opts"></div>
+  <p class="bc-foot">Laura is an AI guide, not a person. Your results are worked out in your browser using rules written by Clairson. Nothing is saved or sent unless you choose to email your plan. Estimates come from your own answers and aren't a promise.</p>
+ </div>
+ <div id="bc-res" aria-live="polite" hidden></div>
+</div></section>
+<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What it checks</span><h2>Five things that decide who gets the job.</h2></div></div>
+ <div class="g3">
+  <div class="card rv">{ic("pin")}<h3>Easy to find</h3><p>Your Google profile and website: what shows when someone nearby searches for what you do.</p></div>
+  <div class="card rv d1">{ic("check")}<h3>Trusted</h3><p>Reviews, and whether you ask for them. People pick the business others vouch for.</p></div>
+  <div class="card rv d2">{ic("clock")}<h3>Quick to reply</h3><p>Missed calls and slow replies. We work out what they may be costing you each month.</p></div>
+  <div class="card rv">{ic("social")}<h3>Seen every week</h3><p>Posts and ads: whether people see you between the times they need you.</p></div>
+  <div class="card rv d1">{ic("strategy")}<h3>Set up properly</h3><p>HMRC, a business account, insurance, invoices, bookkeeping and the ICO fee.</p></div>
+  <div class="card rv d2">{ic("spark")}<h3>Your plan</h3><p>Free fixes for this week, starting with your weakest area, and what we'd do if you want help.</p></div>
+ </div></div></section>
+{cta("Rather talk it through?","Book a free 15-minute video call and we'll go through your results with you. No obligation.")}
+<script src="/js/check.js?v={CV}" defer></script>'''
+page("/check/", "Free Business Check · Clairson", "Free 2-minute check for UK small businesses: your score, what missed enquiries may be costing you, and a plan for this week.", checkp, cur="/check/")
 print("built")

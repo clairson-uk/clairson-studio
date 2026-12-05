@@ -223,17 +223,31 @@ async function funnel(env, from, to) {
     `AI use: ${n("tok_in").toLocaleString("en-GB")} tokens in, ${n("tok_out").toLocaleString("en-GB")} out, ${n("searches")} web searches`,
   ].join("\n"), busy: n("open") + n("ask") + n("book") > 0 };
 }
-// Every morning: ask Laura a known question; if she fails, email straight away.
+// Every morning: the money self-test. Five questions with known answers from the pricing page; email at once if any answer is wrong.
+const MONEY_TESTS = [
+  { q: "How much does a website cost with Clairson?", must: [/795/, /995/], never: [] },
+  { q: "Is VAT added on top of your prices?", must: [/no vat is added|vat is not added|no,? (there's )?no vat|isn't added|is not added/i], never: [/plus vat|exclude[sd]? vat|don'?t include vat|do not include vat|\+ ?vat/i] },
+  { q: "What does the Growth plan cost to set up and per month?", must: [/1,?495/], never: [] },
+  { q: "How long is the contract and how do I cancel?", must: [/3 months|three months/i, /30 days/i], never: [/12 months|a year/i] },
+  { q: "Who pays for the ads and how much should I spend?", must: [/500/, /platform/i], never: [] },
+];
 async function healthCheck(env) {
+  const fails = [];
   try {
-    const out = await claude(env, { system: systemWith(""), messages: [{ role: "user", content: "How much does a website cost with Clairson?" }], maxTokens: 400, search: false });
-    if (out.text && out.text.includes("£")) return "Health check: passed (she answered a price question with real prices).";
-    await alertOnce(env, "health", "Laura health check FAILED", `Laura answered the test question without any prices.\n\nHer answer:\n${out.text || "(empty)"}`);
-    return "Health check: FAILED (alert sent).";
+    for (const t of MONEY_TESTS) {
+      const out = await claude(env, { system: systemWith(""), messages: [{ role: "user", content: t.q }], maxTokens: 400, search: false });
+      const a = out.text || "";
+      const missing = t.must.filter((r) => !r.test(a)).map(String);
+      const bad = t.never.filter((r) => r.test(a)).map(String);
+      if (!a || missing.length || bad.length) fails.push(`Q: ${t.q}\nA: ${a || "(empty)"}\nMissing: ${missing.join(", ") || "none"}\nShould never say: ${bad.join(", ") || "none"}`);
+    }
   } catch (e) {
-    await alertOnce(env, "health", "Laura health check FAILED: she isn't answering", `The morning test question got no answer (error ${e.status || String(e.message || e).slice(0, 80)}). Visitors may be seeing an error.`);
-    return "Health check: FAILED, no answer (alert sent).";
+    await alertOnce(env, "health", "Laura health check FAILED: she isn't answering", `The morning money test got no answer (error ${e.status || String(e.message || e).slice(0, 80)}). Visitors may be seeing an error.`);
+    return "Money self-test: FAILED, no answer (alert sent).";
   }
+  if (!fails.length) return `Money self-test: passed (${MONEY_TESTS.length} of ${MONEY_TESTS.length}: prices, VAT, Growth set-up, contract, ad budget).`;
+  await alertOnce(env, "health", `Laura money self-test FAILED (${fails.length} of ${MONEY_TESTS.length})`, `One or more money answers didn't match the pricing page. Check and fix laura-worker/src/prompt.js, then redeploy.\n\n${fails.join("\n\n")}`);
+  return `Money self-test: FAILED ${fails.length} of ${MONEY_TESTS.length} (alert sent).`;
 }
 
 async function daily(env) {

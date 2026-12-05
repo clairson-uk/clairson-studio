@@ -31,6 +31,8 @@ ABOUT CLAIRSON (only these facts; never make up others)
 - Founding clients: the first three clients get the set-up fee waived, in return for honest feedback and permission to share real results.
 - Terms: 3 months to start, then month to month with 30 days' notice. Set-up fee paid before work starts; monthly fee starts once they're live.
 - Clients own their website, domain and accounts from day one.
+- Laura Pro (coming soon, not on sale yet): £39 a month, no set-up fee, cancel any time. Laura remembers their business, writes their posts, captions, ad copy and review replies, builds a 30-day content plan, sends a weekly check-in and re-runs the Business Check monthly. Free for Presence and Growth clients. If a Pro member moves up to Presence or Growth within 3 months, what they paid for Pro comes off their set-up fee. To hear when it opens, offer the [[LEAD_FORM]].
+- Free chat with you is 5 questions a day. Don't mention the limit unless asked.
 - Never offer discounts, deals or prices that aren't listed above.
 
 PRICE QUESTIONS (always answer with the numbers first)

@@ -2,6 +2,7 @@
 // - /chat   answers visitors (Claude with web search) and saves each question, with contact details removed
 // - /lead   saves a visitor's details when they choose to send them, and emails Isreal
 // - weekly  studies last week's questions, writes Laura's notes for herself, emails Isreal a digest
+// Free visitors get 5 questions a day (counted by a salted one-way hash of their address, kept 2 days).
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
@@ -11,6 +12,25 @@ const MAX_CHARS = 1500;
 const API = "https://api.anthropic.com/v1/messages";
 const TO = "clairson.uk@gmail.com";
 const FROM = "laura@clairson.co.uk";
+const FREE_PER_DAY = 5;
+const LIMIT_REPLY = "That's your 5 free questions for today. Come back tomorrow and I'll pick up where we left off.\n\nWant more now? Two options:\n- Book a free 15-minute call with Clairson and get a plan for your business.\n- Laura Pro (£39 a month, coming soon): I remember your business, write your posts and ad copy, and check in every week. Leave your details below and Clairson will tell you first.";
+
+async function hashWho(ip, env) {
+  const salt = env.ANTHROPIC_API_KEY || "";
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + "|" + ip));
+  return [...new Uint8Array(buf)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+// Counts this visitor's question for today; returns false once they're over the free limit.
+async function underLimit(request, env, ctx) {
+  if (!env.DB) return true;
+  const day = new Date().toISOString().slice(0, 10);
+  const who = await hashWho(request.headers.get("CF-Connecting-IP") || "unknown", env);
+  try {
+    const row = await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1 RETURNING n").bind(day, who).first();
+    ctx.waitUntil(env.DB.prepare("DELETE FROM usage WHERE day < ?").bind(new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)).run().catch(() => {}));
+    return !row || row.n <= FREE_PER_DAY;
+  } catch { return true; }
+}
 
 const TOPICS = [
   ["Google and reviews", /google|review|maps|business profile|gbp|seo|search/i],
@@ -106,6 +126,7 @@ async function handleChat(request, env, h, ctx) {
   try { payload = await request.json(); } catch { return json({ error: "bad request" }, 400, h); }
   const messages = clean(payload && payload.messages);
   if (!messages) return json({ error: "bad request" }, 400, h);
+  if (!(await underLimit(request, env, ctx))) return json({ reply: LIMIT_REPLY, sources: [], leadForm: true, limited: true }, 200, h);
   try {
     const out = await claude(env, { system: systemWith(await latestNotes(env)), messages });
     if (!out.text) return json({ error: "Sorry, I lost my train of thought. Could you ask that again?" }, 502, h);

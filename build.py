@@ -47,9 +47,10 @@ def header(cur):
     def a(href, label): return f'<a href="{href}"{" aria-current=page" if cur == href else ""}>{label}</a>'
     mob = "".join(f'<a href="/{s}/">{n}</a>' for s, n, _, _ in SERV)
     return f'''<header class="top"><div class="wrap">
-  <a class="logo" href="/"><img src="/img/brand/clairson-logo.svg" alt="Clairson" width="150" height="34"></a>
+  <a class="logo" href="/"><img class="ld" src="/img/brand/clairson-logo.svg" alt="Clairson" width="150" height="34"><img class="ln" src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a>
   <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
   {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}{a("/check/","Free check")}</nav>
+  <button class="mode" type="button" aria-label="Switch day or night"><span class="d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><b>Day</b></span><span class="n"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Night</b></span></button>
   <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
@@ -74,6 +75,8 @@ def page(path, title, desc, body, cur=""):
 <link rel="canonical" href="{canon}">
 <meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="https://www.clairson.co.uk/img/work/svc-websites.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#1f3cff">
+<script>try{{var t=localStorage.getItem("cl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day");if(t=="night")document.documentElement.dataset.theme="night"}}catch(e){{}}</script>
+
 <link rel="icon" href="/img/brand/clairson-mark.svg" type="image/svg+xml"><link rel="icon" href="/img/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

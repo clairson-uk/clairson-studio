@@ -275,3 +275,25 @@ footer .logo{color:#fff;margin-bottom:14px}
 @media(max-width:860px){.hero .wrap,.phero .wrap,.split,.laura,.ct,.head,.cta{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:0}.svc,.work,.g2{grid-template-columns:minmax(0,1fr)}.g3,.feat{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)!important;gap:28px}.cta .row{justify-content:flex-start}.stage{height:clamp(300px,70vw,480px)}}
 @media(max-width:560px){.tiers,.vals,.facts,.g4,.fgrid{grid-template-columns:minmax(0,1fr)}.r2{grid-template-columns:1fr}.posts{grid-template-columns:repeat(2,minmax(0,1fr))}.chip{display:none}.cmp{font-size:13px}.cmp th,.cmp td{padding:10px 8px}}
 .svc .tagc{left:auto;right:12px}
+
+/* day and night (5 Dec 2026) */
+.logo .ln{display:none}
+.mode{flex:none;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font:600 13px Inter,sans-serif;color:var(--soft)}
+.mode span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;transition:background .35s,color .35s}
+.mode svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html:not([data-theme=night]) .mode .d,html[data-theme=night] .mode .n{background:var(--ink);color:var(--bg)}
+html[data-theme=night] .mode .n{background:#F2BE3A;color:#0B0D1A}
+body,.top,.card,.tier,.chat,form,.dd .sub,.mob,.cmp{transition:background-color .5s,color .5s,border-color .5s}
+html[data-theme=night]{--bg:#0B0D1A;--ink:#EFECE6;--soft:#A7ADC6;--line:rgba(255,255,255,.1);--panel:#12152A;--night:#141833;--co:#2A45E0;--yel:#F2BE3A;color-scheme:dark}
+html[data-theme=night] body{background:radial-gradient(1200px 600px at 80% -10%,rgba(124,92,255,.18),transparent 60%),radial-gradient(1.2px 1.2px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 72% 34%,#fff6,transparent),radial-gradient(1.4px 1.4px at 40% 70%,#c9b8ff88,transparent),radial-gradient(1px 1px at 88% 82%,#fff6,transparent),var(--bg) fixed}
+html[data-theme=night] .logo .ld{display:none}
+html[data-theme=night] .logo .ln{display:block}
+html[data-theme=night] .top{background:rgba(11,13,26,.78)}
+html[data-theme=night] .dd .sub,html[data-theme=night] .mob,html[data-theme=night] .card,html[data-theme=night] .panel .card,html[data-theme=night] .tier,html[data-theme=night] .cmp,html[data-theme=night] .chat,html[data-theme=night] .qs button,html[data-theme=night] form{background:#14182E}
+html[data-theme=night] .card:hover,html[data-theme=night] .tier:hover{border-color:rgba(242,190,58,.45)}
+html[data-theme=night] .eyebrow{color:#F2BE3A;background:rgba(124,92,255,.16)}
+html[data-theme=night] .btn.k{color:#0B0D1A}
+html[data-theme=night] .burger span{background:var(--ink)}
+html[data-theme=night] footer{background:#07080F}
+@media(max-width:560px){.mode span b{display:none}}
+html[data-theme=night] .hero,html[data-theme=night] .phero,html[data-theme=night] .cobalt{background:radial-gradient(900px 500px at 85% 0%,rgba(124,92,255,.35),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(42,69,224,.35),transparent 60%),radial-gradient(1.3px 1.3px at 20% 30%,#fff9,transparent),radial-gradient(1px 1px at 60% 15%,#fff8,transparent),radial-gradient(1.5px 1.5px at 78% 62%,#d8ccff,transparent),radial-gradient(1px 1px at 35% 85%,#fff7,transparent),#0B0D1A}

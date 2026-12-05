@@ -6,6 +6,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 VER = hashlib.md5(open(os.path.join(ROOT,"css/site.css"),"rb").read()+open(os.path.join(ROOT,"js/site.js"),"rb").read()).hexdigest()[:8]
 LV = hashlib.md5(open(os.path.join(ROOT,"css/laura.css"),"rb").read()+open(os.path.join(ROOT,"js/laura.js"),"rb").read()).hexdigest()[:8]  # Laura chat  # busts browser cache when styles change
 EMAIL = "clairson.uk@gmail.com"
+PHONE = "07537 175345"
+TEL = "+447537175345"
 
 I = {  # line icons
  "web": '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/>',
@@ -56,7 +58,7 @@ FOOT = f'''<footer><div class="wrap fgrid">
   <div><a class="logo" href="/">{LOGO}Clairson</a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
   <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
-  <div><h4>Talk to us</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact/">Book a free 15-minute call</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61596949237619" rel="noopener">Facebook</a></li></ul></div>
+  <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact/">Book a free 15-minute call</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61596949237619" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="wrap fbot"><span>© 2026 Clairson. Run by Isreal Jackson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
 def page(path, title, desc, body, cur=""):
@@ -412,7 +414,7 @@ about = f'''<section class="phero band solo"><div class="wrap"><div style="max-w
   <div class="card rv d2">{ic("check")}<h3>A real person on every job</h3><p>Every message you send is read by a person, and every build is checked before it goes live.</p></div>
  </div></div></section>
 <section class="band panel"><div class="wrap split"><div class="rv"><span class="eyebrow">Where we are</span><h2>Milton Keynes, working across the UK.</h2><p class="lede">We're based in Milton Keynes and work with businesses anywhere in the UK by video call and email. No travel, no long meetings, no app to download.</p></div>
- <div class="g2 rv d1"><div class="card">{ic("pin")}<h3>Based in</h3><p>Milton Keynes</p></div><div class="card">{ic("video")}<h3>Working</h3><p>Anywhere in the UK, by video call</p></div><div class="card">{ic("mail")}<h3>Email</h3><p>{EMAIL}</p></div><div class="card">{ic("clock")}<h3>Reply time</h3><p>Within one working day</p></div></div></div></section>
+ <div class="g2 rv d1"><div class="card">{ic("pin")}<h3>Based in</h3><p>Milton Keynes</p></div><div class="card">{ic("video")}<h3>Working</h3><p>Anywhere in the UK, by video call</p></div><div class="card">{ic("phone")}<h3>Phone</h3><p><a href="tel:{TEL}">{PHONE}</a></p></div><div class="card">{ic("mail")}<h3>Email</h3><p>{EMAIL}</p></div><div class="card">{ic("clock")}<h3>Reply time</h3><p>Within one working day</p></div></div></div></section>
 {cta()}'''
 page("/about/", "About · Clairson", "Clairson is a Milton Keynes studio for websites, ads, social media and strategy, founded in 2026 by Isreal Jackson.", about, cur="/about/")
 
@@ -430,7 +432,7 @@ contact = f'''<section class="phero band solo"><div class="wrap"><div style="max
 <section class="band"><div class="wrap ct">
  <div class="rv"><span class="eyebrow">What happens next</span><h2>Three easy steps.</h2>
   {steps([("You send this form","It opens your email app with your message ready. Just press send."),("We reply","Within one working day, with a link for a free 15-minute video call."),("We talk","What you sell, who buys it, what we'd do first and what it costs.")],1)}
-  <div class="info"><div>{ic("mail")}<span><b>Email</b><br><a href="mailto:{EMAIL}">{EMAIL}</a></span></div><div>{ic("pin")}<span><b>Based in</b><br>Milton Keynes, working anywhere in the UK</span></div></div>
+  <div class="info"><div>{ic("phone")}<span><b>Phone</b><br><a href="tel:{TEL}">{PHONE}</a></span></div><div>{ic("mail")}<span><b>Email</b><br><a href="mailto:{EMAIL}">{EMAIL}</a></span></div><div>{ic("pin")}<span><b>Based in</b><br>Milton Keynes, working anywhere in the UK</span></div></div>
  </div>
  <form id="f" class="rv d1" novalidate>
   <label for="idea">What do you sell, or what's your idea?<textarea id="idea" placeholder="For example: mobile dog grooming in Milton Keynes"></textarea></label>

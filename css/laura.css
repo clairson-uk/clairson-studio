@@ -46,3 +46,9 @@
 @media(max-width:560px){#laura{right:10px;bottom:10px}.lfab small{display:none}.lbox{width:calc(100vw - 20px);height:calc(100vh - 20px);height:calc(100dvh - 20px)}}
 @media print{#laura{display:none}}
 @media(prefers-reduced-motion:reduce){#laura,.lm{transition:none;animation:none}}
+
+/* Tap buttons under Laura's latest answer (5 Dec 2026) */
+#laura .lacts{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px 0;align-self:flex-start}
+#laura .lacts a{display:inline-block;padding:7px 12px;border-radius:999px;font-size:13px;line-height:1.2;text-decoration:none;border:1px solid rgba(255,255,255,.28);color:inherit;background:transparent}
+#laura .lacts a.lbk{background:#ffd43b;border-color:#ffd43b;color:#0d0f1a;font-weight:600}
+#laura .lacts a:hover{filter:brightness(.96)}

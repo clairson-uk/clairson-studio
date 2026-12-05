@@ -1,7 +1,8 @@
 // Laura: Clairson's live AI guide. A Cloudflare Worker between the website chat and the AI.
 // - /chat   answers visitors (Claude with web search) and saves each question, with contact details removed
 // - /lead   saves a visitor's details when they choose to send them, and emails Isreal
-// - daily   tidies each finished conversation (business, problem, wants, best plan, hot/warm/cold) and emails Isreal the list
+// - /event counts chat opens, first questions, button taps and booking clicks (daily totals only, no personal data)
+// - daily   runs a health check (alert if Laura fails), tidies each finished conversation (business, problem, wants, best plan, hot/warm/cold) and emails Isreal the list
 // - weekly  studies last week's questions, writes Laura's notes for herself, emails Isreal a digest
 // Free visitors get 5 questions a day (counted by a salted one-way hash of their address, kept 2 days).
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
@@ -15,6 +16,21 @@ const TO = "clairson.uk@gmail.com";
 const FROM = "laura@clairson.co.uk";
 const FREE_PER_DAY = 5;
 const LIMIT_REPLY = "That's your 5 free questions for today. Come back tomorrow and I'll pick up where we left off.\n\nWant more now? Two options:\n- Book a free 15-minute call with Clairson and get a plan for your business.\n- Laura Pro (£39 a month, coming soon): I remember your business, write your posts and ad copy, and check in every week. Leave your details below and Clairson will tell you first.";
+
+const today = () => new Date().toISOString().slice(0, 10);
+async function bump(env, kind, by = 1, day = today()) {
+  if (!env.DB || !by) return;
+  try { await env.DB.prepare("INSERT INTO events (day, kind, n) VALUES (?, ?, ?) ON CONFLICT(day, kind) DO UPDATE SET n = n + excluded.n").bind(day, kind, by).run(); } catch {}
+}
+// Sends one alert of each kind a day at most.
+async function alertOnce(env, kind, subject, body) {
+  if (!env.DB) return emailIsreal(env, subject, body);
+  const row = await env.DB.prepare("SELECT n FROM events WHERE day = ? AND kind = ?").bind(today(), "alert_" + kind).first().catch(() => null);
+  if (row && row.n) return false;
+  await bump(env, "alert_" + kind);
+  return emailIsreal(env, subject, body);
+}
+const EVENT_KINDS = ["open", "ask", "book", "prices", "check", "pro"];
 
 async function hashWho(ip, env) {
   const salt = env.ANTHROPIC_API_KEY || "";
@@ -84,8 +100,17 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ ...body, messages: convo }),
     });
-    if (!r.ok) throw Object.assign(new Error("upstream " + r.status), { status: r.status });
+    if (!r.ok) {
+      const t = await r.text().catch(() => "");
+      if (/credit balance|billing|insufficient/i.test(t)) await alertOnce(env, "credit", "URGENT: Laura has run out of AI credit",
+        "Laura's AI account says the credit balance is too low, so she can't answer visitors until it's topped up.\n\nTop up at platform.claude.com (Billing) on the \"Laura's Individual Org\" account. That's a payment, so it's your click.");
+      throw Object.assign(new Error("upstream " + r.status), { status: r.status });
+    }
     data = await r.json();
+    const u = data.usage || {};
+    await bump(env, "tok_in", (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0));
+    await bump(env, "tok_out", u.output_tokens || 0);
+    await bump(env, "searches", (u.server_tool_use && u.server_tool_use.web_search_requests) || 0);
     if (data.stop_reason !== "pause_turn") break;
     convo = [...messages, { role: "assistant", content: data.content }];
   }
@@ -187,8 +212,36 @@ async function summarise(env, chat) {
 const chatText = (rows) => rows.map((r) => `Visitor: ${r.q}\nLaura: ${r.a}`).join("\n\n");
 
 // Daily: summarise yesterday's finished conversations into the convos table and email Isreal the list, hottest first.
+async function funnel(env, from, to) {
+  const { results } = await env.DB.prepare("SELECT kind, SUM(n) AS n FROM events WHERE day >= ? AND day <= ? GROUP BY kind").bind(from, to).all();
+  const c = Object.fromEntries((results || []).map((r) => [r.kind, r.n]));
+  const leads = await env.DB.prepare("SELECT COUNT(*) AS n FROM leads WHERE substr(at,1,10) >= ? AND substr(at,1,10) <= ?").bind(from, to).first();
+  const n = (k) => c[k] || 0;
+  return { text: [
+    `Chats opened: ${n("open")}`, `Started asking: ${n("ask")}`, `Sent their details: ${leads ? leads.n : 0}`,
+    `Clicked "Book a free call": ${n("book")}`, `Tapped See prices: ${n("prices")}, Free check: ${n("check")}`,
+    `AI use: ${n("tok_in").toLocaleString("en-GB")} tokens in, ${n("tok_out").toLocaleString("en-GB")} out, ${n("searches")} web searches`,
+  ].join("\n"), busy: n("open") + n("ask") + n("book") > 0 };
+}
+// Every morning: ask Laura a known question; if she fails, email straight away.
+async function healthCheck(env) {
+  try {
+    const out = await claude(env, { system: systemWith(""), messages: [{ role: "user", content: "How much does a website cost with Clairson?" }], maxTokens: 400, search: false });
+    if (out.text && out.text.includes("£")) return "Health check: passed (she answered a price question with real prices).";
+    await alertOnce(env, "health", "Laura health check FAILED", `Laura answered the test question without any prices.\n\nHer answer:\n${out.text || "(empty)"}`);
+    return "Health check: FAILED (alert sent).";
+  } catch (e) {
+    await alertOnce(env, "health", "Laura health check FAILED: she isn't answering", `The morning test question got no answer (error ${e.status || String(e.message || e).slice(0, 80)}). Visitors may be seeing an error.`);
+    return "Health check: FAILED, no answer (alert sent).";
+  }
+}
+
 async function daily(env) {
   if (!env.DB || !env.ANTHROPIC_API_KEY) return;
+  const health = await healthCheck(env);
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const fun = await funnel(env, y, y);
+  await env.DB.prepare("DELETE FROM events WHERE day < ?").bind(new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10)).run().catch(() => {});
   const quiet = new Date(Date.now() - 30 * 60e3).toISOString();
   const { results: ids } = await env.DB.prepare(`SELECT q.convo, MIN(q.at) AS first_at, MAX(q.at) AS last_at, COUNT(*) AS turns
     FROM questions q LEFT JOIN convos c ON c.convo = q.convo
@@ -207,7 +260,10 @@ async function daily(env) {
     const lead = await env.DB.prepare("SELECT lead FROM convos WHERE convo = ?").bind(c.convo).first();
     done.push({ ...c, ...s, lead: lead && lead.lead });
   }
-  if (!done.length) return;
+  if (!done.length) {
+    if (fun.busy) await emailIsreal(env, "Laura's day: no full conversations yesterday", `Yesterday (${y}):\n${fun.text}\n\n${health}`);
+    return;
+  }
   const order = { hot: 0, warm: 1, cold: 2 };
   done.sort((a, b) => order[a.warmth] - order[b.warmth] || (a.last_at < b.last_at ? 1 : -1));
   const count = (w) => done.filter((d) => d.warmth === w).length;
@@ -219,6 +275,7 @@ async function daily(env) {
   const body = [
     `Laura talked to ${done.length} visitor${done.length === 1 ? "" : "s"}: ${count("hot")} hot, ${count("warm")} warm, ${count("cold")} cold.`,
     "Hot ones who sent their details are also in your \"Clairson leads\" label. Anonymous ones can't be contacted; use them to see what owners need.", "",
+    `YESTERDAY'S NUMBERS (${y})`, fun.text, health, "",
     done.map(block).join("\n\n"),
   ].join("\n");
   await emailIsreal(env, `Laura's conversations: ${count("hot")} hot, ${count("warm")} warm, ${count("cold")} cold`, body);
@@ -254,9 +311,10 @@ DIGEST: a short email for Isreal, the owner: the top 5 questions this week in pl
   if (!m) return;
   const notes = m[1].trim().slice(0, 6000), digest = m[2].trim();
   await env.DB.prepare("INSERT INTO knowledge (at, notes, digest) VALUES (?, ?, ?)").bind(new Date().toISOString(), notes, digest).run();
+  const wk = await funnel(env, since.slice(0, 10), today());
   const counted = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t}: ${n}`).join("\n");
   await emailIsreal(env, `Laura's week: ${results.length} questions, ${leads ? leads.n : 0} leads`,
-    `${digest}\n\nQuestions by topic (last 7 days):\n${counted}\n\nWhat Laura now knows (her updated notes):\n\n${notes}`);
+    `${digest}\n\nTHE LAST 7 DAYS\n${wk.text}\n\nQuestions by topic (last 7 days):\n${counted}\n\nWhat Laura now knows (her updated notes):\n\n${notes}`);
 }
 
 export default {
@@ -266,8 +324,15 @@ export default {
     const h = cors(origin, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
-    if (request.method !== "POST" || !["/chat", "/lead"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
+    if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
     if (!allowedOrigins(env).includes(origin)) return json({ error: "forbidden" }, 403, h);
+    if (url.pathname === "/event") {
+      const kind = (await request.text().catch(() => "")).trim().slice(0, 20);
+      if (!EVENT_KINDS.includes(kind)) return json({ error: "bad request" }, 400, h);
+      if (env.LIMITER) { const { success } = await env.LIMITER.limit({ key: "ev:" + (request.headers.get("CF-Connecting-IP") || "unknown") }); if (!success) return json({ ok: false }, 429, h); }
+      ctx.waitUntil(bump(env, kind));
+      return json({ ok: true }, 200, h);
+    }
     if (!env.ANTHROPIC_API_KEY) return json({ error: "Laura isn't switched on yet." }, 503, h);
     if (env.LIMITER) {
       const { success } = await env.LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });

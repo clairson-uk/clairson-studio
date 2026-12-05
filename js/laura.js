@@ -1,6 +1,9 @@
 // Laura chat on every page. Talks to the Laura Worker; shows nothing until it's switched on.
 (function(){
-  var API='https://laura.clairson-uk.workers.dev', d=document, hist=[], cid=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)), busy=false, box, log, input, sendBtn;
+  var API='https://laura.clairson-uk.workers.dev', d=document, hist=[], cid=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)), busy=false, box, log, input, sendBtn, opened=false, asked=false;
+  var BOOK='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X';
+  // Daily counts only: no personal data, no cookies.
+  function track(k){try{fetch(API+'/event',{method:'POST',body:k,keepalive:true}).catch(function(){})}catch(e){}}
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function fmt(t){
     var h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
@@ -23,17 +26,24 @@
     text=(text||'').trim();if(!text||busy)return;
     busy=true;sendBtn.disabled=true;input.value='';
     var chips=box.querySelector('.lchips');if(chips)chips.remove();
-    add('user',esc(text).replace(/\n/g,'<br>'));hist.push({role:'user',content:text});
+    add('user',esc(text).replace(/\n/g,'<br>'));hist.push({role:'user',content:text});if(!asked){asked=true;track('ask')}
     var t=add('l','<span class="ldots"><i></i><i></i><i></i></span>');
     fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,convo:cid})})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
       .then(function(x){
         t.remove();
         if(!x.ok||!x.j.reply){hist.pop();add('l',esc(x.j.error||'Something went wrong. Try again.'));return}
-        hist.push({role:'assistant',content:x.j.reply});add('l',fmt(x.j.reply),x.j.sources);if(x.j.leadForm)leadForm();
+        hist.push({role:'assistant',content:x.j.reply});add('l',fmt(x.j.reply),x.j.sources);acts();if(x.j.leadForm)leadForm();
       })
       .catch(function(){t.remove();hist.pop();add('l','I can\'t connect right now. Try again, or email <a href="mailto:clairson.uk@gmail.com">clairson.uk@gmail.com</a>.')})
       .then(function(){busy=false;sendBtn.disabled=false;input.focus()});
+  }
+  function acts(){
+    var old=log.querySelector('.lacts');if(old)old.remove();
+    var a=d.createElement('div');a.className='lacts';
+    a.innerHTML='<a class="lbk" href="'+BOOK+'" target="_blank" rel="noopener">Book a free call</a><a data-k="prices" href="/pricing/">See prices</a><a data-k="check" href="/check/">Free Business Check</a>';
+    a.querySelectorAll('a[data-k]').forEach(function(l){l.addEventListener('click',function(){track(l.getAttribute('data-k'))})});
+    log.appendChild(a);log.scrollTop=log.scrollHeight;
   }
   var leadDone=false;
   function transcript(){return hist.map(function(m){return (m.role==='user'?'Visitor: ':'Laura: ')+m.content}).join('\n\n')}
@@ -61,7 +71,7 @@
     });
   }
   function open(prefill){
-    box.classList.add('open');d.body.classList.add('laura-open');
+    box.classList.add('open');d.body.classList.add('laura-open');if(!opened){opened=true;track('open')}
     if(prefill){send(prefill)}else input.focus();
   }
   function build(){
@@ -82,6 +92,7 @@
     input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px'});
     w.querySelectorAll('.lchips button').forEach(function(b){b.addEventListener('click',function(){send(b.textContent)})});
     d.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('open')){box.classList.remove('open');d.body.classList.remove('laura-open')}});
+    d.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href*="appointments/schedules"]');if(l)track('book')},true);
     window.lauraOpen=open;
     d.dispatchEvent(new Event('laura:ready'));
     setTimeout(function(){w.classList.add('in')},400);

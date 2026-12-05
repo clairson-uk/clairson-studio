@@ -24,7 +24,7 @@
   }
   function send(text){
     text=(text||'').trim();if(!text||busy)return;
-    busy=true;sendBtn.disabled=true;input.value='';
+    busy=true;sendBtn.disabled=true;input.value='';input.style.height='44px';
     var chips=box.querySelector('.lchips');if(chips)chips.remove();
     add('user',esc(text).replace(/\n/g,'<br>'));hist.push({role:'user',content:text});if(!asked){asked=true;track('ask')}
     var t=add('l','<span class="ldots"><i></i><i></i><i></i></span>');
@@ -89,7 +89,10 @@
     w.querySelector('.lx').addEventListener('click',function(){box.classList.remove('open');d.body.classList.remove('laura-open')});
     w.querySelector('.lform').addEventListener('submit',function(e){e.preventDefault();send(input.value)});
     input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(input.value)}});
-    input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px'});
+    function grow(){input.style.height='44px';var h=Math.min(input.scrollHeight+3,120);input.style.height=h+'px';input.style.overflowY=h>=120?'auto':'hidden'}
+    input.addEventListener('input',grow);
+    // On phones, fit the chat to the space above the keyboard.
+    if(window.visualViewport){var fit=function(){if(innerWidth<=560&&box.classList.contains('open')){box.querySelector('.lbox').style.height=(visualViewport.height-20)+'px'}else{box.querySelector('.lbox').style.height=''}};visualViewport.addEventListener('resize',fit);box.addEventListener('click',fit)}
     w.querySelectorAll('.lchips button').forEach(function(b){b.addEventListener('click',function(){send(b.textContent)})});
     d.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('open')){box.classList.remove('open');d.body.classList.remove('laura-open')}});
     d.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href*="appointments/schedules"]');if(l)track('book')},true);

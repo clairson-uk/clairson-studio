@@ -4,6 +4,7 @@ import json, os, hashlib, html as H
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VER = hashlib.md5(open(os.path.join(ROOT,"css/site.css"),"rb").read()+open(os.path.join(ROOT,"js/site.js"),"rb").read()).hexdigest()[:8]
+BOOK = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X"  # Google Calendar booking page (Mon to Sat, 3pm to 7pm), made 5 Dec 2026
 LV = hashlib.md5(open(os.path.join(ROOT,"css/laura.css"),"rb").read()+open(os.path.join(ROOT,"js/laura.js"),"rb").read()).hexdigest()[:8]  # Laura chat  # busts browser cache when styles change
 EMAIL = "clairson.uk@gmail.com"
 PHONE = "07537 175345"
@@ -49,16 +50,16 @@ def header(cur):
   <a class="logo" href="/">{LOGO}Clairson</a>
   <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
   {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}{a("/check/","Free check")}</nav>
-  <a class="btn y" href="/contact/">Book a free call {AR}</a>
+  <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
-<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="/contact/">Book a free call {AR}</a></nav>'''
+<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></nav>'''
 
 FOOT = f'''<footer><div class="wrap fgrid">
   <div><a class="logo" href="/">{LOGO}Clairson</a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
   <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
-  <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact/">Book a free 15-minute call</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61596949237619" rel="noopener">Facebook</a></li></ul></div>
+  <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call</a></li><li><a href="/contact/">Send us a message</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61596949237619" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
 def page(path, title, desc, body, cur=""):
@@ -95,10 +96,10 @@ def page(path, title, desc, body, cur=""):
     open(os.path.join(d, "index.html"), "w").write(out)
 
 # ---------- shared blocks ----------
-def cta(h="Let's get you found.", p="Tell us what you sell. We'll reply within one working day with a link for a free 15-minute video call. No obligation, no app needed.", need=""):
+def cta(h="Let's get you found.", p="Pick a time that suits you for a free 15-minute video call. No obligation, no app needed.", need=""):
     q = f"?need={need}" if need else ""
     return f'''<section class="band"><div class="wrap"><div class="cta rv"><div><h2>{h}</h2><p class="lede">{p}</p></div>
-<div class="row"><a class="btn y" href="/contact/{q}">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>'''
+<div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>'''
 
 def faq_html(items):
     return "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
@@ -200,7 +201,7 @@ home = f'''<section class="hero band"><div class="wrap">
  <div>
   <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
   <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
-  <div class="row"><a class="btn y" href="/contact/">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
+  <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
   <ul class="ticks"><li>Prices on the page, no "call for a quote"</li><li>A real person checks every build and reads every message</li><li>Your website and accounts are in your name</li></ul>
  </div>
  <div class="stage" aria-label="Concept websites we designed">
@@ -229,7 +230,7 @@ home = f'''<section class="hero band"><div class="wrap">
  <div class="split">
   <div class="rv"><span class="eyebrow">Why it matters</span><h2>Your next customer is <span class="yel">already looking.</span></h2>
    <p class="lede">They're on their phone, searching Google, scrolling Facebook or watching TikTok. In a few seconds they decide who looks trustworthy, who's easy to contact and who to call. We make sure that's you.</p>
-   <div class="row"><a class="btn y" href="/contact/">Book a free call {AR}</a></div></div>
+   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div></div>
   <div class="g2">
    <div class="card rv">{ic("search",True)}<h3>Be there when they search</h3><p>A clear website and a proper Google profile, so you show up and make sense.</p></div>
    <div class="card rv d1">{ic("star",True)}<h3>Look like the safe choice</h3><p>Real photos, prices and reviews where people decide.</p></div>
@@ -335,7 +336,7 @@ for slug, s in SP.items():
     others = "".join(f'<a class="card rv d{i}" href="/{o}/" style="text-decoration:none">{ic(oi)}<h3>{on}</h3><p>{od}</p><span class="go" style="color:var(--co);font-weight:600">Explore {AR}</span></a>' for i, (o, on, oi, od) in enumerate([x for x in SERV if x[0] != slug]))
     body = f'''<section class="phero band"><div class="wrap">
  <div><div class="crumbs"><a href="/">Home</a> / Services / {s["name"]}</div><h1>{s["h1"]}</h1><p class="lede">{s["lede"]}</p>
-  <div class="row"><a class="btn y" href="/contact/?need={H.escape(s["need"])}">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div>
+  <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div>
  <div class="pshot"><img src="/img/work/{s["img"]}.jpg" alt="Concept example of our {s["name"].lower()} work"><span class="tagc">Concept</span></div>
 </div></section>
 <section class="band"><div class="wrap split">
@@ -428,10 +429,10 @@ page("/faq/", "Q&A · Clairson", "Answers about Clairson's prices, websites, ads
 
 # ---------- CONTACT ----------
 opts = ["Not sure yet","A website","Ads on Facebook, Google or TikTok","Social media management","Presence","Growth","Something custom","All of it"]
-contact = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / Contact</div><h1>Tell us what <span class="yel">you sell.</span></h1><p class="lede">We'll reply within one working day with a link for a free 15-minute video call. No obligation, no app needed.</p></div></div></section>
+contact = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / Contact</div><h1>Let's <span class="yel">talk.</span></h1><p class="lede">Pick a time that suits you for a free 15-minute video call, Monday to Saturday, 3pm to 7pm. No obligation, no app needed.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Pick a time {AR}</a></div><p class="lede">Rather send a message first? Use the form below and we'll reply within one working day.</p></div></div></section>
 <section class="band"><div class="wrap ct">
  <div class="rv"><span class="eyebrow">What happens next</span><h2>Three easy steps.</h2>
-  {steps([("You send this form","It opens your email app with your message ready. Just press send."),("We reply","Within one working day, with a link for a free 15-minute video call."),("We talk","What you sell, who buys it, what we'd do first and what it costs.")],1)}
+  {steps([("You send this form","It opens your email app with your message ready. Just press send."),("We reply","Within one working day, with a link to pick a time for your free 15-minute call."),("We talk","What you sell, who buys it, what we'd do first and what it costs.")],1)}
   <div class="info"><div>{ic("phone")}<span><b>Phone</b><br><a href="tel:{TEL}">{PHONE}</a></span></div><div>{ic("mail")}<span><b>Email</b><br><a href="mailto:{EMAIL}">{EMAIL}</a></span></div><div>{ic("pin")}<span><b>Based in</b><br>Milton Keynes, working anywhere in the UK</span></div></div>
  </div>
  <form id="f" class="rv d1" novalidate>
@@ -444,7 +445,7 @@ contact = f'''<section class="phero band solo"><div class="wrap"><div style="max
   <div class="sent" id="sent" role="status">Your email app should now open with your message ready. Just press send. If it didn't open, email us at {EMAIL}.</div>
  </form>
 </div></section>'''
-page("/contact/", "Contact · Clairson", "Book a free 15-minute video call with Clairson. We reply within one working day.", contact, cur="/contact/")
+page("/contact/", "Contact · Clairson", "Book a free 15-minute video call with Clairson: pick a time, Monday to Saturday, 3pm to 7pm.", contact, cur="/contact/")
 
 # ---------- BUSINESS CHECK ----------
 CV = hashlib.md5(open(os.path.join(ROOT,"css/check.css"),"rb").read()+open(os.path.join(ROOT,"js/check.js"),"rb").read()).hexdigest()[:8]

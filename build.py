@@ -47,7 +47,7 @@ def header(cur):
     def a(href, label): return f'<a href="{href}"{" aria-current=page" if cur == href else ""}>{label}</a>'
     mob = "".join(f'<a href="/{s}/">{n}</a>' for s, n, _, _ in SERV)
     return f'''<header class="top"><div class="wrap">
-  <a class="logo" href="/">{LOGO}Clairson</a>
+  <a class="logo" href="/"><img src="/img/brand/clairson-logo.svg" alt="Clairson" width="150" height="34"></a>
   <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
   {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}{a("/check/","Free check")}</nav>
   <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
@@ -56,7 +56,7 @@ def header(cur):
 <nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></nav>'''
 
 FOOT = f'''<footer><div class="wrap fgrid">
-  <div><a class="logo" href="/">{LOGO}Clairson</a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
+  <div><a class="logo" href="/"><img src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
   <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
   <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call</a></li><li><a href="/contact/">Send us a message</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/clairsonofficial" rel="noopener">Facebook</a></li></ul></div>
@@ -74,7 +74,7 @@ def page(path, title, desc, body, cur=""):
 <link rel="canonical" href="{canon}">
 <meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="https://www.clairson.co.uk/img/work/svc-websites.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#1f3cff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%231f3cff'/%3E%3Cpath d='M7 23 C 12 17, 10 11, 16 9 S 22 8, 24 6' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='6' r='2.6' fill='%23ffd43b'/%3E%3C/svg%3E">
+<link rel="icon" href="/img/brand/clairson-mark.svg" type="image/svg+xml"><link rel="icon" href="/img/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css?v={VER}">

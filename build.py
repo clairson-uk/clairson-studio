@@ -117,7 +117,7 @@ MARQ = '<div class="mq" aria-label="Where we put your business"><div class="mqt"
 TIERS = [
  dict(n="Free call", pr="£0", per="", set="15 minutes, by video", for_="For anyone thinking about a website, ads or social media.", cls="",
       groups=[("What happens", ["We look at where you are now: your website, Google profile and social pages", "We tell you what we'd do first, and what it would cost", "No obligation and no pushy follow-up", "No app needed, just a link"])],
-      btn=("Book a free call", "/contact/?need=Not sure yet", "o")),
+      btn=("Book a free call", "BOOK", "o")),
  dict(n="Presence", pr="£795", per=" a month", set="£995 to set up · live in 10 working days", for_="For businesses that want to look the part and be easy to find.", cls="",
       groups=[("Your website", ["Up to five pages, built for phones first", "Hosted and kept up to date for you", "On your own domain, in your name"]),
               ("Getting found", ["Google Business Profile set up properly", "Your social profiles set up to match"]),
@@ -139,7 +139,7 @@ def tiers_html():
         g = "".join((f'<h4>{h}</h4>' + (f'<ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul>' if xs else '')) for h, xs in t["groups"])
         badge = f'<span class="badge">{t["badge"]}</span>' if t.get("badge") else ""
         b, href, k = t["btn"]
-        out += f'''<article class="tier {t["cls"]} rv d{i}">{badge}<h3>{t["n"]}</h3><p class="for">{t["for_"]}</p><div class="pr">{t["pr"]}<small>{t["per"]}</small></div><div class="set">{t["set"]}</div><hr>{g}<div class="fill"></div><a class="btn {k}" href="{href}">{b} {AR}</a></article>'''
+        out += f'''<article class="tier {t["cls"]} rv d{i}">{badge}<h3>{t["n"]}</h3><p class="for">{t["for_"]}</p><div class="pr">{t["pr"]}<small>{t["per"]}</small></div><div class="set">{t["set"]}</div><hr>{g}<div class="fill"></div><a class="btn {k}" href="{BOOK if href == 'BOOK' else href}"{' target="_blank" rel="noopener"' if href == 'BOOK' else ''}>{b} {AR}</a></article>'''
     return out + '</div>'
 PRICE_NOTES = '''<div class="g3" style="margin-top:20px">
 <div class="card rv"><h3>Your ad budget</h3><p>Paid by you, straight to Facebook, Google or TikTok, so you see every pound. We recommend at least £500 a month on Growth, and we never spend more than you agree.</p></div>

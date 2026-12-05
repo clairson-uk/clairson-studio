@@ -59,7 +59,7 @@ FOOT = f'''<footer><div class="wrap fgrid">
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
   <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
   <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact/">Book a free 15-minute call</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/profile.php?id=61596949237619" rel="noopener">Facebook</a></li></ul></div>
-</div><div class="wrap fbot"><span>© 2026 Clairson. Run by Isreal Jackson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
+</div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
 def page(path, title, desc, body, cur=""):
     canon = "https://www.clairson.co.uk" + path
@@ -397,7 +397,7 @@ about = f'''<section class="phero band solo"><div class="wrap"><div style="max-w
 <section class="band"><div class="wrap split">
  <div class="rv"><span class="eyebrow">Our story</span><h2>Why Clairson exists.</h2>
   <p class="lede">Too many small businesses are great at what they do and hard to find online. Their website is out of date, their Google profile is half filled in, their social pages went quiet, and the agencies they ask hide their prices.</p>
-  <p class="lede">Clairson was started in Milton Keynes in 2026 by Isreal Jackson to do it differently: put the prices on the page, join every piece up with one plan, keep everything in the client's name and show the real numbers every month.</p></div>
+  <p class="lede">Clairson was started in Milton Keynes in 2026 to do it differently: put the prices on the page, join every piece up with one plan, keep everything in the client's name and show the real numbers every month.</p></div>
  <div class="rv d1"><div class="card" style="background:var(--co);color:#fff;border:0;padding:clamp(28px,4vw,48px)"><p class="quote">"Clair" means clear. That's the whole idea: clear prices, clear plans, and a business customers can see clearly.</p></div></div>
 </div></section>
 <section class="band night"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What we believe</span><h2>How we work.</h2></div></div>
@@ -409,14 +409,14 @@ about = f'''<section class="phero band solo"><div class="wrap"><div style="max-w
  </div></div></section>
 <section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">The team</span><h2>People and AI, each doing what they're best at.</h2></div><p class="lede rv d1">We use AI tools to work faster. People make the decisions and check everything.</p></div>
  <div class="g3">
-  <div class="card rv">{ic("users")}<h3>Isreal Jackson, founder</h3><p>Runs Clairson, leads the strategy and is your point of contact. Every plan, build and campaign goes past him.</p></div>
+  <div class="card rv">{ic("users")}<h3>Our founder</h3><p>Runs Clairson, leads the strategy and is your point of contact. Every plan, build and campaign is checked before it goes out.</p></div>
   <div class="card rv d1">{ic("spark")}<h3>Laura, our AI guide</h3><p>Fronts our videos and answers quick questions. She's an AI, not a person, and she's always labelled as one.</p></div>
   <div class="card rv d2">{ic("check")}<h3>A real person on every job</h3><p>Every message you send is read by a person, and every build is checked before it goes live.</p></div>
  </div></div></section>
 <section class="band panel"><div class="wrap split"><div class="rv"><span class="eyebrow">Where we are</span><h2>Milton Keynes, working across the UK.</h2><p class="lede">We're based in Milton Keynes and work with businesses anywhere in the UK by video call and email. No travel, no long meetings, no app to download.</p></div>
  <div class="g2 rv d1"><div class="card">{ic("pin")}<h3>Based in</h3><p>Milton Keynes</p></div><div class="card">{ic("video")}<h3>Working</h3><p>Anywhere in the UK, by video call</p></div><div class="card">{ic("phone")}<h3>Phone</h3><p><a href="tel:{TEL}">{PHONE}</a></p></div><div class="card">{ic("mail")}<h3>Email</h3><p>{EMAIL}</p></div><div class="card">{ic("clock")}<h3>Reply time</h3><p>Within one working day</p></div></div></div></section>
 {cta()}'''
-page("/about/", "About · Clairson", "Clairson is a Milton Keynes studio for websites, ads, social media and strategy, founded in 2026 by Isreal Jackson.", about, cur="/about/")
+page("/about/", "About · Clairson", "Clairson is a Milton Keynes studio for websites, ads, social media and strategy, founded in 2026.", about, cur="/about/")
 
 # ---------- FAQ ----------
 tabs = "".join(f'<a href="#q{i}">{k}</a>' for i, k in enumerate(FAQ))

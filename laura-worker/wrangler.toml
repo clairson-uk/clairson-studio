@@ -30,7 +30,7 @@ enabled = true
 [[d1_databases]]
 binding = "DB"
 database_name = "laura-memory"
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "2d93fa75-e4f2-48c0-9012-53d63f470fbb"
 migrations_dir = "migrations"
 
 # Lead and weekly digest emails, sent only to Isreal's verified inbox.

@@ -86,7 +86,8 @@
     d.body.appendChild(w);box=w;log=w.querySelector('.llog');input=w.querySelector('textarea');sendBtn=w.querySelector('.lform button');
     w.querySelector('.lfab').addEventListener('click',function(){open()});
     w.querySelector('.lget').addEventListener('click',function(){leadForm()});
-    w.querySelector('.lx').addEventListener('click',function(){box.classList.remove('open');d.body.classList.remove('laura-open')});
+    function shut(){box.classList.add('closing');box.classList.remove('open');d.body.classList.remove('laura-open');setTimeout(function(){box.classList.remove('closing')},230)}
+    w.querySelector('.lx').addEventListener('click',shut);
     w.querySelector('.lform').addEventListener('submit',function(e){e.preventDefault();send(input.value)});
     input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(input.value)}});
     function grow(){input.style.height='44px';var h=Math.min(input.scrollHeight+3,120);input.style.height=h+'px';input.style.overflowY=h>=120?'auto':'hidden'}
@@ -94,7 +95,7 @@
     // On phones, fit the chat to the space above the keyboard.
     if(window.visualViewport){var fit=function(){if(innerWidth<=560&&box.classList.contains('open')){box.querySelector('.lbox').style.height=(visualViewport.height-20)+'px'}else{box.querySelector('.lbox').style.height=''}};visualViewport.addEventListener('resize',fit);box.addEventListener('click',fit)}
     w.querySelectorAll('.lchips button').forEach(function(b){b.addEventListener('click',function(){send(b.textContent)})});
-    d.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('open')){box.classList.remove('open');d.body.classList.remove('laura-open')}});
+    d.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('open'))shut()});
     d.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href*="appointments/schedules"]');if(l)track('book')},true);
     window.lauraOpen=open;
     d.dispatchEvent(new Event('laura:ready'));

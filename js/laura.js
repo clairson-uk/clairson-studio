@@ -1,6 +1,6 @@
 // Laura chat on every page. Talks to the Laura Worker; shows nothing until it's switched on.
 (function(){
-  var API='https://laura.clairson.co.uk', d=document, hist=[], busy=false, box, log, input, sendBtn;
+  var API='https://laura.clairson-uk.workers.dev', d=document, hist=[], busy=false, box, log, input, sendBtn;
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function fmt(t){
     var h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')

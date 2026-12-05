@@ -1,6 +1,6 @@
 // Laura chat on every page. Talks to the Laura Worker; shows nothing until it's switched on.
 (function(){
-  var API='https://laura.clairson-uk.workers.dev', d=document, hist=[], busy=false, box, log, input, sendBtn;
+  var API='https://laura.clairson-uk.workers.dev', d=document, hist=[], cid=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2)), busy=false, box, log, input, sendBtn;
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function fmt(t){
     var h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
@@ -25,7 +25,7 @@
     var chips=box.querySelector('.lchips');if(chips)chips.remove();
     add('user',esc(text).replace(/\n/g,'<br>'));hist.push({role:'user',content:text});
     var t=add('l','<span class="ldots"><i></i><i></i><i></i></span>');
-    fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist})})
+    fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,convo:cid})})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
       .then(function(x){
         t.remove();
@@ -53,7 +53,7 @@
       if(!g('name')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('email'))){err.textContent='Please add your name and a valid email.';return}
       if(!f.elements.consent.checked){err.textContent='Please tick the box so we can send it.';return}
       var b=f.querySelector('button[type=submit]');b.disabled=true;err.textContent='Sending…';
-      fetch(API+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g('name'),email:g('email'),business:g('business'),need:(hist.filter(function(m){return m.role==='user'}).slice(-1)[0]||{}).content||'',page:location.pathname,consent:true,transcript:transcript()})})
+      fetch(API+'/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g('name'),email:g('email'),business:g('business'),need:(hist.filter(function(m){return m.role==='user'}).slice(-1)[0]||{}).content||'',page:location.pathname,consent:true,convo:cid,transcript:transcript()})})
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
         .then(function(x){if(!x.ok){b.disabled=false;err.textContent=x.j.error||'That didn\'t send. Try again.';return}
           leadDone=true;f.outerHTML='<div class="lm l"><p><b>Sent.</b> Clairson will reply to '+esc(g('email'))+' within one working day. Anything else I can help with meanwhile?</p></div>';log.scrollTop=log.scrollHeight})

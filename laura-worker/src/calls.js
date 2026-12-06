@@ -1,0 +1,122 @@
+// Laura rings Isreal (Twilio). Added 6 Dec 2026.
+// How a call starts: any Clairson chat or task emails laura-call@clairson.co.uk FROM clairson.uk@gmail.com
+// (Cloudflare Email Routing sends that address to this Worker). Subject = what Laura says (max 300 characters).
+// Only mail from Isreal's own Gmail that passes Gmail's DKIM check can start a call. Max 10 calls a day.
+// Quiet hours 21:30 to 07:30 UK: no call, an email instead.
+// On the call Laura reads the message, asks what to do, listens, reads his answer back and asks "yes or no".
+// A confirmed answer is saved (table calls) and emailed to Isreal ("Laura calls: ..."), where every chat reads it.
+// Money, sending in his name, the name, handle or logo still need his yes typed in a chat: the email says so.
+// Secrets (Cloudflare only): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, LAURA_NUMBER, ISREAL_MOBILE.
+
+const OWNER = "clairson.uk@gmail.com";
+const MAX_CALLS_PER_DAY = 10;
+const VOICE = "Polly.Amy-Neural";
+const LANG = "en-GB";
+
+const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
+const twiml = (inner) => new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`, { headers: { "content-type": "text/xml" } });
+const say = (t) => `<Say voice="${VOICE}" language="${LANG}">${esc(t)}</Say>`;
+
+function ukHour() {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+  const h = Number(parts.find((p) => p.type === "hour").value), m = Number(parts.find((p) => p.type === "minute").value);
+  return h + m / 60;
+}
+const quietHours = () => { const t = ukHour(); return t >= 21.5 || t < 7.5; };
+
+function base(request) { const u = new URL(request.url); return `${u.protocol}//${u.host}`; }
+
+// Twilio request signature: HMAC-SHA1 (auth token) of the full URL + sorted POST params, base64.
+async function validTwilio(request, env, params) {
+  const sig = request.headers.get("X-Twilio-Signature") || "";
+  if (!sig || !env.TWILIO_AUTH_TOKEN) return false;
+  let data = request.url;
+  for (const k of Object.keys(params).sort()) data += k + params[k];
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.TWILIO_AUTH_TOKEN), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  const expect = btoa(String.fromCharCode(...new Uint8Array(mac)));
+  if (expect.length !== sig.length) return false;
+  let diff = 0; for (let i = 0; i < expect.length; i++) diff |= expect.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+
+async function placeCall(env, origin, id, message) {
+  const twimlBody = `${say("Hi Isreal, it's Laura from Clairson.")}${say(message)}` +
+    `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}" method="POST">` +
+    `${say("What would you like me to do? Tell me now, or just hang up.")}</Gather>` +
+    say("I didn't catch anything, so I'll leave it in your email. Bye.");
+  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Twiml: `<Response>${twimlBody}</Response>`, Timeout: "25" });
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Calls.json`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`) },
+    body: form,
+  });
+  const out = await res.json().catch(() => ({}));
+  return { ok: res.ok, sid: out.sid || "", error: res.ok ? "" : String(out.message || res.status).slice(0, 160) };
+}
+
+// Called from the Worker's email() handler.
+export async function handleCallEmail(message, env, ctx, emailIsreal) {
+  const to = String(message.to || "").toLowerCase();
+  if (!to.startsWith("laura-call@")) { message.setReject("Unknown address"); return; }
+  const from = String(message.from || "").toLowerCase();
+  const auth = String(message.headers.get("Authentication-Results") || "").toLowerCase();
+  const dkimOk = /dkim=pass[^;]*header\.(d|i)=@?gmail\.com/.test(auth);
+  if (from !== OWNER || !dkimOk) { console.log("call email refused", from); return; }
+  let text = String(message.headers.get("Subject") || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  if (!text) return;
+  const configured = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.LAURA_NUMBER && env.ISREAL_MOBILE;
+  const day = new Date().toISOString().slice(0, 10);
+  const used = env.DB ? await env.DB.prepare("SELECT COUNT(*) AS n FROM calls WHERE substr(at,1,10) = ? AND status != 'emailed'").bind(day).first().catch(() => ({ n: 0 })) : { n: 0 };
+  const id = crypto.randomUUID();
+  const at = new Date().toISOString();
+  let status = "calling", note = "";
+  if (!configured) { status = "emailed"; note = "Laura's phone isn't set up yet."; }
+  else if (quietHours()) { status = "emailed"; note = "Quiet hours (21:30 to 07:30), so no call."; }
+  else if ((used && used.n) >= MAX_CALLS_PER_DAY) { status = "emailed"; note = `Already ${MAX_CALLS_PER_DAY} calls today, so no call.`; }
+  let callSid = "";
+  if (status === "calling") {
+    const origin = env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev";
+    const r = await placeCall(env, origin, id, text);
+    if (!r.ok) { status = "emailed"; note = "The call failed: " + r.error; }
+    callSid = r.sid;
+  }
+  if (env.DB) await env.DB.prepare("INSERT INTO calls (id, at, ask, status, call_sid) VALUES (?, ?, ?, ?, ?)").bind(id, at, text, status, callSid).run().catch(() => {});
+  if (status === "emailed") await emailIsreal(env, `Laura calls: needs you (no call made)`, `${text}\n\n${note}\nReply in any Clairson chat.`);
+}
+
+// Twilio webhooks: /twilio/answer (what he said) and /twilio/confirm (yes or no).
+export async function handleTwilio(request, env, emailIsreal) {
+  const url = new URL(request.url);
+  const id = url.searchParams.get("id") || "";
+  const params = Object.fromEntries(new URLSearchParams(await request.text()));
+  if (!(await validTwilio(request, env, params))) return new Response("forbidden", { status: 403 });
+  const row = env.DB ? await env.DB.prepare("SELECT ask FROM calls WHERE id = ?").bind(id).first().catch(() => null) : null;
+  if (!row) return twiml(say("Sorry, I lost track of that one. It's in your email. Bye."));
+  const origin = base(request);
+  if (url.pathname === "/twilio/answer") {
+    const heard = String(params.SpeechResult || "").trim().slice(0, 500);
+    if (!heard) return twiml(say("I didn't catch that, so I'll leave it in your email. Bye."));
+    await env.DB.prepare("UPDATE calls SET answer = ? WHERE id = ?").bind(heard, id).run().catch(() => {});
+    return twiml(`<Gather input="speech dtmf" numDigits="1" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/confirm?id=${id}" method="POST">` +
+      say(`I heard: ${heard}. Is that right? Say yes, or say no to try again.`) + `</Gather>` +
+      say("No answer, so I'll save it as heard and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1</Redirect>`);
+  }
+  if (url.pathname === "/twilio/confirm") {
+    const reply = String(params.SpeechResult || params.Digits || "").toLowerCase();
+    const unconfirmed = url.searchParams.get("unconfirmed") === "1";
+    if (!unconfirmed && /\b(no|nope|wrong|again)\b/.test(reply)) {
+      return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}" method="POST">${say("Okay, say it again.")}</Gather>` + say("Nothing heard. It's in your email. Bye."));
+    }
+    const r = await env.DB.prepare("SELECT ask, answer FROM calls WHERE id = ?").bind(id).first();
+    const status = unconfirmed ? "answered_unconfirmed" : "answered";
+    await env.DB.prepare("UPDATE calls SET status = ? WHERE id = ?").bind(status, id).run().catch(() => {});
+    await emailIsreal(env, `Laura calls: ${unconfirmed ? "UNCONFIRMED " : ""}answer from Isreal`,
+      `Laura asked: ${r.ask}\n\nIsreal said (by phone${unconfirmed ? ", not confirmed" : ", confirmed"}): "${r.answer}"\n\n` +
+      `For every Clairson chat and task: act on this as Isreal's instruction for routine work. ` +
+      `Anything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat. ` +
+      `A spoken answer can be misheard: if anything is unclear, ask him in the chat.`);
+    return twiml(say("Got it. I've passed that on to the team. Bye for now."));
+  }
+  return new Response("not found", { status: 404 });
+}

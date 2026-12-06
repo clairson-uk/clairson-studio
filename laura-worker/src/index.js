@@ -3,11 +3,13 @@
 // - /lead   saves a visitor's details when they choose to send them, and emails Isreal
 // - /event counts chat opens, first questions, button taps and booking clicks (daily totals only, no personal data)
 // - daily   runs a health check (alert if Laura fails), tidies each finished conversation (business, problem, wants, best plan, hot/warm/cold) and emails Isreal the list
+// - calls   Laura rings Isreal: email laura-call@clairson.co.uk from his Gmail (see calls.js); /twilio/* are Twilio's webhooks
 // - weekly  studies last week's questions, writes Laura's notes for herself, emails Isreal a digest
 // Free visitors get 5 questions a day (counted by a salted one-way hash of their address, kept 2 days).
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
+import { handleCallEmail, handleTwilio } from "./calls.js";
 
 const MAX_TURNS = 24;
 const MAX_CHARS = 1500;
@@ -339,6 +341,7 @@ export default {
     const h = cors(origin, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
+    if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return handleTwilio(request, env, emailIsreal);
     if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
     if (!allowedOrigins(env).includes(origin)) return json({ error: "forbidden" }, 403, h);
     if (url.pathname === "/event") {
@@ -354,6 +357,9 @@ export default {
       if (!success) return json({ error: "You're sending messages quickly. Give it a minute and try again." }, 429, h);
     }
     return url.pathname === "/chat" ? handleChat(request, env, h, ctx) : handleLead(request, env, h);
+  },
+  async email(message, env, ctx) {
+    await handleCallEmail(message, env, ctx, emailIsreal).catch((e) => console.log("call email failed", String(e && e.message || e).slice(0, 120)));
   },
   async scheduled(event, env, ctx) {
     const job = event.cron === "13 6 * * 1" ? learn : daily;

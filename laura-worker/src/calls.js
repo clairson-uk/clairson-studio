@@ -144,7 +144,13 @@ export async function connectNumber(request, env) {
   const api = `https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/IncomingPhoneNumbers`;
   const list = await (await fetch(`${api}.json?PhoneNumber=${encodeURIComponent(env.LAURA_NUMBER)}`, { headers: { authorization: auth } })).json();
   const num = (list.incoming_phone_numbers || [])[0];
-  if (!num) return new Response("number not found on the account", { status: 404 });
+  if (!num) {
+    const all = await (await fetch(`${api}.json`, { headers: { authorization: auth } })).json();
+    const ids = await (await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/OutgoingCallerIds.json`, { headers: { authorization: auth } })).json();
+    const owned = (all.incoming_phone_numbers || []).map((n) => n.phone_number.slice(0, -3) + "***").join(", ") || "none";
+    const verified = (ids.outgoing_caller_ids || []).map((n) => n.phone_number.slice(0, -3) + "***").join(", ") || "none";
+    return new Response(`Laura's number isn't a Twilio number on this account. Owned numbers: ${owned}. Verified caller IDs: ${verified}.`, { status: 404 });
+  }
   const origin = env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev";
   const res = await fetch(`${api}/${num.sid}.json`, {
     method: "POST",

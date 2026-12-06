@@ -7,10 +7,10 @@
 <meta name="description" content="How Clairson uses the details you send us.">
 <link rel="canonical" href="https://www.clairson.co.uk/privacy/">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1a);--ink:light-dark(#0d0f1a,#f3f4f8);--soft:light-dark(#4a4f63,#b4b8c8);--line:light-dark(#e3e5ee,#262a3d);--co:#1f3cff}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0d0f1a);--ink:light-dark(#0d0f1a,#f3f4f8);--soft:light-dark(#4a4f63,#b4b8c8);--line:light-dark(#e3e5ee,#262a3d);--co:#1f3cff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:var(--co);color:#fff;padding:18px 20px}
+header{background:#0B0D1A;color:#fff;padding:18px 20px}
 header a{color:#fff;font-weight:700;text-decoration:none;font-size:20px}
 main{max-width:720px;margin:0 auto;padding:32px 20px 56px}
 h1{font-size:34px;line-height:1.1;margin:0 0 6px}
@@ -19,10 +19,14 @@ p,li{color:var(--ink)}
 .muted{color:var(--soft);font-size:15px}
 a{color:var(--co)}
 footer{border-top:1px solid var(--line);padding:20px;text-align:center;font-size:15px;color:var(--soft)}
+html[data-theme=night]{color-scheme:dark}html[data-theme=night] a{color:#9DB0FF}
+header a img{height:28px;width:auto;display:block}
 </style>
+<script>try{var t=localStorage.getItem("cl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day");if(t=="night")document.documentElement.dataset.theme="night"}catch(e){}</script>
+<link rel="icon" href="/img/brand/clairson-mark.svg" type="image/svg+xml">
 </head>
 <body>
-<header><a href="/">Clairson</a></header>
+<header><a href="/"><img src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a></header>
 <main>
 <h1>Privacy notice</h1>
 <p class="muted">Last updated 5 December 2026</p>

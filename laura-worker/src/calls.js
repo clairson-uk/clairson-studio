@@ -27,7 +27,7 @@ const quietHours = () => { const t = ukHour(); return t >= 21.5 || t < 7.5; };
 function base(request) { const u = new URL(request.url); return `${u.protocol}//${u.host}`; }
 
 // Twilio request signature: HMAC-SHA1 (auth token) of the full URL + sorted POST params, base64.
-async function validTwilio(request, env, params) {
+export async function validTwilio(request, env, params) {
   const sig = request.headers.get("X-Twilio-Signature") || "";
   if (!sig || !env.TWILIO_AUTH_TOKEN) return false;
   let data = request.url;

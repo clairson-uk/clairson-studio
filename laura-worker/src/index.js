@@ -30,7 +30,7 @@ async function alertOnce(env, kind, subject, body) {
   await bump(env, "alert_" + kind);
   return emailIsreal(env, subject, body);
 }
-const EVENT_KINDS = ["view", "open", "ask", "book", "prices", "check", "pro"];
+const EVENT_KINDS = ["view", "voice", "open", "ask", "book", "prices", "check", "pro"];
 
 async function hashWho(ip, env) {
   const salt = env.ANTHROPIC_API_KEY || "";
@@ -219,7 +219,7 @@ async function funnel(env, from, to) {
   const n = (k) => c[k] || 0;
   return { text: [
     `Website visits (page loads): ${n("view")}`,
-    `Chats opened: ${n("open")}`, `Started asking: ${n("ask")}`, `Sent their details: ${leads ? leads.n : 0}`,
+    `Chats opened: ${n("open")}`, `Started asking: ${n("ask")} (by voice: ${n("voice")})`, `Sent their details: ${leads ? leads.n : 0}`,
     `Clicked "Book a free call": ${n("book")}`, `Tapped See prices: ${n("prices")}, Free check: ${n("check")}`,
     `AI use: ${n("tok_in").toLocaleString("en-GB")} tokens in, ${n("tok_out").toLocaleString("en-GB")} out, ${n("searches")} web searches`,
   ].join("\n"), busy: n("view") + n("open") + n("ask") + n("book") > 0 };

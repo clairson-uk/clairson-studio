@@ -40,12 +40,16 @@ export async function validTwilio(request, env, params) {
   return diff === 0;
 }
 
-async function placeCall(env, origin, id, message) {
-  const twimlBody = `${say("Hi Isreal, it's Laura from Clairson.")}${say(message)}` +
+function callTwiml(origin, id, message) {
+  return `${say("Hi Isreal, it's Laura from Clairson.")}${say(message)}` +
     `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}" method="POST">` +
     `${say("What would you like me to do? Tell me now, or just hang up.")}</Gather>` +
     say("I didn't catch anything, so I'll leave it in your email. Bye.");
-  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Twiml: `<Response>${twimlBody}</Response>`, Timeout: "25" });
+}
+
+// Trial accounts refuse inline Twiml and extra options, so Twilio fetches the script from /twilio/say.
+async function placeCall(env, origin, id) {
+  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}/twilio/say?id=${id}`, Method: "POST" });
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Calls.json`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`) },
@@ -68,12 +72,13 @@ export async function requestCall(env, text, emailIsreal) {
   if (!configured) { status = "emailed"; note = "Laura's phone isn't set up yet."; }
   else if (quietHours()) { status = "emailed"; note = "Quiet hours (21:30 to 07:30), so no call."; }
   else if ((used && used.n) >= MAX_CALLS_PER_DAY) { status = "emailed"; note = `Already ${MAX_CALLS_PER_DAY} calls today, so no call.`; }
+  if (env.DB) await env.DB.prepare("INSERT INTO calls (id, at, ask, status, call_sid) VALUES (?, ?, ?, ?, ?)").bind(id, new Date().toISOString(), text, status, "").run().catch(() => {});
   if (status === "calling") {
-    const r = await placeCall(env, env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev", id, text);
+    const r = await placeCall(env, env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev", id);
     if (!r.ok) { status = "emailed"; note = "The call failed: " + r.error; }
     callSid = r.sid;
+    if (env.DB) await env.DB.prepare("UPDATE calls SET status = ?, call_sid = ? WHERE id = ?").bind(status, callSid, id).run().catch(() => {});
   }
-  if (env.DB) await env.DB.prepare("INSERT INTO calls (id, at, ask, status, call_sid) VALUES (?, ?, ?, ?, ?)").bind(id, new Date().toISOString(), text, status, callSid).run().catch(() => {});
   if (status === "emailed") await emailIsreal(env, "Laura calls: needs you (no call made)", `${text}\n\n${note}\nReply in any Clairson chat.`);
   return status;
 }
@@ -98,6 +103,7 @@ export async function handleTwilio(request, env, emailIsreal) {
   const row = env.DB ? await env.DB.prepare("SELECT ask FROM calls WHERE id = ?").bind(id).first().catch(() => null) : null;
   if (!row) return twiml(say("Sorry, I lost track of that one. It's in your email. Bye."));
   const origin = base(request);
+  if (url.pathname === "/twilio/say") return twiml(callTwiml(origin, id, row.ask));
   if (url.pathname === "/twilio/answer") {
     const heard = String(params.SpeechResult || "").trim().slice(0, 500);
     if (!heard) return twiml(say("I didn't catch that, so I'll leave it in your email. Bye."));

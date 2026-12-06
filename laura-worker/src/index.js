@@ -298,7 +298,7 @@ async function daily(env) {
   const block = (d, i) => [
     `${i + 1}. ${d.warmth.toUpperCase()}${d.lead ? " (sent their details)" : " (anonymous)"}: ${d.business}, ${d.place}`,
     `   Problem: ${d.problem}`, `   Wants: ${d.wants}`, `   Best fit: ${d.fit}`, `   ${d.summary}`, `   Next: ${d.next}`,
-    `   ${d.turns} questions, ${d.first_at.slice(0, 16).replace("T", " ")} UTC`,
+    `   ${d.turns} question${d.turns === 1 ? "" : "s"}, ${d.first_at.slice(0, 16).replace("T", " ")} UTC`,
   ].join("\n");
   const body = [
     `Laura talked to ${done.length} visitor${done.length === 1 ? "" : "s"}: ${count("hot")} hot, ${count("warm")} warm, ${count("cold")} cold.`,

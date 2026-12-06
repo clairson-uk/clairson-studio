@@ -4,7 +4,7 @@
 // At the end: a summary email to Isreal ("Phone: ..."), plus a call to Isreal (requestCall) when the caller is hot.
 // Laura says she's an AI at the start, never takes card or bank details, never promises results, prices only from the site.
 
-const VOICE = "Polly.Amy-Neural";
+const VOICE = "alice"; // trial-safe basic voice; switch to Polly.Amy-Neural after upgrading
 const LANG = "en-GB";
 const MAX_TURNS = 10;
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));

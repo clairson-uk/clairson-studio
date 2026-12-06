@@ -10,7 +10,7 @@
 
 const OWNER = "clairson.uk@gmail.com";
 const MAX_CALLS_PER_DAY = 10;
-const VOICE = "Polly.Amy-Neural";
+const VOICE = "alice"; // trial-safe basic voice; switch to Polly.Amy-Neural after upgrading
 const LANG = "en-GB";
 
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
@@ -99,7 +99,7 @@ export async function handleTwilio(request, env, emailIsreal) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id") || "";
   const params = Object.fromEntries(new URLSearchParams(await request.text()));
-  if (!(await validTwilio(request, env, params))) return new Response("forbidden", { status: 403 });
+  if (!(await validTwilio(request, env, params))) { console.log("twilio signature failed", url.pathname); return new Response("forbidden", { status: 403 }); }
   const row = env.DB ? await env.DB.prepare("SELECT ask FROM calls WHERE id = ?").bind(id).first().catch(() => null) : null;
   if (!row) return twiml(say("Sorry, I lost track of that one. It's in your email. Bye."));
   const origin = base(request);

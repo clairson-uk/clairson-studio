@@ -134,3 +134,23 @@ export async function handleTwilio(request, env, emailIsreal) {
   }
   return new Response("not found", { status: 404 });
 }
+
+// One-off set-up (6 Dec 2026): point Laura's Twilio number at /twilio/inbound so she answers callers.
+// Protected by LAURA_HOOK_KEY. Safe to run again.
+export async function connectNumber(request, env) {
+  const k = new URL(request.url).searchParams.get("k") || "";
+  if (!env.LAURA_HOOK_KEY || k !== env.LAURA_HOOK_KEY) return new Response("forbidden", { status: 403 });
+  const auth = "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`);
+  const api = `https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/IncomingPhoneNumbers`;
+  const list = await (await fetch(`${api}.json?PhoneNumber=${encodeURIComponent(env.LAURA_NUMBER)}`, { headers: { authorization: auth } })).json();
+  const num = (list.incoming_phone_numbers || [])[0];
+  if (!num) return new Response("number not found on the account", { status: 404 });
+  const origin = env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev";
+  const res = await fetch(`${api}/${num.sid}.json`, {
+    method: "POST",
+    headers: { authorization: auth, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ VoiceUrl: `${origin}/twilio/inbound?k=${env.LAURA_HOOK_KEY}`, VoiceMethod: "POST" }),
+  });
+  const out = await res.json().catch(() => ({}));
+  return new Response(res.ok ? `connected ${num.phone_number}` : `failed: ${out.message || res.status}`, { status: res.ok ? 200 : 500 });
+}

@@ -10,7 +10,7 @@
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
-import { handleCallEmail, handleTwilio, requestCall, validTwilio } from "./calls.js";
+import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber } from "./calls.js";
 import { handlePhone } from "./phone.js";
 
 const MAX_TURNS = 24;
@@ -354,6 +354,7 @@ export default {
     const h = cors(origin, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
+    if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
     if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return handleTwilio(request, env, emailIsreal);

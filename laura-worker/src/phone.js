@@ -69,8 +69,9 @@ export async function handlePhone(request, env, deps) {
   const sid = params.CallSid || "";
   const from = params.From || "";
   const origin = `${url.protocol}//${url.host}`;
-  const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" action="${origin}/twilio/turn" method="POST">${say(t)}</Gather>` +
-    say("I didn't catch anything. The Clairson team will see you called. Bye for now.") + `<Redirect method="POST">${origin}/twilio/turn?silent=1</Redirect>`;
+  const key = encodeURIComponent(env.LAURA_HOOK_KEY || "");
+  const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" action="${origin}/twilio/turn?k=${key}" method="POST">${say(t)}</Gather>` +
+    say("I didn't catch anything. The Clairson team will see you called. Bye for now.") + `<Redirect method="POST">${origin}/twilio/turn?silent=1&amp;k=${key}</Redirect>`;
 
   if (url.pathname === "/twilio/inbound") {
     const hello = "Hi, you're through to Clairson. I'm Laura, Clairson's AI assistant. How can I help you today?";

@@ -28,6 +28,9 @@ function base(request) { const u = new URL(request.url); return `${u.protocol}//
 
 // Twilio request signature: HMAC-SHA1 (auth token) of the full URL + sorted POST params, base64.
 export async function validTwilio(request, env, params) {
+  // A private key in Laura's own webhook links (secret LAURA_HOOK_KEY) is enough on its own.
+  const k = new URL(request.url).searchParams.get("k") || "";
+  if (env.LAURA_HOOK_KEY && k.length > 20 && k === env.LAURA_HOOK_KEY) return true;
   const sig = request.headers.get("X-Twilio-Signature") || "";
   if (!sig || !env.TWILIO_AUTH_TOKEN) return false;
   let data = request.url;
@@ -40,16 +43,16 @@ export async function validTwilio(request, env, params) {
   return diff === 0;
 }
 
-function callTwiml(origin, id, message) {
+function callTwiml(origin, id, message, key) {
   return `${say("Hi Isreal, it's Laura from Clairson.")}${say(message)}` +
-    `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}" method="POST">` +
+    `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">` +
     `${say("What would you like me to do? Tell me now, or just hang up.")}</Gather>` +
     say("I didn't catch anything, so I'll leave it in your email. Bye.");
 }
 
 // Trial accounts refuse inline Twiml and extra options, so Twilio fetches the script from /twilio/say.
 async function placeCall(env, origin, id) {
-  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}/twilio/say?id=${id}` });
+  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}/twilio/say?id=${id}&k=${encodeURIComponent(env.LAURA_HOOK_KEY || "")}` });
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Calls.json`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`) },
@@ -103,20 +106,21 @@ export async function handleTwilio(request, env, emailIsreal) {
   const row = env.DB ? await env.DB.prepare("SELECT ask FROM calls WHERE id = ?").bind(id).first().catch(() => null) : null;
   if (!row) return twiml(say("Sorry, I lost track of that one. It's in your email. Bye."));
   const origin = base(request);
-  if (url.pathname === "/twilio/say") return twiml(callTwiml(origin, id, row.ask));
+  const key = encodeURIComponent(env.LAURA_HOOK_KEY || "");
+  if (url.pathname === "/twilio/say") return twiml(callTwiml(origin, id, row.ask, key));
   if (url.pathname === "/twilio/answer") {
     const heard = String(params.SpeechResult || "").trim().slice(0, 500);
     if (!heard) return twiml(say("I didn't catch that, so I'll leave it in your email. Bye."));
     await env.DB.prepare("UPDATE calls SET answer = ? WHERE id = ?").bind(heard, id).run().catch(() => {});
-    return twiml(`<Gather input="speech dtmf" numDigits="1" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/confirm?id=${id}" method="POST">` +
+    return twiml(`<Gather input="speech dtmf" numDigits="1" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/confirm?id=${id}&amp;k=${key}" method="POST">` +
       say(`I heard: ${heard}. Is that right? Say yes, or say no to try again.`) + `</Gather>` +
-      say("No answer, so I'll save it as heard and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1</Redirect>`);
+      say("No answer, so I'll save it as heard and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1&amp;k=${key}</Redirect>`);
   }
   if (url.pathname === "/twilio/confirm") {
     const reply = String(params.SpeechResult || params.Digits || "").toLowerCase();
     const unconfirmed = url.searchParams.get("unconfirmed") === "1";
     if (!unconfirmed && /\b(no|nope|wrong|again)\b/.test(reply)) {
-      return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}" method="POST">${say("Okay, say it again.")}</Gather>` + say("Nothing heard. It's in your email. Bye."));
+      return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say("Okay, say it again.")}</Gather>` + say("Nothing heard. It's in your email. Bye."));
     }
     const r = await env.DB.prepare("SELECT ask, answer FROM calls WHERE id = ?").bind(id).first();
     const status = unconfirmed ? "answered_unconfirmed" : "answered";

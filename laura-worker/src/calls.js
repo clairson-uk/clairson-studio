@@ -55,6 +55,29 @@ async function placeCall(env, origin, id, message) {
   return { ok: res.ok, sid: out.sid || "", error: res.ok ? "" : String(out.message || res.status).slice(0, 160) };
 }
 
+// Ask Laura to ring Isreal. Used by the email trigger (any chat or task) and by the website chat itself.
+// Returns the status: "calling" or "emailed" (with the reason in the email).
+export async function requestCall(env, text, emailIsreal) {
+  text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  if (!text) return "skipped";
+  const configured = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.LAURA_NUMBER && env.ISREAL_MOBILE;
+  const day = new Date().toISOString().slice(0, 10);
+  const used = env.DB ? await env.DB.prepare("SELECT COUNT(*) AS n FROM calls WHERE substr(at,1,10) = ? AND status != 'emailed'").bind(day).first().catch(() => ({ n: 0 })) : { n: 0 };
+  const id = crypto.randomUUID();
+  let status = "calling", note = "", callSid = "";
+  if (!configured) { status = "emailed"; note = "Laura's phone isn't set up yet."; }
+  else if (quietHours()) { status = "emailed"; note = "Quiet hours (21:30 to 07:30), so no call."; }
+  else if ((used && used.n) >= MAX_CALLS_PER_DAY) { status = "emailed"; note = `Already ${MAX_CALLS_PER_DAY} calls today, so no call.`; }
+  if (status === "calling") {
+    const r = await placeCall(env, env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev", id, text);
+    if (!r.ok) { status = "emailed"; note = "The call failed: " + r.error; }
+    callSid = r.sid;
+  }
+  if (env.DB) await env.DB.prepare("INSERT INTO calls (id, at, ask, status, call_sid) VALUES (?, ?, ?, ?, ?)").bind(id, new Date().toISOString(), text, status, callSid).run().catch(() => {});
+  if (status === "emailed") await emailIsreal(env, "Laura calls: needs you (no call made)", `${text}\n\n${note}\nReply in any Clairson chat.`);
+  return status;
+}
+
 // Called from the Worker's email() handler.
 export async function handleCallEmail(message, env, ctx, emailIsreal) {
   const to = String(message.to || "").toLowerCase();
@@ -63,26 +86,7 @@ export async function handleCallEmail(message, env, ctx, emailIsreal) {
   const auth = String(message.headers.get("Authentication-Results") || "").toLowerCase();
   const dkimOk = /dkim=pass[^;]*header\.(d|i)=@?gmail\.com/.test(auth);
   if (from !== OWNER || !dkimOk) { console.log("call email refused", from); return; }
-  let text = String(message.headers.get("Subject") || "").replace(/\s+/g, " ").trim().slice(0, 300);
-  if (!text) return;
-  const configured = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.LAURA_NUMBER && env.ISREAL_MOBILE;
-  const day = new Date().toISOString().slice(0, 10);
-  const used = env.DB ? await env.DB.prepare("SELECT COUNT(*) AS n FROM calls WHERE substr(at,1,10) = ? AND status != 'emailed'").bind(day).first().catch(() => ({ n: 0 })) : { n: 0 };
-  const id = crypto.randomUUID();
-  const at = new Date().toISOString();
-  let status = "calling", note = "";
-  if (!configured) { status = "emailed"; note = "Laura's phone isn't set up yet."; }
-  else if (quietHours()) { status = "emailed"; note = "Quiet hours (21:30 to 07:30), so no call."; }
-  else if ((used && used.n) >= MAX_CALLS_PER_DAY) { status = "emailed"; note = `Already ${MAX_CALLS_PER_DAY} calls today, so no call.`; }
-  let callSid = "";
-  if (status === "calling") {
-    const origin = env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev";
-    const r = await placeCall(env, origin, id, text);
-    if (!r.ok) { status = "emailed"; note = "The call failed: " + r.error; }
-    callSid = r.sid;
-  }
-  if (env.DB) await env.DB.prepare("INSERT INTO calls (id, at, ask, status, call_sid) VALUES (?, ?, ?, ?, ?)").bind(id, at, text, status, callSid).run().catch(() => {});
-  if (status === "emailed") await emailIsreal(env, `Laura calls: needs you (no call made)`, `${text}\n\n${note}\nReply in any Clairson chat.`);
+  await requestCall(env, message.headers.get("Subject") || "", emailIsreal);
 }
 
 // Twilio webhooks: /twilio/answer (what he said) and /twilio/confirm (yes or no).

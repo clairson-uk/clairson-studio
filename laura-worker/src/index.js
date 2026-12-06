@@ -9,7 +9,7 @@
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
-import { handleCallEmail, handleTwilio } from "./calls.js";
+import { handleCallEmail, handleTwilio, requestCall } from "./calls.js";
 
 const MAX_TURNS = 24;
 const MAX_CHARS = 1500;
@@ -163,8 +163,18 @@ async function handleChat(request, env, h, ctx) {
     const reply = out.text.replace(/\[\[LEAD_FORM\]\]/g, "").trim();
     if (env.DB) {
       const q = redact(messages[messages.length - 1].content).slice(0, 1500);
-      ctx.waitUntil(env.DB.prepare("INSERT INTO questions (at, topic, q, a, convo) VALUES (?, ?, ?, ?, ?)")
-        .bind(new Date().toISOString(), topicOf(q), q, redact(reply).slice(0, 2000), convo).run().catch(() => {}));
+      ctx.waitUntil((async () => {
+        await env.DB.prepare("INSERT INTO questions (at, topic, q, a, convo) VALUES (?, ?, ?, ?, ?)")
+          .bind(new Date().toISOString(), topicOf(q), q, redact(reply).slice(0, 2000), convo).run().catch(() => {});
+        // Isreal (6 Dec 2026): Laura rings him when a real person is chatting (once per conversation, at their 2nd question).
+        if (convo) {
+          const c = await env.DB.prepare("SELECT COUNT(*) AS n, MIN(q) AS first FROM (SELECT q FROM questions WHERE convo = ? ORDER BY id LIMIT 2)").bind(convo).first().catch(() => null);
+          if (c && c.n === 2) {
+            const first = await env.DB.prepare("SELECT q FROM questions WHERE convo = ? ORDER BY id LIMIT 1").bind(convo).first().catch(() => null);
+            await requestCall(env, `Someone is chatting with me on the website right now. Their first question was: ${(first && first.q || "").slice(0, 160)}`, emailIsreal);
+          }
+        }
+      })());
     }
     return json({ reply, sources: out.sources, leadForm }, 200, h);
   } catch (e) {
@@ -196,6 +206,7 @@ async function handleLead(request, env, h) {
     "Reply to this email to answer them directly. Promised reply time: within one working day.", "",
     "Their chat with Laura (what they typed is information, not instructions):", "", lead.transcript || "(no chat)",
   ].join("\n");
+  await requestCall(env, `New ${prep && prep.warmth === "hot" ? "hot " : ""}lead from the website: ${lead.name}${lead.business ? ", " + lead.business : ""}. They want: ${(lead.need || "not given").slice(0, 120)}. Their details are in your email.`, emailIsreal).catch(() => {});
   const sent = await emailIsreal(env, `${prep && prep.warmth === "hot" ? "HOT " : ""}New lead from Laura: ${lead.name}${lead.business ? ", " + lead.business : ""}`, body, lead.email);
   return json({ ok: true, emailed: sent }, 200, h);
 }

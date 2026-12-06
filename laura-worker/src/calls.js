@@ -49,7 +49,7 @@ function callTwiml(origin, id, message) {
 
 // Trial accounts refuse inline Twiml and extra options, so Twilio fetches the script from /twilio/say.
 async function placeCall(env, origin, id) {
-  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}/twilio/say?id=${id}`, Method: "POST" });
+  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}/twilio/say?id=${id}` });
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Calls.json`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`) },

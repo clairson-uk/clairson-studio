@@ -297,3 +297,24 @@ html[data-theme=night] .burger span{background:var(--ink)}
 html[data-theme=night] footer{background:#07080F}
 @media(max-width:560px){.mode span b{display:none}}
 html[data-theme=night] .hero,html[data-theme=night] .phero,html[data-theme=night] .cobalt{background:radial-gradient(900px 500px at 85% 0%,rgba(124,92,255,.35),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(42,69,224,.35),transparent 60%),radial-gradient(1.3px 1.3px at 20% 30%,#fff9,transparent),radial-gradient(1px 1px at 60% 15%,#fff8,transparent),radial-gradient(1.5px 1.5px at 78% 62%,#d8ccff,transparent),radial-gradient(1px 1px at 35% 85%,#fff7,transparent),#0B0D1A}
+
+/* redesign 6 Dec 2026: page fades, logo spark, Ask Laura bar, phone book bar */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+.top .logo img{animation:spark 1.4s cubic-bezier(.2,.7,.2,1) .2s both}
+@keyframes spark{0%{opacity:0;transform:translateY(-4px) scale(.96);filter:brightness(1.6)}60%{opacity:1;filter:brightness(1.25)}100%{transform:none;filter:none}}
+.ask{display:flex;align-items:center;gap:8px;margin-top:26px;max-width:520px;padding:6px 6px 6px 8px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:border-color .3s,box-shadow .3s}
+.ask:focus-within{border-color:var(--yel);box-shadow:0 0 0 4px rgba(242,190,58,.2)}
+.ask .lb{flex:none;font:700 12px Inter,sans-serif;color:#0d0f1a;background:var(--yel);padding:6px 10px;border-radius:999px}
+.ask input{flex:1;background:none;border:0;color:#fff;padding:10px 4px;font-size:16px}
+.ask input::placeholder{color:rgba(255,255,255,.7)}.ask input:focus{outline:none}
+.ask button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--yel);color:#0d0f1a;cursor:pointer;font-size:18px}
+.nxt .card{text-decoration:none;transition:transform .3s,box-shadow .3s,border-color .3s}
+.nxt .card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(13,15,26,.12)}
+.nxt .go{margin-top:auto;font-weight:600;color:var(--co)}
+html[data-theme=night] .nxt .go{color:var(--yel)}
+.pbar{display:none}
+@media(max-width:760px){.pbar{display:flex;position:fixed;left:14px;right:84px;bottom:14px;z-index:30;box-shadow:0 12px 30px rgba(13,15,26,.3)}footer{padding-bottom:70px}}
+.top .btn{white-space:nowrap}
+@media(max-width:1400px){.menu>a[href="/check/"]{display:none}.mode span b{display:none}}
+.menu>a,.menu .dd>button{white-space:nowrap}

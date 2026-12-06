@@ -49,17 +49,18 @@ def header(cur):
     return f'''<header class="top"><div class="wrap">
   <a class="logo" href="/"><img class="ld" src="/img/brand/clairson-logo.svg" alt="Clairson" width="150" height="34"><img class="ln" src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a>
   <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
-  {a("/work/","Our work")}{a("/pricing/","Pricing")}{a("/about/","About")}{a("/faq/","Q&amp;A")}{a("/check/","Free check")}</nav>
+  {a("/work/","Our work")}{a("/how-we-work/","How we work")}{a("/pricing/","Pricing")}{a("/laura/","Laura")}{a("/check/","Free check")}</nav>
   <button class="mode" type="button" aria-label="Switch day or night"><span class="d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><b>Day</b></span><span class="n"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Night</b></span></button>
   <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
-<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></nav>'''
+<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/how-we-work/">How we work</a><a href="/pricing/">Pricing</a><a href="/laura/">Laura</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></nav>'''
 
-FOOT = f'''<footer><div class="wrap fgrid">
+FOOT = f'''<a class="pbar btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
+<footer><div class="wrap fgrid">
   <div><a class="logo" href="/"><img src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
-  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/how-we-work/">How we work</a></li><li><a href="/laura/">Laura</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
   <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call</a></li><li><a href="/contact/">Send us a message</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clearpathwebstudio" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsonofficial/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/clairsonofficial" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
@@ -205,6 +206,7 @@ home = f'''<section class="hero band"><div class="wrap">
   <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
   <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
+  <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
   <ul class="ticks"><li>Prices on the page, no "call for a quote"</li><li>A real person checks every build and reads every message</li><li>Your website and accounts are in your name</li></ul>
  </div>
  <div class="stage" aria-label="Concept websites we designed">
@@ -229,20 +231,6 @@ home = f'''<section class="hero band"><div class="wrap">
  <div class="svc">{svc_tiles}</div>
 </div></section>
 
-<section class="band night"><div class="wrap">
- <div class="split">
-  <div class="rv"><span class="eyebrow">Why it matters</span><h2>Your next customer is <span class="yel">already looking.</span></h2>
-   <p class="lede">They're on their phone, searching Google, scrolling Facebook or watching TikTok. In a few seconds they decide who looks trustworthy, who's easy to contact and who to call. We make sure that's you.</p>
-   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div></div>
-  <div class="g2">
-   <div class="card rv">{ic("search",True)}<h3>Be there when they search</h3><p>A clear website and a proper Google profile, so you show up and make sense.</p></div>
-   <div class="card rv d1">{ic("star",True)}<h3>Look like the safe choice</h3><p>Real photos, prices and reviews where people decide.</p></div>
-   <div class="card rv d2">{ic("ads",True)}<h3>Reach people who aren't searching yet</h3><p>Ads put your offer in front of locals while they scroll.</p></div>
-   <div class="card rv d3">{ic("chat",True)}<h3>Never leave them waiting</h3><p>Comments and messages answered fast, in your voice.</p></div>
-  </div>
- </div>
-</div></section>
-
 <section class="band"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">Our work</span><h2>See what we can build.</h2></div><p class="lede rv d1">We're a new studio, so until our first clients say yes to sharing their results, here are concept designs in our style. Every one is labelled concept.</p></div>
  <div class="work">
@@ -252,38 +240,19 @@ home = f'''<section class="hero band"><div class="wrap">
  <div class="row" style="margin-top:56px"><a class="btn b" href="/work/">See all our work {AR}</a></div>
 </div></section>
 
-<section class="band panel"><div class="wrap">
- <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Think. Do. Done.</h2></div><p class="lede rv d1">A one-page site needs about an hour of your time, mostly on calls. We handle the rest.</p></div>
- {steps([("Think","A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price."),("Do","We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included."),("Done","You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.")])}
-</div></section>
-
 <section class="band"><div class="wrap">
  <div class="head center" style="grid-template-columns:1fr;justify-items:center"><div class="rv"><span class="eyebrow">Pricing</span><h2>Clear prices. Pick your pace.</h2></div><p class="lede rv d1">Start free, grow when you're ready, or ask for something built around you. Our fee pays for the work; your ad budget goes straight to the platform.</p></div>
  {tiers_html()}
  <div class="row" style="justify-content:center;margin-top:36px"><a class="btn o" href="/pricing/">Compare plans in full {AR}</a></div>
 </div></section>
 
-<section class="band night"><div class="wrap">
- <h2 class="rv">Why businesses pick Clairson</h2>
- <div class="vals" style="margin-top:36px">
-  <div class="rv"><b>Prices on the page</b><p>You know the cost before we speak.</p></div>
-  <div class="rv d1"><b>Yours to keep</b><p>Your domain, site and accounts belong to you.</p></div>
-  <div class="rv d2"><b>Joined up</b><p>Website, ads, social and plan all pull the same way.</p></div>
-  <div class="rv d3"><b>Honest numbers</b><p>We show you what happened, good or bad, every month.</p></div>
+<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span><h2>Pick your next step.</h2></div><p class="lede rv d1">Short pages, one idea each. Start wherever suits you.</p></div>
+ <div class="g3 nxt">
+  <a class="card rv" href="/how-we-work/">{ic("search",True)}<h3>How we work</h3><p>Why it matters, our three steps, and what makes us different.</p><span class="go">Read it {AR}</span></a>
+  <a class="card rv d1" href="/laura/">{ic("chat",True)}<h3>Meet Laura</h3><p>Our AI guide. Ask her anything, any time, and get a straight answer.</p><span class="go">Meet Laura {AR}</span></a>
+  <a class="card rv d2" href="/faq/">{ic("star",True)}<h3>Questions people ask</h3><p>Prices, contracts, ownership and more, in plain English.</p><span class="go">See the answers {AR}</span></a>
  </div>
-</div></section>
-
-<section class="band panel"><div class="wrap laura">
- <div class="ph rv"><img src="/img/laura-ads.jpg" alt="Laura, our AI guide" loading="lazy"><span class="tag">AI guide</span></div>
- <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>The AI who explains it all in plain English.</h2>
-  <p class="lede">Laura fronts our videos and answers quick questions. She's an AI, not a person, and we always say so. Real people on our team read every message and check every build.</p>
-  <div class="chat"><div class="qs" id="qs" data-qa='{H.escape(json.dumps(qa))}'></div><div class="ans"><img src="/img/laura-salon.jpg" alt=""><div id="ans" aria-live="polite"></div></div></div>
- </div>
-</div></section>
-
-<section class="band"><div class="wrap split" style="align-items:start">
- <div class="rv"><span class="eyebrow">Q&amp;A</span><h2>Questions people ask.</h2><p class="lede">Can't see yours? Ask on a free call, or read the full Q&amp;A.</p><div class="row"><a class="btn o" href="/faq/">All questions {AR}</a></div></div>
- <div class="faq rv d1">{faq_html([FAQ["Getting started"][0], FAQ["Getting started"][1], FAQ["Prices and paying"][2], FAQ["Contracts and ownership"][0], FAQ["Ads"][2]])}</div>
 </div></section>
 {cta()}'''
 page("/", "Clairson · Websites, ads, social media and strategy for UK businesses", "Clairson builds websites, runs Facebook, Instagram, Google and TikTok ads, and handles social media for UK businesses. Clear prices, live in 10 working days.", home)
@@ -355,6 +324,53 @@ for slug, s in SP.items():
 <section class="band"><div class="wrap"><h2 class="rv" style="margin-bottom:32px">Works even better with</h2><div class="g3">{others}</div></div></section>
 {cta(need=s["need"])}'''
     page(f"/{slug}/", f"{s['name']} · Clairson", s["lede"][:155], body, cur=f"/{slug}/")
+
+# ---------- HOW WE WORK ----------
+howp = f'''<section class="phero band"><div class="wrap"><div><span class="eyebrow">How we work</span><h1>Clear plan. <span class="hl">Real results.</span></h1><p class="lede">Why your online presence matters, the three steps we take, and why businesses pick us.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div></div></div></section>
+<section class="band night"><div class="wrap">
+ <div class="split">
+  <div class="rv"><span class="eyebrow">Why it matters</span><h2>Your next customer is <span class="yel">already looking.</span></h2>
+   <p class="lede">They're on their phone, searching Google, scrolling Facebook or watching TikTok. In a few seconds they decide who looks trustworthy, who's easy to contact and who to call. We make sure that's you.</p>
+   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div></div>
+  <div class="g2">
+   <div class="card rv">{ic("search",True)}<h3>Be there when they search</h3><p>A clear website and a proper Google profile, so you show up and make sense.</p></div>
+   <div class="card rv d1">{ic("star",True)}<h3>Look like the safe choice</h3><p>Real photos, prices and reviews where people decide.</p></div>
+   <div class="card rv d2">{ic("ads",True)}<h3>Reach people who aren't searching yet</h3><p>Ads put your offer in front of locals while they scroll.</p></div>
+   <div class="card rv d3">{ic("chat",True)}<h3>Never leave them waiting</h3><p>Comments and messages answered fast, in your voice.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Think. Do. Done.</h2></div><p class="lede rv d1">A one-page site needs about an hour of your time, mostly on calls. We handle the rest.</p></div>
+ {steps([("Think","A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price."),("Do","We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included."),("Done","You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.")])}
+</div></section>
+
+<section class="band night"><div class="wrap">
+ <h2 class="rv">Why businesses pick Clairson</h2>
+ <div class="vals" style="margin-top:36px">
+  <div class="rv"><b>Prices on the page</b><p>You know the cost before we speak.</p></div>
+  <div class="rv d1"><b>Yours to keep</b><p>Your domain, site and accounts belong to you.</p></div>
+  <div class="rv d2"><b>Joined up</b><p>Website, ads, social and plan all pull the same way.</p></div>
+  <div class="rv d3"><b>Honest numbers</b><p>We show you what happened, good or bad, every month.</p></div>
+ </div>
+</div></section>
+
+{cta()}'''
+page("/how-we-work/", "How we work · Clairson", "How Clairson works: a free call, a clear plan, then we build and run it. Prices on the page and your accounts in your name.", howp, cur="/how-we-work/")
+
+# ---------- LAURA ----------
+laurap = f'''<section class="phero band"><div class="wrap"><div><span class="eyebrow">Laura, our AI guide</span><h1>Ask anything. <span class="hl">Get a straight answer.</span></h1><p class="lede">Laura is an AI, not a person, and we always say so. She gives you prices, quick wins and honest answers, day or night. Laura Pro, for deeper help, is coming soon.</p><div class="row"><button class="btn y" type="button" data-laura>Ask Laura now {AR}</button><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>
+<section class="band panel"><div class="wrap laura">
+ <div class="ph rv"><img src="/img/laura-ads.jpg" alt="Laura, our AI guide" loading="lazy"><span class="tag">AI guide</span></div>
+ <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>The AI who explains it all in plain English.</h2>
+  <p class="lede">Laura fronts our videos and answers quick questions. She's an AI, not a person, and we always say so. Real people on our team read every message and check every build.</p>
+  <div class="chat"><div class="qs" id="qs" data-qa='{H.escape(json.dumps(qa))}'></div><div class="ans"><img src="/img/laura-salon.jpg" alt=""><div id="ans" aria-live="polite"></div></div></div>
+ </div>
+</div></section>
+
+{cta()}'''
+page("/laura/", "Laura, our AI guide · Clairson", "Ask Laura, Clairson's AI guide, about websites, ads, social media and prices. Free, 5 questions a day.", laurap, cur="/laura/")
 
 # ---------- PRICING ----------
 rows = [("Website",None),("Website up to five pages, phone-first","P","G"),("Hosted and kept up to date","P","G"),("Google Business Profile set up","P","G"),("Social profiles set up","P","G"),

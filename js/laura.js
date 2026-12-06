@@ -97,7 +97,7 @@
     w.querySelectorAll('.lchips button').forEach(function(b){b.addEventListener('click',function(){send(b.textContent)})});
     d.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('open'))shut()});
     d.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href*="appointments/schedules"]');if(l)track('book')},true);
-    window.lauraOpen=open;
+    window.lauraOpen=open;window.lauraAsk=function(q){open();if(q)setTimeout(function(){send(q)},350)};
     d.dispatchEvent(new Event('laura:ready'));
     setTimeout(function(){w.classList.add('in')},400);
   }

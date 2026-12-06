@@ -318,3 +318,28 @@ html[data-theme=night] .nxt .go{color:var(--yel)}
 .top .btn{white-space:nowrap}
 @media(max-width:1400px){.menu>a[href="/check/"]{display:none}.mode span b{display:none}}
 .menu>a,.menu .dd>button{white-space:nowrap}
+
+/* service pages, each with its own look (6 Dec 2026) */
+.sv .phero{isolation:isolate}
+.sv .phero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.sv-websites .phero::before{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.sv-ads .phero{background:linear-gradient(135deg,#F2BE3A,#FFD873 55%,#F5A623)!important;color:#0B0D1A}
+.sv-ads .phero .lede,.sv-ads .phero .crumbs,.sv-ads .phero .crumbs a{color:#2b2410!important}
+.sv-ads .phero .btn.y{background:#0B0D1A;color:#F2BE3A}
+.sv-ads .phero::after{border-color:rgba(11,13,26,.12)!important}
+.sv-social-media .phero{background:radial-gradient(600px 400px at 90% 10%,rgba(255,255,255,.18),transparent 60%),linear-gradient(135deg,#7C5CFF,#4B32C9)!important}
+.sv-social-media .phero::before{background:radial-gradient(8px 8px at 12% 80%,rgba(255,255,255,.35),transparent),radial-gradient(5px 5px at 30% 20%,rgba(255,212,59,.7),transparent),radial-gradient(6px 6px at 62% 88%,rgba(255,255,255,.3),transparent),radial-gradient(4px 4px at 85% 40%,rgba(255,212,59,.6),transparent);animation:float 8s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-14px)}}
+.sv-strategy .phero{background:#0B0D1A!important}
+.sv-strategy .phero::before{background:linear-gradient(115deg,transparent 40%,rgba(42,69,224,.5) 40.2%,transparent 40.6%),linear-gradient(160deg,transparent 55%,rgba(242,190,58,.35) 55.2%,transparent 55.5%),radial-gradient(700px 400px at 90% 0%,rgba(42,69,224,.35),transparent 60%)}
+.sv-ads .eyebrow{color:#7a5400;background:#fff3cf}
+.sv-social-media .eyebrow{color:#5b3fe0;background:#efeaff}
+html[data-theme=night] .sv .eyebrow{color:var(--yel);background:rgba(124,92,255,.16)}
+html[data-theme=night] .card .go{color:var(--yel)!important}
+html[data-theme=night] .sv-websites .phero{background:radial-gradient(800px 400px at 85% 0%,rgba(42,69,224,.5),transparent 60%),#0B0D1A!important}
+html[data-theme=night] .sv-ads .phero{background:radial-gradient(800px 420px at 80% 0%,rgba(242,190,58,.35),transparent 60%),#0B0D1A!important;color:#fff}
+html[data-theme=night] .sv-ads .phero .lede,html[data-theme=night] .sv-ads .phero .crumbs,html[data-theme=night] .sv-ads .phero .crumbs a{color:#d5d9ee!important}
+html[data-theme=night] .sv-ads .phero .btn.y{background:var(--yel);color:#0B0D1A}
+html[data-theme=night] .sv-social-media .phero{background:radial-gradient(800px 420px at 80% 0%,rgba(124,92,255,.55),transparent 60%),#0B0D1A!important}
+html:not([data-theme=night]) .sv-ads .phero .hl{color:#1F3CFF}html:not([data-theme=night]) .sv-ads .phero .hl::after{background:#1F3CFF}
+html:not([data-theme=night]) .sv-ads .phero .yel{color:#1F3CFF}

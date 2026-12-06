@@ -306,7 +306,7 @@ for slug, s in SP.items():
     else:
         gal = f'<div class="shot rv"><img src="/img/work/{s["img"]}.jpg" alt="Concept strategy board" loading="lazy"><span class="tagc">Concept</span></div>'
     others = "".join(f'<a class="card rv d{i}" href="/{o}/" style="text-decoration:none">{ic(oi)}<h3>{on}</h3><p>{od}</p><span class="go" style="color:var(--co);font-weight:600">Explore {AR}</span></a>' for i, (o, on, oi, od) in enumerate([x for x in SERV if x[0] != slug]))
-    body = f'''<section class="phero band"><div class="wrap">
+    body = f'''<div class="sv sv-{slug}"><section class="phero band"><div class="wrap">
  <div><div class="crumbs"><a href="/">Home</a> / Services / {s["name"]}</div><h1>{s["h1"]}</h1><p class="lede">{s["lede"]}</p>
   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div>
  <div class="pshot"><img src="/img/work/{s["img"]}.jpg" alt="Concept example of our {s["name"].lower()} work"><span class="tagc">Concept</span></div>
@@ -322,7 +322,7 @@ for slug, s in SP.items():
  <div class="faq rv d1" style="--line:#262a3d">{faq_html(s["faq"]).replace("<p>","<p style='color:#b4b8c8'>")}</div>
 </div></section>
 <section class="band"><div class="wrap"><h2 class="rv" style="margin-bottom:32px">Works even better with</h2><div class="g3">{others}</div></div></section>
-{cta(need=s["need"])}'''
+</div>{cta(need=s["need"])}'''
     page(f"/{slug}/", f"{s['name']} · Clairson", s["lede"][:155], body, cur=f"/{slug}/")
 
 # ---------- HOW WE WORK ----------

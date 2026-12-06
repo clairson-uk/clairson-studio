@@ -32,3 +32,5 @@ if(b){set(h.dataset.theme=="night"?"night":"day");b.addEventListener("click",fun
 /* Ask Laura bar and buttons */
 document.querySelectorAll('form.ask').forEach(function(f){f.addEventListener('submit',function(e){if(window.lauraAsk){e.preventDefault();var q=f.q.value.trim();f.q.value='';window.lauraAsk(q)}})});
 document.querySelectorAll('[data-laura]').forEach(function(b){b.addEventListener('click',function(){if(window.lauraOpen)window.lauraOpen()})});
+/* page-load count: a daily total only, no cookies, nothing about who you are */
+try{fetch('https://laura.clairson-uk.workers.dev/event',{method:'POST',body:'view',keepalive:true}).catch(function(){})}catch(e){}

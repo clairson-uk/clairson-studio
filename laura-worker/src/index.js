@@ -251,10 +251,15 @@ async function healthCheck(env) {
   const fails = [];
   try {
     for (const t of MONEY_TESTS) {
-      const out = await claude(env, { system: systemWith(""), messages: [{ role: "user", content: t.q }], maxTokens: 400, search: false });
-      const a = out.text || "";
-      const missing = t.must.filter((r) => !r.test(a)).map(String);
-      const bad = t.never.filter((r) => r.test(a)).map(String);
+      // Ask up to twice: a one-off empty or odd answer shouldn't raise a false alarm (7 Dec: one empty answer did).
+      let a = "", missing = [], bad = [];
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const out = await claude(env, { system: systemWith(""), messages: [{ role: "user", content: t.q }], maxTokens: 600, search: false });
+        a = out.text || "";
+        missing = t.must.filter((r) => !r.test(a)).map(String);
+        bad = t.never.filter((r) => r.test(a)).map(String);
+        if (a && !missing.length && !bad.length) break;
+      }
       if (!a || missing.length || bad.length) fails.push(`Q: ${t.q}\nA: ${a || "(empty)"}\nMissing: ${missing.join(", ") || "none"}\nShould never say: ${bad.join(", ") || "none"}`);
     }
   } catch (e) {

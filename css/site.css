@@ -347,3 +347,5 @@ html[data-theme=night] .cmp .y1{color:var(--yel)}
 html[data-theme=night] .cmp .y1 svg{stroke:var(--yel)}
 html[data-theme=night] .cmp thead th{background:#1B2040}
 html[data-theme=night] .cta{background:radial-gradient(600px 300px at 90% 0%,rgba(242,190,58,.18),transparent 60%),linear-gradient(135deg,#2A45E0,#4B32C9)}
+.sp h1{font-size:clamp(34px,8.6vw,68px);overflow-wrap:anywhere}
+.sp .hl{white-space:normal}

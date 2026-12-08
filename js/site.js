@@ -34,3 +34,5 @@ document.querySelectorAll('form.ask').forEach(function(f){f.addEventListener('su
 document.querySelectorAll('[data-laura]').forEach(function(b){b.addEventListener('click',function(){if(window.lauraOpen)window.lauraOpen()})});
 /* page-load count: a daily total only, no cookies, nothing about who you are */
 try{fetch('https://laura.clairson-uk.workers.dev/event',{method:'POST',body:'view',keepalive:true}).catch(function(){})}catch(e){}
+/* campaign landing visits (/start/), daily total only */
+if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk.workers.dev/event',{method:'POST',body:'start',keepalive:true}).catch(function(){})}catch(e){}}

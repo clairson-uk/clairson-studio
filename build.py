@@ -372,6 +372,33 @@ laurap = f'''<section class="phero band"><div class="wrap"><div><span class="eye
 {cta()}'''
 page("/laura/", "Laura, our AI guide · Clairson", "Ask Laura, Clairson's AI guide, about websites, ads, social media and prices. Free, 5 questions a day.", laurap, cur="/laura/")
 
+# ---------- CAMPAIGN LANDING (/start/, 8 Dec 2026) ----------
+startp = f'''<section class="phero band sp"><div class="wrap"><div>
+ <span class="eyebrow">For UK business owners</span>
+ <h1>Busy, good at what you do, <span class="hl">but the phone's too quiet?</span></h1>
+ <p class="lede">Clairson plans, builds and runs your website, social media and ads, so more local people find you and get in touch. Prices on the page, no long contracts.</p>
+ <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: what would help my business?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
+ <div class="row" style="margin-top:22px"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/check/">Free 2-minute Business Check</a></div>
+</div></div></section>
+<section class="band"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Sound familiar?</span><h2>Three problems we fix every week.</h2></div></div>
+ <div class="g3 nxt">
+  <a class="card rv" href="/ads/">{ic("search",True)}<h3>"Ads cost money and bring nothing."</h3><p>We aim them at local people ready to buy, track every enquiry and show you the real numbers each month.</p><span class="go">How we run ads {AR}</span></a>
+  <a class="card rv d1" href="/social-media/">{ic("chat",True)}<h3>"No time for social media."</h3><p>We make the videos, post them and reply to comments, so you stay seen without lifting a finger.</p><span class="go">How we do social {AR}</span></a>
+  <a class="card rv d2" href="/websites/">{ic("star",True)}<h3>"My website doesn't bring calls."</h3><p>A fast, phone-first site that turns visitors into calls, live in 10 working days.</p><span class="go">How we build sites {AR}</span></a>
+ </div>
+</div></section>
+<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Prices on the page</span><h2>Two plans. No VAT added.</h2></div></div>
+ <div class="g3 nxt">
+  <div class="card rv"><h3>Presence</h3><p><b>£795 a month</b>, £995 set-up. Website, Google and social profiles, 12 posts a month, replies and a monthly report.</p></div>
+  <div class="card rv d1"><h3>Growth</h3><p><b>£1,495 a month</b>, £1,495 set-up. Everything in Presence, plus ads on up to 3 platforms and a strategy call every two weeks. Ad budget is separate, paid to the platform: we recommend at least £500 a month.</p></div>
+  <a class="card rv d2" href="/pricing/"><h3>Founding clients</h3><p>Our first three clients get the set-up fee waived.</p><span class="go">See full pricing {AR}</span></a>
+ </div>
+</div></section>
+{cta()}'''
+page("/start/", "Get more customers · Clairson", "Clairson plans, builds and runs websites, social media and ads for UK businesses. Prices on the page. Book a free 15-minute call.", startp)
+
 # ---------- PRICING ----------
 rows = [("Website",None),("Website up to five pages, phone-first","P","G"),("Hosted and kept up to date","P","G"),("Google Business Profile set up","P","G"),("Social profiles set up","P","G"),
         ("Social media",None),("12 posts a month on 2 platforms","P","G"),("6 short videos a month","P","G"),("Comments and messages answered","P","G"),

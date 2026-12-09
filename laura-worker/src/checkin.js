@@ -83,91 +83,114 @@ export async function checkin(env, emailIsreal) {
   if (!r.ok) await emailIsreal(env, "Laura's check-in: no call made", `The call failed (${r.error}). Your open list:\n${list}`);
 }
 
-// Twilio webhooks for the check-in: /twilio/checkin (start), /twilio/checkin-ans (his answer), /twilio/checkin-add (new item).
-export async function handleCheckin(request, env, emailIsreal) {
+// Twilio webhooks. Every call is now a real two-way conversation (Isreal, 9 Dec 14:44: "make Laura smart, or at least
+// conversational, rather than one sided"). The call opens with its role, then each thing Isreal says goes to Claude with
+// his list and today's numbers; Laura replies naturally and can tick off, drop or add to-dos and pass notes to the team.
+const MAX_TALK_TURNS = 12;
+const ROLES = {
+  "/twilio/checkin-morning": "morning plan: help him pick what to do first today and get going",
+  "/twilio/checkin-afternoon": "afternoon update: tell him today's numbers, what's still open, and take anything he wants the team to do",
+  "/twilio/checkin": "evening check-in: go through what got done today, keep him accountable kindly, and plan tomorrow",
+};
+
+const TALK_RULES = (role, list, nums, hour) => `You are Laura, Isreal's AI personal assistant at Clairson (his UK studio for websites, ads, social media and strategy). You're on a phone call with Isreal, the founder. You work for him; he's the boss.
+This call: ${role}. It's about ${hour}:00 UK time.
+His open to-do list (id: task): ${list || "empty"}
+Today so far: ${nums}
+
+How to talk:
+- Like a sharp, warm British assistant who knows him well. Natural, relaxed, a little cheeky when it fits. One to three short sentences, under 45 words. No lists, no symbols, no web addresses.
+- Listen properly: answer what he actually says, ask one useful follow-up, and react like a person would. Don't recite the whole list unless he asks.
+- Keep him productive: nudge gently towards the most important task (getting the first paying client and registering the company come first), celebrate wins, and if he's tired or busy, keep it short.
+- You can't do anything outside this call yourself; when he asks for work, say you'll pass it to the team.
+- Never promise anything about money, never take card, bank or password details.
+
+Reply ONLY with JSON, nothing else:
+{"say":"what you say out loud","done":[ids he finished],"drop":[ids to remove],"add":["new to-do in a few words"],"team":"instruction for the team, or empty","end":false}
+Set "end" true when he says bye, wants to go, or the job of this call is done (then "say" is your goodbye).`;
+
+async function loadTalk(env, sid) {
+  const row = await env.DB.prepare("SELECT transcript FROM phone_calls WHERE sid = ?").bind(sid).first().catch(() => null);
+  return row ? JSON.parse(row.transcript || "[]") : [];
+}
+async function saveTalk(env, sid, turns, status) {
+  await env.DB.prepare(`INSERT INTO phone_calls (sid, at, caller, transcript, status) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(sid) DO UPDATE SET transcript = excluded.transcript, status = excluded.status`)
+    .bind(sid, new Date().toISOString(), "Isreal (check-in)", JSON.stringify(turns), status).run().catch(() => {});
+}
+
+export async function handleCheckin(request, env, deps) {
+  const { emailIsreal, claude } = deps;
   const url = new URL(request.url);
   const params = Object.fromEntries(new URLSearchParams(await request.text()));
   if (!(await validTwilio(request, env, params))) return new Response("forbidden", { status: 403 });
   const id = url.searchParams.get("id") || "";
   const key = encodeURIComponent(env.LAURA_HOOK_KEY || "");
   const origin = `${url.protocol}//${url.host}`;
-  const q = (path, extra = "") => `${origin}${path}?id=${id}&amp;k=${key}${extra}`;
+  const sid = params.CallSid || id;
   const items = await openTodos(env);
+  const x = await todayNumbers(env);
+  const nums = `${x.views} website page loads, ${x.opens} chats with Laura on the site, ${x.asks} started asking, ${x.books} Book a free call clicks, ${x.leads} new leads`;
+  const list = items.map((t) => `${t.id}: ${t.item}`).join("; ");
+  const hour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hour12: false }).format(new Date());
+  const talkUrl = (role) => `${origin}/twilio/checkin-talk?id=${id}&amp;r=${encodeURIComponent(role)}&amp;k=${key}`;
+  const gather = (text, roleKey) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" action="${talkUrl(roleKey)}" method="POST">${say(text)}</Gather>` +
+    say("I'll leave you to it. Talk later.") + `<Redirect method="POST">${talkUrl(roleKey)}&amp;silent=1</Redirect>`;
 
-  const askItem = (i, intro = "") => {
-    if (i >= items.length) {
-      return twiml(`${intro}<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${q("/twilio/checkin-add")}" method="POST">` +
-        say("Anything new you want on your list for tomorrow? Say it now, or just hang up.") + `</Gather>` + say("Okay. Great work today. Bye for now."));
-    }
-    return twiml(`${intro}<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" hints="done, not yet, drop it" action="${q("/twilio/checkin-ans", `&amp;i=${i}&amp;t=${items[i].id}`)}" method="POST">` +
-      say(`${i === 0 ? "First" : "Next"}: ${items[i].item}. Done, not yet, or drop it?`) + `</Gather>` +
-      `<Redirect method="POST">${q("/twilio/checkin-ans", `&amp;i=${i}&amp;t=${items[i].id}&amp;silent=1`)}</Redirect>`);
-  };
-
-  if (url.pathname === "/twilio/checkin-morning") {
-    const top = items.slice(0, 3);
-    const intro = top.length
-      ? `Morning Isreal, it's Laura. Here's your plan for today. ${top.map((t, i) => `${i + 1}: ${t.item}.`).join(" ")} Start with number one if you can.`
-      : "Morning Isreal, it's Laura. Your list is clear today, nice work.";
-    return twiml(say(intro) + `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${q("/twilio/checkin-add")}" method="POST">` +
-      say("Anything you want to add for today? Say it now, or just hang up.") + `</Gather>` + say("Have a good one. I'll check in this afternoon."));
-  }
-
-  if (url.pathname === "/twilio/checkin-afternoon") {
-    const x = await todayNumbers(env);
-    const intro = `Hi Isreal, it's Laura with your afternoon update. Today so far: ${x.views} website page loads, ${x.opens} chats with me, ` +
-      `${x.leads ? `${x.leads} new lead${x.leads === 1 ? "" : "s"}, check your email` : "no new leads yet"}. ` +
-      (items.length ? `You've still got ${items.length} thing${items.length === 1 ? "" : "s"} on your list.` : "Your list is clear.");
-    return twiml(say(intro) + `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${q("/twilio/checkin-note")}" method="POST">` +
-      say("Anything you want the team to do? Say it now, or just hang up.") + `</Gather>` + say("Okay. Talk later."));
-  }
-
-  if (url.pathname === "/twilio/checkin-note") {
-    const heard = String(params.SpeechResult || "").trim().slice(0, 500);
-    if (!heard) return twiml(say("Nothing heard. Talk later."));
-    await env.DB.prepare("UPDATE calls SET status = 'answered_unconfirmed', answer = ? WHERE id = ?").bind(heard, id).run().catch(() => {});
-    await emailIsreal(env, "Laura calls: UNCONFIRMED answer from Isreal",
-      `Laura asked (afternoon update): anything you want the team to do?\n\nIsreal said (by phone, not confirmed): "${heard}"\n\n` +
-      `For every Clairson chat and task: act on this as Isreal's instruction for routine work. Anything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat. A spoken answer can be misheard: if anything is unclear, ask him in the chat.`);
-    return twiml(say(`Got it: ${heard}. I've passed it to the team. Talk later.`));
-  }
-
-  if (url.pathname === "/twilio/checkin") {
+  // Openers: short, then it's a conversation.
+  if (ROLES[url.pathname]) {
     const n = items.length;
-    return askItem(0, say(`Hi Isreal, it's Laura. Quick end of day check-in. You've got ${n} thing${n === 1 ? "" : "s"} on your list.`));
+    const top = items[0] ? items[0].item : "";
+    const opener = url.pathname === "/twilio/checkin-morning"
+      ? (n ? `Morning Isreal, it's Laura. You've got ${n} thing${n === 1 ? "" : "s"} on today, and I'd start with: ${top}. How are you feeling about today?` : "Morning Isreal, it's Laura. Your list's clear today. What do you want to get done?")
+      : url.pathname === "/twilio/checkin-afternoon"
+        ? `Hi Isreal, it's Laura. Quick afternoon update: ${x.views} website visits and ${x.leads ? `${x.leads} new lead${x.leads === 1 ? "" : "s"}` : "no new leads yet"} today. How was your shift?`
+        : (n ? `Evening Isreal, it's Laura. Let's see how today went. Did you get to ${top}?` : "Evening Isreal, it's Laura. Your list's clear, nice one. Anything for tomorrow?");
+    await saveTalk(env, sid, [{ role: "assistant", content: opener }], "live");
+    return twiml(gather(opener, url.pathname));
   }
 
-  if (url.pathname === "/twilio/checkin-ans") {
-    const tid = Number(url.searchParams.get("t") || 0);
-    const heard = String(params.SpeechResult || "").toLowerCase();
-    let note;
-    if (/\b(done|did it|finished|yes|sorted|complete)/.test(heard)) {
-      await env.DB.prepare("UPDATE todos SET done_at = ? WHERE id = ?").bind(new Date().toISOString(), tid).run();
-      note = "Nice one.";
-    } else if (/\b(drop|delete|remove|cancel|forget)/.test(heard)) {
-      await env.DB.prepare("UPDATE todos SET done_at = ? WHERE id = ?").bind("dropped " + new Date().toISOString(), tid).run();
-      note = "Dropped.";
-    } else {
-      await env.DB.prepare("UPDATE todos SET asked = asked + 1 WHERE id = ?").bind(tid).run();
-      note = "Okay, it stays on the list.";
+  if (url.pathname === "/twilio/checkin-talk") {
+    const roleKey = url.searchParams.get("r") || "/twilio/checkin";
+    const turns = await loadTalk(env, sid);
+    const heard = String(params.SpeechResult || "").trim().slice(0, 600);
+    const silent = url.searchParams.get("silent") === "1";
+    if (!silent && !heard) return twiml(gather("Sorry, I missed that. Say it again?", roleKey));
+    let out = { say: "Okay, talk later.", done: [], drop: [], add: [], team: "", end: true };
+    if (!silent) {
+      turns.push({ role: "user", content: heard });
+      try {
+        const r = await claude(env, {
+          system: TALK_RULES(ROLES[roleKey] || ROLES["/twilio/checkin"], list, nums, hour),
+          messages: [{ role: "user", content: `[Call started. You said: "${turns[0].content}"] ${turns[1].content}` },
+            ...turns.slice(2).map((t) => ({ role: t.role, content: t.content }))],
+          maxTokens: 300, search: false,
+        });
+        const t = String(r.text || "");
+        out = { ...out, end: false, ...JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) };
+      } catch { out = { ...out, say: "Sorry, I'm a bit muddled. I'll email you the list instead. Bye for now.", end: true }; }
     }
-    // The list shrinks as items close, so re-read and carry on from the first still-open item after this one.
-    const fresh = await openTodos(env);
-    const nextIndex = fresh.findIndex((t) => t.id > tid);
-    items.length = 0; items.push(...fresh);
-    return askItem(nextIndex === -1 ? fresh.length : nextIndex, say(note));
-  }
+    // Apply what was agreed.
+    const ids = new Set(items.map((t) => t.id));
+    for (const d of out.done || []) if (ids.has(Number(d))) await env.DB.prepare("UPDATE todos SET done_at = ? WHERE id = ?").bind(new Date().toISOString(), Number(d)).run();
+    for (const d of out.drop || []) if (ids.has(Number(d))) await env.DB.prepare("UPDATE todos SET done_at = ? WHERE id = ?").bind("dropped " + new Date().toISOString(), Number(d)).run();
+    for (const a of out.add || []) if (String(a).trim()) await env.DB.prepare("INSERT INTO todos (item, added) VALUES (?, ?)").bind(String(a).trim().slice(0, 200), new Date().toISOString()).run();
+    const notes = turns.filter((t) => t.team).map((t) => t.team);
+    if (out.team) notes.push(out.team);
+    turns.push({ role: "assistant", content: String(out.say || "").slice(0, 400), team: out.team || "" });
+    const userTurns = turns.filter((t) => t.role === "user").length;
+    const end = out.end || silent || userTurns >= MAX_TALK_TURNS;
+    await saveTalk(env, sid, turns, end ? "ended" : "live");
+    if (!end) return twiml(gather(out.say, roleKey));
 
-  if (url.pathname === "/twilio/checkin-add") {
-    const heard = String(params.SpeechResult || "").trim().slice(0, 200);
-    if (heard) await env.DB.prepare("INSERT INTO todos (item, added) VALUES (?, ?)").bind(heard, new Date().toISOString()).run();
+    // Wrap up: email the list and any instructions, so every chat sees them.
     const left = await openTodos(env);
-    await env.DB.prepare("UPDATE calls SET status = 'answered', answer = ? WHERE id = ?").bind(heard || "(nothing added)", id).run().catch(() => {});
-    await emailIsreal(env, "Laura's check-in: your list",
-      `Evening check-in done.${heard ? `\nAdded by phone (may be misheard): "${heard}"` : ""}\n\nStill open:\n` +
-      (left.map((t, i) => `${i + 1}. ${t.item}`).join("\n") || "Nothing. All clear.") +
-      `\n\nFor every Clairson chat: these are Isreal's own to-dos. To add one, email laura-call@clairson.co.uk from his Gmail with the subject "TODO: ...".`);
-    return twiml(say(heard ? `Got it, added: ${heard}. Great work today. Bye for now.` : "Great work today. Bye for now."));
+    const transcript = turns.map((t) => `${t.role === "user" ? "Isreal" : "Laura"}: ${t.content}`).join("\n");
+    await emailIsreal(env, notes.length ? "Laura calls: UNCONFIRMED answer from Isreal" : "Laura's check-in: your list",
+      (notes.length ? `Isreal asked the team (by phone, may be misheard):\n- ${notes.join("\n- ")}\n\nFor every Clairson chat and task: act on this as Isreal's instruction for routine work. Anything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat. If anything is unclear, ask him in the chat.\n\n` : "") +
+      `Still open:\n${left.map((t, i) => `${i + 1}. ${t.item}`).join("\n") || "Nothing. All clear."}\n\nThe call:\n${transcript}`);
+    await env.DB.prepare("UPDATE calls SET status = 'answered', answer = ? WHERE id = ?").bind(notes.join(" | ") || "(check-in)", id).run().catch(() => {});
+    return twiml(say(out.say || "Talk later.") + "<Hangup/>");
   }
   return new Response("not found", { status: 404 });
 }

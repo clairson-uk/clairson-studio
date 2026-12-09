@@ -363,7 +363,7 @@ export default {
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
-    if (request.method === "POST" && url.pathname.startsWith("/twilio/checkin")) return handleCheckin(request, env, emailIsreal);
+    if (request.method === "POST" && url.pathname.startsWith("/twilio/checkin")) return handleCheckin(request, env, { emailIsreal, claude });
     if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return handleTwilio(request, env, emailIsreal);
     if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
     if (!allowedOrigins(env).includes(origin)) return json({ error: "forbidden" }, 403, h);

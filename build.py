@@ -394,22 +394,49 @@ HV6 = f'''<section class="hv6"><div class="wrap">
  <div class="bento" aria-label="Concept posts and ads we designed">''' + "".join(f'<figure class="b{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("ad-plumb.jpg","Concept ad for a plumber"),("post-p1.jpg","Concept social post"),("post-p5.jpg","Concept social post"),("ad-cafe.jpg","Concept ad for a café"),("post-p3.jpg","Concept social post"),("post-p6.jpg","Concept social post")])) + '''</div>
 </div></section>'''
 
+_secs = ['<section' + x for x in _m[0].split('<section')[1:]]
+assert len(_secs) == 3, len(_secs)
+SEC.update(services=_secs[0], work=_secs[1], pricing=_secs[2])
+JOURNEY = f'''<section class="band tight jr"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">How people buy now</span><h2>Scroll. Search. Check. Book.</h2></div><p class="lede rv d1">Four moments between a stranger and a customer. We build and run all four, so none of them leaks.</p></div>
+ <div class="jrg">
+  <div class="jc rv"><div class="jv"><img src="/img/work/ad-barber.jpg" alt="A short video ad designed by Clairson" loading="lazy"><i class="play"></i><span class="chipx">For you</span></div><b>01 · They scroll</b><h3>Short video and ads</h3><p>We make and post the videos and run the ads, on TikTok, Instagram and Facebook.</p></div>
+  <div class="jc rv d1"><div class="jv ui"><div class="sb"><i></i>plumber near me</div><div class="res"><u></u><span><b>Your business</b><small>Open now · Prices on site</small></span></div><div class="res dim"><u></u><span><b></b><small></small></span></div><div class="res dim"><u></u><span><b></b><small></small></span></div></div><b>02 · They search</b><h3>Google profile</h3><p>Set up and kept fresh, so you show up with your hours, area and photos.</p></div>
+  <div class="jc rv d2"><div class="jv"><img src="/img/work/plumb-m.jpg" alt="A phone website designed by Clairson" loading="lazy"></div><b>03 · They check</b><h3>Your website</h3><p>Phone-first, price on show, one clear button. Built in 10 working days.</p></div>
+  <div class="jc rv d3"><div class="jv ui dark"><div class="nt"><i></i><span><b>New enquiry</b><small>Sent from your website</small></span></div><div class="nt"><i></i><span><b>Call booked</b><small>Added to your calendar</small></span></div><div class="nt"><i></i><span><b>Monthly numbers</b><small>What worked, what's next</small></span></div></div><b>04 · They book</b><h3>Enquiries to you</h3><p>Straight to your phone and inbox, with the real numbers every month.</p></div>
+ </div>
+ <p class="jn">Screens 02 and 04 are illustrations of how it works, not results.</p>
+</div></section>'''
+TABS = [("what","What we do","services"),("work","Our work","trades work"),("how","How it works","how timeline"),("price","Pricing","pricing example"),("laura","Laura","laura"),("qa","Questions","straight faq")]
+def _tabs():
+    bar = '<div class="tabbar" role="tablist" aria-label="Sections">' + "".join(f'<button role="tab" id="tb-{k}" aria-controls="tp-{k}" aria-selected="{"true" if i==0 else "false"}">{n}</button>' for i,(k,n,_) in enumerate(TABS)) + '</div>'
+    pans = "".join(f'<div class="tabp" role="tabpanel" id="tp-{k}" aria-labelledby="tb-{k}">' + "".join(SEC[x] for x in o.split()) + '</div>' for k,n,o in TABS)
+    return f'<div class="tabs" data-tabs><div class="tabwrap"><div class="wrap">{bar}</div></div>{pans}</div>'
+import re as _re
+def _noc(h):
+    h = _re.sub(r'<span class="tagc">Concept[^<]*</span>', '<span class="tagc sd">Clairson design</span>', h)
+    h = h.replace('alt="Concept ', 'alt="Clairson design: ').replace('aria-label="Concept ', 'aria-label="Clairson design: ')
+    h = h.replace("Four concept designs in our style, built phone-first", "Four designs from our studio, built phone-first")
+    h = h.replace("We're a new studio, so until our first clients say yes to sharing their results, here are concept designs in our style. Every one is labelled concept.", "Designed and built in our studio, so you can see exactly what you'd get. Client results go up here as our clients say yes to sharing them.")
+    h = h.replace("The designs on this site are concepts, each one labelled. Real client results", "The designs on this site were made in our studio to show what you'd get. Real client results")
+    h = h.replace("and concept work we designed", "and work we designed").replace("Concept example of our", "Example of our")
+    return h
 PREV = [
- ("Night studio", "Dark, photo-led, Laura and the work up top.", HERO2, "marq reel facts trades how mid example timeline laura straight faq tail"),
- ("Big type", "Cream paper, huge headline, one strong picture row.", HV2, "marq how mid example straight faq tail"),
- ("Phone wall", "Bright blue, a row of moving phones.", HV3, "marq trades facts how mid example timeline faq tail"),
- ("Ask Laura", "Warm and personal, led by Laura and a live-style chat.", HV4, "marq facts how mid example straight faq tail"),
- ("The journey", "Deep green, the three results shown as one path.", HV5, "marq timeline mid example straight trades faq tail"),
- ("Poster", "Loud yellow, a collage of posts and ads.", HV6, "marq trades mid how example laura faq tail"),
+ ("Night studio", "Dark, photo-led, Laura and the work up top.", HERO2),
+ ("Big type", "Cream paper, huge headline, one strong picture row.", HV2),
+ ("Phone wall", "Bright blue, a row of moving phones.", HV3),
+ ("Ask Laura", "Warm and personal, led by Laura and a live-style chat.", HV4),
+ ("The journey", "Deep green, the three results shown as one path.", HV5),
+ ("Poster", "Loud yellow, a collage of posts and ads.", HV6),
 ]
 _NOI = '<meta name="robots" content="noindex,nofollow">'
 def _bar(i):
     n = len(PREV); pv = (i - 1) % n + 1; nx = (i + 1) % n + 1
     return f'<div class="pvbar"><div class="wrap"><span><b>Preview {i+1} of {n}</b> · {PREV[i][0]}</span><span><a href="/preview/{pv}/">‹ Back</a><a href="/preview/">All six</a><a href="/preview/{nx}/">Next ›</a></span></div></div>'
-for i, (nm, ds, hero, order) in enumerate(PREV):
-    body = f'<div class="pv pv{i+1}">' + _bar(i) + hero + "".join(SEC[k] for k in order.split()) + _bar(i) + '</div>'
+for i, (nm, ds, hero) in enumerate(PREV):
+    body = _noc(f'<div class="pv pv{i+1}">' + _bar(i) + hero + MARQ + SEC["facts"] + JOURNEY + _tabs() + SEC["tail"] + _bar(i) + '</div>')
     page(f"/preview/{i+1}/", f"Clairson · preview {i+1}: {nm}", "Preview of a new Clairson home page.", body, robots=_NOI)
-_cards = "".join(f'<a class="pvc rv d{i%3}" href="/preview/{i+1}/"><figure><img src="/img/preview/v{i+1}.jpg" alt="Preview {i+1}: {nm}" loading="lazy"></figure><b>0{i+1}</b><h3>{nm}</h3><p>{ds}</p></a>' for i, (nm, ds, _, _) in enumerate(PREV))
+_cards = "".join(f'<a class="pvc rv d{i%3}" href="/preview/{i+1}/"><figure><img src="/img/preview/v{i+1}.jpg" alt="Preview {i+1}: {nm}" loading="lazy"></figure><b>0{i+1}</b><h3>{nm}</h3><p>{ds}</p></a>' for i, (nm, ds, _) in enumerate(PREV))
 page("/preview/", "Clairson · six home page previews", "Six previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">
  <div class="head"><div><span class="eyebrow">Private preview</span><h1 style="font-size:clamp(36px,5vw,64px)">Six directions for the home page.</h1></div><p class="lede">Same facts and prices in every one. Only the look and the order change. The live home page is unchanged.</p></div>
  <div class="pvg">{_cards}</div>

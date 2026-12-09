@@ -544,3 +544,4 @@ a.pfc:hover{transform:translateY(-6px);border-color:var(--yel)}
 .pv7 .pfu.site u{background:linear-gradient(90deg,var(--co),#c8f542)}.pv7 .pfv.vt i{background:linear-gradient(160deg,#11845b,#0b1f17 75%)}.pv7 .pfv.vt i:nth-child(2){background:linear-gradient(160deg,#c8f542,#3d6b12 80%)}.pv7 .pfv.vt i:nth-child(3){background:linear-gradient(160deg,#3fbf8f,#0b1f17 80%)}
 .pv7 .eyebrow{background:#dff3e8;color:#0c6947}.pv7 .hv1 .eyebrow,.pv7 .night .eyebrow{background:rgba(255,255,255,.1);color:var(--yel)}
 .pv7 .sb i{border-color:#11845b}.pv7 .res u{background:#11845b}.pv7 .jv.ui{background:linear-gradient(160deg,#e6f4ec,#fff)}.pv7 .jv.ui.dark{background:linear-gradient(160deg,#12291f,#0b1f17)}.pv7 .nt i{background:#c8f542}
+.hv1 .vwall{padding-bottom:0}

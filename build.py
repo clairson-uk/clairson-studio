@@ -431,8 +431,7 @@ HV1 = f'''<section class="hv1"><div class="wrap">
  <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. Everything on this page was made in our studio. We are our own first client.</p>
  <div class="row" style="justify-content:center"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="#proof">See the proof</a></div>
 </div>
-<div class="vwall" aria-label="Sample designs from our studio">''' + "".join(f'<figure class="pn p{i}"><img src="/img/{f}" alt="{a}">' + ('<i class="play"></i><span class="vb"><u></u><u></u><u></u></span>' if k=="v" else '') + (f'<span class="chipx">{c}</span>' if c else '') + '</figure>' for i,(f,a,k,c) in enumerate(_wall)) + '''</div>
-<p class="cap c">Sample designs from our studio.</p></section>'''
+<div class="vwall" aria-label="Sample designs from our studio">''' + "".join(f'<figure class="pn p{i}"><img src="/img/{f}" alt="{a}">' + ('<i class="play"></i><span class="vb"><u></u><u></u><u></u></span>' if k=="v" else '') + (f'<span class="chipx">{c}</span>' if c else '') + '</figure>' for i,(f,a,k,c) in enumerate(_wall)) + '''</div></section>'''
 PROOF = f'''<section class="band night" id="proof"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">Our own proof</span><h2>Clairson is client number one.</h2></div><p class="lede rv d1">We're a new studio, so we don't ask you to take our word for it. Here is what we've built and run for ourselves. Yours gets run the same way.</p></div>
  <div class="pf">

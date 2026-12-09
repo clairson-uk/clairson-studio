@@ -53,3 +53,29 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
   G.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var f=b.getAttribute('data-f');
     G.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
     gal.querySelectorAll('figure').forEach(function(x){x.hidden=!(f=='*'||x.getAttribute('data-k')==f)})})})})();
+
+/* play hero: type your business, watch it get built (preview 8, 9 Dec 2026) */
+(function(){var P=document.querySelector('[data-play]');if(!P)return;
+  var T={plumber:{q:'plumber near me',h:"Leak? Boiler down? We're on our way.",s:'Fixed price, agreed before we start.',c:'Call now',ad:'Boiler down?',a:'#ff7a1a',b:'#0f2a43',f:'#fff'},
+    barber:{q:'barber near me',h:'Sharp cuts. No waiting.',s:'Book your chair in 30 seconds.',c:'Book a cut',ad:'No more waiting rooms',a:'#e6c06a',b:'#141414',f:'#fff'},
+    cafe:{q:'café near me',h:'Good coffee, slow mornings.',s:'Fresh bakes every day, brunch till 3.',c:'See the menu',ad:'Brunch is on',a:'#2f6b4f',b:'#f3ecdf',f:'#1d1a16'},
+    groomer:{q:'dog groomer near me',h:'A full groom, parked outside your door.',s:'Calm, one-to-one grooming in our van.',c:'Book a groom',ad:'We come to you',a:'#e0457b',b:'#fff0f5',f:'#2a1220'},
+    cleaner:{q:'cleaner near me',h:'A spotless home, without the hassle.',s:'Prices on the page. Same cleaner every time.',c:'Get a quote',ad:'Back to spotless',a:'#12a3a3',b:'#eefafa',f:'#0d2a2a'},
+    other:{q:'near me',h:'What you do, where, and how to book.',s:'Said plainly, in the first line.',c:'Get in touch',ad:'Now booking',a:'#1f3cff',b:'#ffffff',f:'#0d0f1a'}};
+  var t='plumber',tm=[],S=P.querySelector('.gms'),inp=P.querySelector('input');
+  function set(sel,v){P.querySelectorAll(sel).forEach(function(e){e.textContent=v})}
+  function paint(){var d=T[t],n=(inp.value||'').replace(/\s+/g,' ').trim()||'Your business';
+    set('[data-nm]',n);set('[data-q]',t=='other'?n.toLowerCase()+' near me':d.q);set('[data-h]',d.h);set('[data-s]',d.s);set('[data-c1]',d.c);set('[data-c2]',d.c);set('[data-ad]',d.ad);
+    S.style.setProperty('--ac',d.a);S.style.setProperty('--sb',d.b);S.style.setProperty('--sf',d.f)}
+  function step(n){P.setAttribute('data-step',n)}
+  function confetti(){var c=P.querySelector('.cf');c.textContent='';var cols=['#ffd43b','#1f3cff','#fff',T[t].a];for(var i=0;i<26;i++){var s=document.createElement('i');s.style.left=(4+Math.random()*92)+'%';s.style.background=cols[i%4];s.style.animationDelay=(Math.random()*.5)+'s';s.style.transform='rotate('+(Math.random()*180)+'deg)';c.appendChild(s)}}
+  function run(){tm.forEach(clearTimeout);tm=[];paint();step(1);var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(rm){step(4);return}
+    tm.push(setTimeout(function(){step(2)},1500),setTimeout(function(){step(3);confetti()},3400),setTimeout(function(){step(4)},5200));
+    if(window.innerWidth<861){var y=S.getBoundingClientRect().top+window.pageYOffset-140;window.scrollTo({top:y,behavior:'smooth'})}}
+  P.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){t=b.getAttribute('data-t');P.querySelectorAll('[data-t]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});paint()})});
+  inp.addEventListener('input',paint);
+  P.querySelector('form').addEventListener('submit',function(e){e.preventDefault();inp.blur();run()});
+  P.querySelector('[data-again]').addEventListener('click',function(){tm.forEach(clearTimeout);step(0);inp.focus()});
+  paint();
+})();

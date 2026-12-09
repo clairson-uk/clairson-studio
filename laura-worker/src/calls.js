@@ -2,7 +2,7 @@
 // How a call starts: any Clairson chat or task emails laura-call@clairson.co.uk FROM clairson.uk@gmail.com
 // (Cloudflare Email Routing sends that address to this Worker). Subject = what Laura says (max 300 characters).
 // Only mail from Isreal's own Gmail that passes Gmail's DKIM check can start a call. Max 10 calls a day.
-// Quiet hours 21:30 to 07:30 UK: no call, an email instead.
+// No quiet hours (Isreal, 9 Dec 2026, 22:50: "remove" them, Laura can ring any time). Was 21:30 to 07:30 UK.
 // On the call Laura reads the message, asks what to do, listens, reads his answer back and asks "yes or no".
 // A confirmed answer is saved (table calls) and emailed to Isreal ("Laura calls: ..."), where every chat reads it.
 // Money, sending in his name, the name, handle or logo still need his yes typed in a chat: the email says so.
@@ -24,7 +24,7 @@ function ukHour() {
   const h = Number(parts.find((p) => p.type === "hour").value), m = Number(parts.find((p) => p.type === "minute").value);
   return h + m / 60;
 }
-const quietHours = () => { const t = ukHour(); return t >= 21.5 || t < 7.5; };
+const quietHours = () => false; // off since 9 Dec 2026, Isreal's call
 
 function base(request) { const u = new URL(request.url); return `${u.protocol}//${u.host}`; }
 

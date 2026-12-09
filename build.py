@@ -359,7 +359,7 @@ HV3 = f'''<section class="hv3"><div class="wrap">
  <p class="lede">{_LEDE}</p>
  <div class="row" style="justify-content:center"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
 </div>
-<div class="phones" aria-label="Concept phone websites we designed">''' + "".join(f'<figure class="pn p{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("cafe-m.jpg","Concept café website on a phone"),("plumb-m.jpg","Concept plumber website on a phone"),("ad-barber.jpg","Concept ad for a barber"),("groom-m.jpg","Concept dog groomer website on a phone"),("barber-m.jpg","Concept barber website on a phone")])) + '</div></section>'
+<div class="phones" aria-label="Concept phone websites we designed">''' + "".join(f'<figure class="pn p{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("cafe-m.jpg","Concept café website on a phone"),("plumb-m.jpg","Concept plumber website on a phone"),("ad-barber.jpg","Concept ad for a barber"),("groom-m.jpg","Concept dog groomer website on a phone"),("barber-m.jpg","Concept barber website on a phone")])) + '</div><p class="cap c">Sample designs from our studio.</p></section>'
 
 HV4 = f'''<section class="hv4"><div class="wrap">
  <figure class="hv4p"><img src="/img/laura-tree.jpg" alt="Laura, Clairson's AI guide"><span class="tagc">Laura · AI guide</span></figure>
@@ -414,15 +414,37 @@ def _tabs():
     return f'<div class="tabs" data-tabs><div class="tabwrap"><div class="wrap">{bar}</div></div>{pans}</div>'
 import re as _re
 def _noc(h):
-    h = _re.sub(r'<span class="tagc">Concept[^<]*</span>', '<span class="tagc sd">Clairson design</span>', h)
-    h = h.replace('alt="Concept ', 'alt="Clairson design: ').replace('aria-label="Concept ', 'aria-label="Clairson design: ')
-    h = h.replace("Four concept designs in our style, built phone-first", "Four designs from our studio, built phone-first")
-    h = h.replace("We're a new studio, so until our first clients say yes to sharing their results, here are concept designs in our style. Every one is labelled concept.", "Designed and built in our studio, so you can see exactly what you'd get. Client results go up here as our clients say yes to sharing them.")
-    h = h.replace("The designs on this site are concepts, each one labelled. Real client results", "The designs on this site were made in our studio to show what you'd get. Real client results")
-    h = h.replace("and concept work we designed", "and work we designed").replace("Concept example of our", "Example of our")
+    h = _re.sub(r'<span class="tagc">Concept[^<]*</span>', '', h)
+    h = h.replace('alt="Concept ', 'alt="Sample design: ').replace('aria-label="Concept ', 'aria-label="Sample: ')
+    h = h.replace('<span class="eyebrow">Who we build for</span><h2>Local businesses that want the phone to ring.</h2>', '<span class="eyebrow">What we\'d build for you</span><h2>Your trade, done properly.</h2>')
+    h = h.replace("Trades, shops, salons, cafés and services. Four concept designs in our style, built phone-first, because that is where your customers look.", "Sample designs from our studio for four kinds of business. Yours is built from your own words and photos, phone-first, because that is where your customers look.")
+    h = h.replace('<span class="eyebrow">Our work</span><h2>See what we can build.</h2>', '<span class="eyebrow">What we\'d build for you</span><h2>See what we can build.</h2>')
+    h = h.replace("We're a new studio, so until our first clients say yes to sharing their results, here are concept designs in our style. Every one is labelled concept.", "Sample designs from our studio, to show exactly what you'd get. Client results go up here as our clients say yes to sharing them.")
+    h = h.replace("The designs on this site are concepts, each one labelled. Real client results", "The business designs on this site are samples from our studio. Real client results")
+    h = h.replace("and concept work we designed", "and sample work we designed").replace("Concept example of our", "Sample of our")
+    h = h.replace("Screens 02 and 04 are illustrations of how it works, not results.", "Sample screens from our studio, shown to explain how it works.")
     return h
+_wall = [("laura-cafe.jpg","Still from a Clairson video with Laura, our AI guide","v",""),("work/post-p2.jpg","Sample social post from our studio","s","Post"),("laura-studio.jpg","Still from a Clairson video with Laura, our AI guide","v","L"),("work/ad-plumb.jpg","Sample ad from our studio","s","Ad"),("work/plumb-m.jpg","Sample phone website from our studio","s","Website")]
+HV1 = f'''<section class="hv1"><div class="wrap">
+ <span class="eyebrow">Websites · Ads · Social media · Strategy</span>
+ <h1>We market ourselves the way <span class="hl">we'd market you.</span></h1>
+ <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. Everything on this page was made in our studio. We are our own first client.</p>
+ <div class="row" style="justify-content:center"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="#proof">See the proof</a></div>
+</div>
+<div class="vwall" aria-label="Clairson's own videos and sample designs from our studio">''' + "".join(f'<figure class="pn p{i}"><img src="/img/{f}" alt="{a}">' + ('<i class="play"></i><span class="vb"><u></u><u></u><u></u></span>' if k=="v" else '') + ('<span class="tagc">Laura · AI guide</span>' if c=="L" else (f'<span class="chipx">{c}</span>' if c else '')) + '</figure>' for i,(f,a,k,c) in enumerate(_wall)) + '''</div>
+<p class="cap c">Our own videos, presented by Laura, our AI guide, and sample designs from our studio.</p></section>'''
+PROOF = f'''<section class="band night" id="proof"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Our own proof</span><h2>Clairson is client number one.</h2></div><p class="lede rv d1">We're a new studio, so we don't ask you to take our word for it. Here is what we've built and run for ourselves. Yours gets run the same way.</p></div>
+ <div class="pf">
+  <a class="pfc big rv" href="https://www.tiktok.com/@clairsongroup" target="_blank" rel="noopener"><div class="pfv"><img src="/img/laura-salon.jpg" alt="Still from a Clairson video" loading="lazy"><img src="/img/laura-tree.jpg" alt="Still from a Clairson video" loading="lazy"><img src="/img/laura-street.jpg" alt="Still from a Clairson video" loading="lazy"></div><b>Social media</b><h3>New videos every day</h3><p>Written, made and posted by us on TikTok, Instagram and Facebook. Presented by Laura, our AI guide.</p><span class="go">Watch on TikTok {AR}</span></a>
+  <a class="pfc rv d1" href="/laura/"><div class="pfu"><p class="q">How much is a website?</p><p class="a">Laura · AI<br>Here's the price first...</p></div><b>AI guide</b><h3>Laura, live on this site</h3><p>She answers questions at any hour and books free calls. We built her.</p><span class="go">Ask Laura {AR}</span></a>
+  <a class="pfc rv d2" href="/check/"><div class="pfu sc"><i style="--w:82%"></i><i style="--w:54%"></i><i style="--w:68%"></i><i style="--w:38%"></i></div><b>Free tool</b><h3>The Business Check</h3><p>14 quick questions, a score and a plan for this week. Built by us, free to use.</p><span class="go">Take the check {AR}</span></a>
+  <a class="pfc rv" href="/work/"><div class="pfu mk"><u></u><u></u><u></u><u></u><u></u><u></u></div><b>Real build</b><h3>A trades marketplace we built</h3><p>A working marketplace that connects customers with local trades.</p><span class="go">See our work {AR}</span></a>
+  <div class="pfc rv d1"><div class="pfu site"><u></u><span></span><span></span><span></span></div><b>Website</b><h3>The site you're on</h3><p>Designed, written and built by us. Phone-first, prices on the page, no tracking cookies.</p></div>
+ </div>
+</div></section>'''
 PREV = [
- ("Night studio", "Dark, photo-led, Laura and the work up top.", HERO2),
+ ("Own proof", "Our own videos up top. Clairson shown as client number one.", HV1),
  ("Big type", "Cream paper, huge headline, one strong picture row.", HV2),
  ("Phone wall", "Bright blue, a row of moving phones.", HV3),
  ("Ask Laura", "Warm and personal, led by Laura and a live-style chat.", HV4),
@@ -434,7 +456,7 @@ def _bar(i):
     n = len(PREV); pv = (i - 1) % n + 1; nx = (i + 1) % n + 1
     return f'<div class="pvbar"><div class="wrap"><span><b>Preview {i+1} of {n}</b> · {PREV[i][0]}</span><span><a href="/preview/{pv}/">‹ Back</a><a href="/preview/">All six</a><a href="/preview/{nx}/">Next ›</a></span></div></div>'
 for i, (nm, ds, hero) in enumerate(PREV):
-    body = _noc(f'<div class="pv pv{i+1}">' + _bar(i) + hero + MARQ + SEC["facts"] + JOURNEY + _tabs() + SEC["tail"] + _bar(i) + '</div>')
+    body = _noc(f'<div class="pv pv{i+1}">' + _bar(i) + hero + MARQ + SEC["facts"] + JOURNEY + PROOF + _tabs() + SEC["tail"] + _bar(i) + '</div>')
     page(f"/preview/{i+1}/", f"Clairson · preview {i+1}: {nm}", "Preview of a new Clairson home page.", body, robots=_NOI)
 _cards = "".join(f'<a class="pvc rv d{i%3}" href="/preview/{i+1}/"><figure><img src="/img/preview/v{i+1}.jpg" alt="Preview {i+1}: {nm}" loading="lazy"></figure><b>0{i+1}</b><h3>{nm}</h3><p>{ds}</p></a>' for i, (nm, ds, _) in enumerate(PREV))
 page("/preview/", "Clairson · six home page previews", "Six previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">

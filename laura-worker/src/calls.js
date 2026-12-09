@@ -8,6 +8,8 @@
 // Money, sending in his name, the name, handle or logo still need his yes typed in a chat: the email says so.
 // Secrets (Cloudflare only): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, LAURA_NUMBER, ISREAL_MOBILE.
 
+import { todoEmail } from "./checkin.js";
+
 const OWNER = "clairson.uk@gmail.com";
 const MAX_CALLS_PER_DAY = 10;
 const VOICE = "alice"; // trial-safe basic voice; switch to Polly.Amy-Neural after upgrading
@@ -51,8 +53,8 @@ function callTwiml(origin, id, message, key) {
 }
 
 // Trial accounts refuse inline Twiml and extra options, so Twilio fetches the script from /twilio/say.
-async function placeCall(env, origin, id) {
-  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}/twilio/say?id=${id}&k=${encodeURIComponent(env.LAURA_HOOK_KEY || "")}` });
+export async function placeCall(env, origin, id, path = "/twilio/say") {
+  const form = new URLSearchParams({ To: env.ISREAL_MOBILE, From: env.LAURA_NUMBER, Url: `${origin}${path}?id=${id}&k=${encodeURIComponent(env.LAURA_HOOK_KEY || "")}` });
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Calls.json`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`) },
@@ -94,6 +96,7 @@ export async function handleCallEmail(message, env, ctx, emailIsreal) {
   const auth = String(message.headers.get("Authentication-Results") || "").toLowerCase();
   const dkimOk = /dkim=pass[^;]*header\.(d|i)=@?gmail\.com/.test(auth);
   if (from !== OWNER || !dkimOk) { console.log("call email refused", from); return; }
+  if (await todoEmail(env, message.headers.get("Subject"))) return;
   await requestCall(env, message.headers.get("Subject") || "", emailIsreal);
 }
 

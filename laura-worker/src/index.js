@@ -11,6 +11,7 @@
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
 import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber } from "./calls.js";
+import { checkin, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 
 const MAX_TURNS = 24;
@@ -362,6 +363,7 @@ export default {
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
+    if (request.method === "POST" && url.pathname.startsWith("/twilio/checkin")) return handleCheckin(request, env, emailIsreal);
     if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return handleTwilio(request, env, emailIsreal);
     if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
     if (!allowedOrigins(env).includes(origin)) return json({ error: "forbidden" }, 403, h);
@@ -383,6 +385,7 @@ export default {
     await handleCallEmail(message, env, ctx, emailIsreal).catch((e) => console.log("call email failed", String(e && e.message || e).slice(0, 120)));
   },
   async scheduled(event, env, ctx) {
+    if (event.cron === "37 17 * * 1-6") { ctx.waitUntil(checkin(env, emailIsreal).catch((e) => console.log("checkin failed", String(e && e.message || e).slice(0, 120)))); return; }
     const job = event.cron === "13 6 * * 1" ? learn : daily;
     ctx.waitUntil(job(env).catch((e) => console.log("learn failed", String(e && e.message || e).slice(0, 120))));
   },

@@ -545,3 +545,13 @@ a.pfc:hover{transform:translateY(-6px);border-color:var(--yel)}
 .pv7 .eyebrow{background:#dff3e8;color:#0c6947}.pv7 .hv1 .eyebrow,.pv7 .night .eyebrow{background:rgba(255,255,255,.1);color:var(--yel)}
 .pv7 .sb i{border-color:#11845b}.pv7 .res u{background:#11845b}.pv7 .jv.ui{background:linear-gradient(160deg,#e6f4ec,#fff)}.pv7 .jv.ui.dark{background:linear-gradient(160deg,#12291f,#0b1f17)}.pv7 .nt i{background:#c8f542}
 .hv1 .vwall{padding-bottom:0}
+
+/* work gallery, no labels (9 Dec 2026, Isreal 22:19) */
+.gf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.gf button{font:600 14.5px Inter,sans-serif;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.gf button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.gal{columns:4 220px;column-gap:14px}
+.gal figure{margin:0 0 14px;break-inside:avoid;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(13,15,26,.12);transition:transform .35s,box-shadow .35s;background:var(--panel)}
+.gal figure:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 18px 44px rgba(13,15,26,.2)}
+.gal figure[hidden]{display:none}.gal img{width:100%;height:auto;display:block}
+@media(max-width:560px){.gal{columns:2;column-gap:10px}.gal figure{margin-bottom:10px;border-radius:12px}}

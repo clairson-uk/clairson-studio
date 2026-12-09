@@ -407,7 +407,15 @@ JOURNEY = f'''<section class="band tight jr"><div class="wrap">
  </div>
  <p class="jn">Screens 02 and 04 are illustrations of how it works, not results.</p>
 </div></section>'''
-TABS = [("what","What we do","services"),("work","Our work","trades work"),("how","How it works","how timeline"),("price","Pricing","pricing example"),("laura","Laura","laura"),("qa","Questions","straight faq")]
+_gi = [("w","plumb.jpg","Website design for a plumber"),("a","ad-barber.jpg","Ad design for a barber"),("s","post-p1.jpg","Social post design"),("p","cafe-m.jpg","Phone website design for a café"),("w","barber.jpg","Website design for a barber"),("s","post-p5.jpg","Social post design"),("a","ad-plumb.jpg","Ad design for a plumber"),("p","groom-m.jpg","Phone website design for a dog groomer"),("s","post-p2.jpg","Social post design"),("w","cafe.jpg","Website design for a café"),("a","ad-cafe.jpg","Ad design for a café"),("s","post-p3.jpg","Social post design"),("p","plumb-m.jpg","Phone website design for a plumber"),("w","groom.jpg","Website design for a dog groomer"),("s","post-p6.jpg","Social post design"),("a","ad-groom.jpg","Ad design for a dog groomer"),("p","barber-m.jpg","Phone website design for a barber"),("s","post-p4.jpg","Social post design")]
+GALLERY = f'''<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Our work</span><h2>Made in our studio.</h2></div><p class="lede rv d1">Websites, ads and social posts, designed and built by us to show what yours could look like. Client results join them as our clients say yes to sharing.</p></div>
+ <div class="gf" data-gf><button data-f="*" aria-pressed="true">Everything</button><button data-f="w" aria-pressed="false">Websites</button><button data-f="p" aria-pressed="false">On a phone</button><button data-f="a" aria-pressed="false">Ads</button><button data-f="s" aria-pressed="false">Social posts</button></div>
+ <div class="gal">''' + "".join(f'<figure data-k="{k}"><img src="/img/work/{f}" alt="{a}" loading="lazy"></figure>' for k,f,a in _gi) + f'''</div>
+ <div class="row" style="margin-top:36px"><a class="btn b" href="{BOOK}" target="_blank" rel="noopener">Want yours? Book a free call {AR}</a></div>
+</div></section>'''
+SEC['gallery'] = GALLERY
+TABS = [("what","What we do","services"),("work","Our work","gallery"),("how","How it works","how timeline"),("price","Pricing","pricing example"),("laura","Laura","laura"),("qa","Questions","straight faq")]
 def _tabs():
     bar = '<div class="tabbar" role="tablist" aria-label="Sections">' + "".join(f'<button role="tab" id="tb-{k}" aria-controls="tp-{k}" aria-selected="{"true" if i==0 else "false"}">{n}</button>' for i,(k,n,_) in enumerate(TABS)) + '</div>'
     pans = "".join(f'<div class="tabp" role="tabpanel" id="tp-{k}" aria-labelledby="tb-{k}">' + "".join(SEC[x] for x in o.split()) + '</div>' for k,n,o in TABS)

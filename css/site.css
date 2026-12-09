@@ -357,3 +357,28 @@ html[data-theme=night] .cta{background:radial-gradient(600px 300px at 90% 0%,rgb
 .bl b{font:800 clamp(20px,2.4vw,28px)/1 Archivo,sans-serif;color:var(--yel);white-space:nowrap}
 .bill .bn{margin:16px 0 0;font-size:14px;color:#b4b8c8}
 @media(max-width:560px){.bl{font-size:15px}}
+
+/* preview home: photo hero, moving reel, picture steps (9 Dec 2026) */
+.hero2{background:radial-gradient(1100px 600px at 85% -10%,rgba(31,60,255,.55),transparent 60%),var(--night);color:#fff;padding-block:clamp(44px,6vw,96px);overflow:hidden}
+.hero2 .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero2 .lede{color:#d5d9ee}.hero2 .eyebrow{color:var(--yel);background:rgba(255,255,255,.1)}
+.mos{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.mos figure,.reel figure,.pc figure,.lph{margin:0;position:relative;border-radius:20px;overflow:hidden;background:#161a2b;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.mos img,.reel img,.pc img,.lph img{width:100%;height:100%;object-fit:cover;display:block}
+.mos .m1{grid-row:1/3;animation:flt 7s ease-in-out infinite}
+.mos .m2{aspect-ratio:16/10;animation:flt 8s 1s ease-in-out infinite}
+.mos .m3{aspect-ratio:16/10;animation:flt 9s .5s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-10px)}}
+.reel{overflow:hidden;padding-block:clamp(20px,3vw,40px);background:var(--bg)}
+.reel-t{display:flex;gap:16px;width:max-content;animation:reel 60s linear infinite}
+.reel:hover .reel-t{animation-play-state:paused}
+.reel figure{width:clamp(240px,30vw,400px);aspect-ratio:16/9;flex:none;box-shadow:0 10px 30px rgba(13,15,26,.14)}
+@keyframes reel{to{transform:translateX(calc(-50% - 8px))}}
+.pics3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.pc figure{aspect-ratio:16/9;box-shadow:0 10px 30px rgba(13,15,26,.12);margin-bottom:18px}
+.pc .n{font:800 34px Archivo,sans-serif;color:var(--co);letter-spacing:-.03em}
+.pc h3{margin:4px 0 8px}.pc p{color:var(--soft);margin:0}
+.lph{aspect-ratio:4/5;max-width:440px;width:100%;justify-self:center;box-shadow:0 24px 60px rgba(13,15,26,.2)}
+.lph img{object-position:50% 20%}
+@media(max-width:860px){.hero2 .wrap{grid-template-columns:1fr}.pics3{grid-template-columns:1fr}.mos .m1{max-height:420px}}
+@media(prefers-reduced-motion:reduce){.mos figure,.reel-t{animation:none}.reel{overflow-x:auto}}

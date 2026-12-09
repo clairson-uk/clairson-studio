@@ -259,11 +259,6 @@ page("/", "Clairson · Websites, ads, social media and strategy for UK businesse
 
 
 # ---------- HOME, established look (preview for Isreal, 9 Dec 2026) ----------
-HOW_HOME = f'''<section class="band panel"><div class="wrap">
- <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Three steps. Live in 10 working days.</h2></div><p class="lede rv d1">The same three steps for every client, so you always know what happens next and what it costs.</p></div>
- {steps([("Think","A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price."),("Do","We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included."),("Done","You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.")])}
- <div class="row" style="margin-top:40px"><a class="btn b" href="/how-we-work/">See how we work {AR}</a></div>
-</div></section>'''
 EXAMPLE_HOME = f'''<section class="band night"><div class="wrap split" style="align-items:start">
  <div class="rv"><span class="eyebrow">A worked example</span><h2>What Growth costs, <span class="yel">to the pound.</span></h2>
   <p class="lede">No "call for a quote". This is the whole bill for our Growth plan, and where every pound goes.</p>
@@ -289,10 +284,43 @@ STRAIGHT_HOME = f'''<section class="band"><div class="wrap">
  </div>
 </div></section>'''
 
-_a = home.split('<section class="band" style="padding-top:0"><div class="wrap">', 1)
-home_new = _a[0] + HOW_HOME + '<section class="band"><div class="wrap">' + _a[1]
+HERO2 = f'''<section class="hero2"><div class="wrap">
+ <div>
+  <span class="eyebrow">Websites · Ads · Social media · Strategy</span>
+  <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
+  <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
+  <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
+  <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
+ </div>
+ <div class="mos" aria-label="Laura, our AI guide, and concept work we designed">
+  <figure class="m1"><img src="/img/laura-studio.jpg" alt="Laura, Clairson's AI guide"><span class="tagc">Laura · AI guide</span></figure>
+  <figure class="m2"><img src="/img/work/plumb.jpg" alt="Concept website for a plumber"><span class="tagc">Concept website</span></figure>
+  <figure class="m3"><img src="/img/work/svc-ads.jpg" alt="Concept ads for local businesses"><span class="tagc">Concept ads</span></figure>
+ </div>
+</div></section>'''
+_reel = [("work/barber.jpg","Concept website for a barber"),("work/svc-social.jpg","Concept social media posts"),("work/cafe.jpg","Concept website for a café"),("work/svc-strategy.jpg","Concept growth plan"),("work/groom.jpg","Concept website for a dog groomer"),("work/svc-websites.jpg","Concept website on laptop and phone"),("work/plumb.jpg","Concept website for a plumber"),("work/svc-ads.jpg","Concept ads")]
+REEL = '<section class="reel" aria-label="Concept work we designed"><div class="reel-t">' + "".join(f'<figure{" aria-hidden=true" if k>=len(_reel) else ""}><img src="/img/{f}" alt="{"" if k>=len(_reel) else a}" loading="lazy"><span class="tagc">Concept</span></figure>' for k,(f,a) in enumerate(_reel+_reel)) + '</div></section>'
+HOW_HOME = f'''<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Three steps. Live in 10 working days.</h2></div><p class="lede rv d1">The same three steps for every client, so you always know what happens next and what it costs.</p></div>
+ <div class="pics3">
+  <div class="pc rv"><figure><img src="/img/work/svc-strategy.jpg" alt="Concept growth plan" loading="lazy"><span class="tagc">Concept</span></figure><span class="n">01</span><h3>Think</h3><p>A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price.</p></div>
+  <div class="pc rv d1"><figure><img src="/img/work/svc-websites.jpg" alt="Concept website on a laptop and a phone" loading="lazy"><span class="tagc">Concept</span></figure><span class="n">02</span><h3>Do</h3><p>We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included.</p></div>
+  <div class="pc rv d2"><figure><img src="/img/work/svc-social.jpg" alt="Concept social media posts" loading="lazy"><span class="tagc">Concept</span></figure><span class="n">03</span><h3>Done</h3><p>You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.</p></div>
+ </div>
+ <div class="row" style="margin-top:40px"><a class="btn b" href="/how-we-work/">See how we work {AR}</a></div>
+</div></section>'''
+LAURA_HOME = f'''<section class="band"><div class="wrap split">
+ <figure class="lph rv"><img src="/img/laura-cafe.jpg" alt="Laura, Clairson's AI guide" loading="lazy"><span class="tagc">Laura · AI guide</span></figure>
+ <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>Questions at 11pm? Ask Laura.</h2>
+  <p class="lede">Laura is our AI guide. She isn't a person, and she says so. She answers questions about prices, timings and what you'd get, any hour of the day.</p>
+  <ul class="ticks"><li>Gives you the price first, not a sales pitch</li><li>Books your free 15-minute call</li><li>A person reads every message she takes</li></ul>
+  <div class="row" style="margin-top:28px"><a class="btn b" href="/laura/">Ask Laura {AR}</a></div></div>
+</div></section>'''
+_rest = home.split(MARQ, 1)[1]
+_a = _rest.split('<section class="band" style="padding-top:0"><div class="wrap">', 1)
+home_new = HERO2 + MARQ + REEL + _a[0] + HOW_HOME + '<section class="band"><div class="wrap">' + _a[1]
 _b = home_new.split('<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>', 1)
-home_new = _b[0] + EXAMPLE_HOME + STRAIGHT_HOME + '<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>' + _b[1]
+home_new = _b[0] + EXAMPLE_HOME + LAURA_HOME + STRAIGHT_HOME + '<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>' + _b[1]
 page("/preview/", "Clairson · home page preview", "Preview of the new Clairson home page.", home_new, robots='<meta name="robots" content="noindex,nofollow">')
 
 # ---------- SERVICE PAGES ----------

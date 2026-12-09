@@ -451,7 +451,7 @@ PROOF = f'''<section class="band night" id="proof"><div class="wrap">
  </div>
 </div></section>'''
 _trades = [("plumber","Plumber"),("barber","Barber"),("cafe","Café"),("groomer","Dog groomer"),("cleaner","Cleaner"),("other","Something else")]
-HV8 = f'''<section class="gm" data-play data-step="0"><canvas class="gmbg" aria-hidden="true"></canvas><div class="wrap gmw">
+HV8 = f'''<section class="gm" data-play data-step="0"><canvas class="gmbg" aria-hidden="true"></canvas><div class="wrap"><div class="bgp" data-bgpick><span>Background</span><button data-bg="1">1 Night lights</button><button data-bg="2">2 3D city</button><button data-bg="3">3 Golden hour</button><button data-bg="4">4 Rainy window</button><button data-bg="5">5 Always changing</button></div></div><div class="wrap gmw">
  <div class="gmc">
   <span class="eyebrow">Try it. It takes 10 seconds.</span>
   <h1>Type your business. <span class="hl">Watch it get found.</span></h1>

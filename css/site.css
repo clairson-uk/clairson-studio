@@ -620,3 +620,11 @@ form.gmf{background:none;color:inherit;border:0;border-radius:0;padding:0;box-sh
 [data-step="2"] .gms .pcard.srch,[data-step="3"] .gms .pcard.srch,[data-step="4"] .gms .pcard.srch{transform:translate(-8%,-10%) scale(.86) rotate(-4deg)}
 [data-step="2"] .gms .pcard.adc,[data-step="3"] .gms .pcard.adc,[data-step="4"] .gms .pcard.adc{transform:translate(10%,-8%) scale(.9) rotate(5deg)}
 [data-step="1"] .gms .pcard.srch,[data-step="1"] .gms .pcard.adc{z-index:5}
+
+/* background picker for the five background concepts (preview only) */
+.bgp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:18px;position:relative;z-index:1}
+.bgp span{font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd43b;margin-right:4px}
+.bgp button{font:600 13px Inter,sans-serif;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(13,15,26,.5);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
+.bgp button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#0d0f1a}
+.gm[data-bg="2"] .lede,.gm[data-bg="3"] .lede,.gm[data-bg="4"] .lede{color:#eef0fb;text-shadow:0 1px 12px rgba(5,6,15,.7)}
+.gm[data-bg="3"] h1,.gm[data-bg="2"] h1{text-shadow:0 2px 24px rgba(5,6,15,.6)}

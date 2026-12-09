@@ -349,3 +349,11 @@ html[data-theme=night] .cmp thead th{background:#1B2040}
 html[data-theme=night] .cta{background:radial-gradient(600px 300px at 90% 0%,rgba(242,190,58,.18),transparent 60%),linear-gradient(135deg,#2A45E0,#4B32C9)}
 .sp h1{font-size:clamp(34px,8.6vw,68px);overflow-wrap:anywhere}
 .sp .hl{white-space:normal}
+
+/* worked example bill (home, 9 Dec 2026) */
+.bill{background:#161a2b;border:1px solid #262a3d;border-radius:24px;padding:clamp(22px,3vw,36px)}
+.bill h3{margin:0 0 14px;color:#fff}
+.bl{display:flex;justify-content:space-between;gap:18px;align-items:baseline;padding:14px 0;border-top:1px solid #262a3d;color:#d5d9ee}
+.bl b{font:800 clamp(20px,2.4vw,28px)/1 Archivo,sans-serif;color:var(--yel);white-space:nowrap}
+.bill .bn{margin:16px 0 0;font-size:14px;color:#b4b8c8}
+@media(max-width:560px){.bl{font-size:15px}}

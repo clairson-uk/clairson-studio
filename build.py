@@ -64,7 +64,7 @@ FOOT = f'''<a class="pbar btn y" href="{BOOK}" target="_blank" rel="noopener">Bo
   <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call</a></li><li><a href="/contact/">Send us a message</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clairsongroup" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsongroup/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/clairsongroup" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
-def page(path, title, desc, body, cur=""):
+def page(path, title, desc, body, cur="", robots=""):
     canon = "https://www.clairson.co.uk" + path
     out = f'''<!DOCTYPE html>
 <html lang="en-GB" class="no-js">
@@ -73,7 +73,7 @@ def page(path, title, desc, body, cur=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{H.escape(desc)}">
-<link rel="canonical" href="{canon}">
+<link rel="canonical" href="{canon}">{robots}
 <meta property="og:title" content="{H.escape(title)}"><meta property="og:description" content="{H.escape(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="https://www.clairson.co.uk/img/work/svc-websites.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#1f3cff">
 <script>try{{var t=localStorage.getItem("cl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day");if(t=="night")document.documentElement.dataset.theme="night"}}catch(e){{}}</script>
@@ -256,6 +256,44 @@ home = f'''<section class="hero band"><div class="wrap">
 </div></section>
 {cta()}'''
 page("/", "Clairson · Websites, ads, social media and strategy for UK businesses", "Clairson builds websites, runs Facebook, Instagram, Google and TikTok ads, and handles social media for UK businesses. Clear prices, live in 10 working days.", home)
+
+
+# ---------- HOME, established look (preview for Isreal, 9 Dec 2026) ----------
+HOW_HOME = f'''<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Three steps. Live in 10 working days.</h2></div><p class="lede rv d1">The same three steps for every client, so you always know what happens next and what it costs.</p></div>
+ {steps([("Think","A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price."),("Do","We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included."),("Done","You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.")])}
+ <div class="row" style="margin-top:40px"><a class="btn b" href="/how-we-work/">See how we work {AR}</a></div>
+</div></section>'''
+EXAMPLE_HOME = f'''<section class="band night"><div class="wrap split" style="align-items:start">
+ <div class="rv"><span class="eyebrow">A worked example</span><h2>What Growth costs, <span class="yel">to the pound.</span></h2>
+  <p class="lede">No "call for a quote". This is the whole bill for our Growth plan, and where every pound goes.</p>
+  <ul class="ticks"><li>Ads planned, built and run on up to 3 platforms</li><li>4 new ad videos and a fresh campaign every month</li><li>A landing page tested and improved for your ads</li><li>A strategy call every two weeks, with one named contact</li><li>Everything in Presence: website, Google profile, social media</li></ul>
+  <div class="row" style="margin-top:28px"><a class="btn y" href="/pricing/">See every plan {AR}</a></div></div>
+ <div class="bill rv d1"><h3>Growth, month by month</h3>
+  <div class="bl"><span>Set-up, paid before we start</span><b>£1,495</b></div>
+  <div class="bl"><span>Our monthly fee, from the month you go live</span><b>£1,495</b></div>
+  <div class="bl"><span>Your ad budget, paid by you straight to the platform</span><b>from £500</b></div>
+  <div class="bl"><span>VAT added</span><b>£0</b></div>
+  <div class="bl"><span>Of your ad budget that passes through us</span><b>£0</b></div>
+  <p class="bn">3 months to start, then month to month with 30 days' notice. Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results.</p></div>
+</div></section>'''
+STRAIGHT_HOME = f'''<section class="band"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Straight answers</span><h2>What you should know before you pick anyone.</h2></div><p class="lede rv d1">Including the things most studios leave for the small print.</p></div>
+ <div class="g3">
+  <div class="card rv">{ic("web",True)}<h3>You own it</h3><p>Your domain, website and social and ad accounts are set up in your name from day one. If you leave, they stay with you.</p></div>
+  <div class="card rv d1">{ic("ads",True)}<h3>You see every pound</h3><p>You pay the ad platform directly from your own account. We agree the amount first and never spend more.</p></div>
+  <div class="card rv d2">{ic("star",True)}<h3>No promises we can't keep</h3><p>No one can honestly promise more customers. We build it properly, run it carefully and show you the real numbers every month.</p></div>
+  <div class="card rv">{ic("chat",True)}<h3>AI, checked by a person</h3><p>Laura is our AI guide, and we use AI to work faster. A person checks everything before it reaches you or your customers.</p></div>
+  <div class="card rv d1">{ic("search",True)}<h3>We're new, and we say so</h3><p>The designs on this site are concepts, each one labelled. Real client results go up when our first clients say yes to sharing them.</p></div>
+  <div class="card rv d2">{ic("star",True)}<h3>Simple terms</h3><p>3 months to start, then 30 days' notice. If you're buying as a consumer you can cancel within 14 days.</p></div>
+ </div>
+</div></section>'''
+
+_a = home.split('<section class="band" style="padding-top:0"><div class="wrap">', 1)
+home_new = _a[0] + HOW_HOME + '<section class="band"><div class="wrap">' + _a[1]
+_b = home_new.split('<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>', 1)
+home_new = _b[0] + EXAMPLE_HOME + STRAIGHT_HOME + '<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>' + _b[1]
+page("/preview/", "Clairson · home page preview", "Preview of the new Clairson home page.", home_new, robots='<meta name="robots" content="noindex,nofollow">')
 
 # ---------- SERVICE PAGES ----------
 SP = {

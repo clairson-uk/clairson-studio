@@ -628,3 +628,17 @@ form.gmf{background:none;color:inherit;border:0;border-radius:0;padding:0;box-sh
 .bgp button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#0d0f1a}
 .gm[data-bg="2"] .lede,.gm[data-bg="3"] .lede,.gm[data-bg="4"] .lede{color:#eef0fb;text-shadow:0 1px 12px rgba(5,6,15,.7)}
 .gm[data-bg="3"] h1,.gm[data-bg="2"] h1{text-shadow:0 2px 24px rgba(5,6,15,.6)}
+
+/* preview 9: real 3D high street behind the game (9 Dec 2026, Isreal 22:36: "make it live... not just pictures") */
+.gm.gx3{overflow:visible;overflow-x:clip;padding-block:0;background:#070a1f}
+canvas.gm3d{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:0}
+.gm.gx3>.wrap{padding-block:clamp(28px,4vw,64px);min-height:100vh;min-height:100svh;align-items:start}
+.gx3 .gmc{background:rgba(7,10,31,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:clamp(18px,2.4vw,32px)}
+.gx3 h1{font-size:clamp(34px,4.2vw,60px)}
+.gmv{position:relative;min-height:70vh;--ac:#ff7a1a}
+.cap3{position:sticky;top:calc(100vh - 150px);display:grid;justify-items:center;gap:8px;pointer-events:none}
+.cap3 p{margin:0;grid-area:1/1;font:600 clamp(16px,1.6vw,20px) Inter,sans-serif;color:#fff;background:rgba(7,10,31,.72);backdrop-filter:blur(8px);padding:12px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.16);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.cap3 b{color:#ffd43b}
+[data-step="1"] .cap3 .c1,[data-step="2"] .cap3 .c2,[data-step="3"] .cap3 .c3,[data-step="4"] .cap3 .c3{opacity:1;transform:none}
+@media(max-width:860px){.gm.gx3>.wrap{min-height:0}.gmv{min-height:92vh;min-height:92svh}}
+@media(max-width:860px){.gx3 h1{font-size:clamp(28px,8.4vw,40px)}.gx3 h1 .hl{white-space:normal}}

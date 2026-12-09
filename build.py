@@ -476,6 +476,23 @@ HV8 = f'''<section class="gm" data-play data-step="0"><canvas class="gmbg" aria-
   <div class="cf" aria-hidden="true"></div>
  </div>
 </div></section>'''
+HV9 = f'''<section class="gm gx3" data-play data-3d data-step="0"><canvas class="gm3d" aria-hidden="true"></canvas><div class="wrap gmw">
+ <div class="gmc">
+  <span class="eyebrow">Try it. It takes 10 seconds.</span>
+  <h1>Type your business. <span class="hl">Light up your high street.</span></h1>
+  <p class="lede">Pick what you do and press build. Watch your shop switch on. It's a quick demo of what we do for real: your website, your ads and your social media, joined up by one plan.</p>
+  <form class="gmf" autocomplete="off">
+   <input name="n" maxlength="26" placeholder="Your business name" aria-label="Your business name">
+   <div class="gmt" role="group" aria-label="What you do">''' + "".join(f'<button type="button" data-t="{k}" aria-pressed="{"true" if i==0 else "false"}">{n}</button>' for i,(k,n) in enumerate(_trades)) + f'''</div>
+   <button class="btn y" type="submit">Build it {AR}</button>
+  </form>
+  <ol class="lv"><li><b>1</b>Get found</li><li><b>2</b>Get chosen</li><li><b>3</b>Get busy</li></ol>
+  <div class="gmbar"><i></i></div>
+  <div class="gmend"><p><b>That took 10 seconds.</b> The real one takes 10 working days, and it's yours to keep.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Play again</button></div></div>
+  <small class="gmn">A demo. Nothing you type is saved or sent.</small>
+ </div>
+ <div class="gmv" aria-live="polite"><div class="cap3"><p class="c1"><b>Found.</b> Your sign is on.</p><p class="c2"><b>Chosen.</b> Your shop window is live.</p><p class="c3"><b>Busy.</b> Here they come.</p></div><div class="cf" aria-hidden="true"></div></div>
+</div></section>'''
 PREV = [
  ("Own proof", "Our own videos up top. Clairson shown as client number one.", HV1),
  ("Big type", "Cream paper, huge headline, one strong picture row.", HV2),
@@ -485,6 +502,7 @@ PREV = [
  ("Poster", "Loud yellow, a collage of posts and ads.", HV6),
  ("Own proof, in green", "Version 1's layout in version 5's green and lime.", HV1),
  ("Play: build yours", "The visitor types their business and watches it get built. Game-like.", HV8),
+ ("Play in 3D: the high street", "A real 3D night street. The visitor's own shop lights up as they play.", HV9),
 ]
 _NOI = '<meta name="robots" content="noindex,nofollow">'
 def _bar(i):
@@ -492,10 +510,11 @@ def _bar(i):
     return f'<div class="pvbar"><div class="wrap"><span><b>Preview {i+1} of {n}</b> · {PREV[i][0]}</span><span><a href="/preview/{pv}/">‹ Back</a><a href="/preview/">All</a><a href="/preview/{nx}/">Next ›</a></span></div></div>'
 for i, (nm, ds, hero) in enumerate(PREV):
     body = _noc(f'<div class="pv pv{i+1}">' + _bar(i) + hero + MARQ + SEC["facts"] + JOURNEY + PROOF + _tabs() + SEC["tail"] + _bar(i) + '</div>')
+    if 'data-3d' in body: body += '<script type="module" src="/js/street3d.js?v=1"></script>'
     page(f"/preview/{i+1}/", f"Clairson · preview {i+1}: {nm}", "Preview of a new Clairson home page.", body, robots=_NOI)
 _cards = "".join(f'<a class="pvc rv d{i%3}" href="/preview/{i+1}/"><figure><img src="/img/preview/v{i+1}.jpg" alt="Preview {i+1}: {nm}" loading="lazy"></figure><b>0{i+1}</b><h3>{nm}</h3><p>{ds}</p></a>' for i, (nm, ds, _) in enumerate(PREV))
-page("/preview/", "Clairson · eight home page previews", "Eight previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">
- <div class="head"><div><span class="eyebrow">Private preview</span><h1 style="font-size:clamp(36px,5vw,64px)">Eight directions for the home page.</h1></div><p class="lede">Same facts and prices in every one. Only the look and the order change. The live home page is unchanged.</p></div>
+page("/preview/", "Clairson · nine home page previews", "Nine previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">
+ <div class="head"><div><span class="eyebrow">Private preview</span><h1 style="font-size:clamp(36px,5vw,64px)">Nine directions for the home page.</h1></div><p class="lede">Same facts and prices in every one. Only the look and the order change. The live home page is unchanged.</p></div>
  <div class="pvg">{_cards}</div>
 </div></section>''', robots=_NOI)
 

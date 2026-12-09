@@ -62,7 +62,7 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
     groomer:{q:'dog groomer near me',h:'A full groom, parked outside your door.',s:'Calm, one-to-one grooming in our van.',c:'Book a groom',ad:'We come to you',a:'#e0457b',b:'#fff0f5',f:'#2a1220'},
     cleaner:{q:'cleaner near me',h:'A spotless home, without the hassle.',s:'Prices on the page. Same cleaner every time.',c:'Get a quote',ad:'Back to spotless',a:'#12a3a3',b:'#eefafa',f:'#0d2a2a'},
     other:{q:'near me',h:'What you do, where, and how to book.',s:'Said plainly, in the first line.',c:'Get in touch',ad:'Now booking',a:'#1f3cff',b:'#ffffff',f:'#0d0f1a'}};
-  var t='plumber',tm=[],S=P.querySelector('.gms'),inp=P.querySelector('input');
+  var t='plumber',tm=[],S=P.querySelector('.gms')||P.querySelector('.gmv'),inp=P.querySelector('input');
   function set(sel,v){P.querySelectorAll(sel).forEach(function(e){e.textContent=v})}
   function paint(){var d=T[t],n=(inp.value||'').replace(/\s+/g,' ').trim()||'Your business';
     set('[data-nm]',n);set('[data-q]',t=='other'?n.toLowerCase()+' near me':d.q);set('[data-h]',d.h);set('[data-s]',d.s);set('[data-c1]',d.c);set('[data-c2]',d.c);set('[data-ad]',d.ad);

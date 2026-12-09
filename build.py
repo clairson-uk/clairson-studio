@@ -450,17 +450,18 @@ PREV = [
  ("Ask Laura", "Warm and personal, led by Laura and a live-style chat.", HV4),
  ("The journey", "Deep green, the three results shown as one path.", HV5),
  ("Poster", "Loud yellow, a collage of posts and ads.", HV6),
+ ("Own proof, in green", "Version 1's layout in version 5's green and lime.", HV1),
 ]
 _NOI = '<meta name="robots" content="noindex,nofollow">'
 def _bar(i):
     n = len(PREV); pv = (i - 1) % n + 1; nx = (i + 1) % n + 1
-    return f'<div class="pvbar"><div class="wrap"><span><b>Preview {i+1} of {n}</b> · {PREV[i][0]}</span><span><a href="/preview/{pv}/">‹ Back</a><a href="/preview/">All six</a><a href="/preview/{nx}/">Next ›</a></span></div></div>'
+    return f'<div class="pvbar"><div class="wrap"><span><b>Preview {i+1} of {n}</b> · {PREV[i][0]}</span><span><a href="/preview/{pv}/">‹ Back</a><a href="/preview/">All</a><a href="/preview/{nx}/">Next ›</a></span></div></div>'
 for i, (nm, ds, hero) in enumerate(PREV):
     body = _noc(f'<div class="pv pv{i+1}">' + _bar(i) + hero + MARQ + SEC["facts"] + JOURNEY + PROOF + _tabs() + SEC["tail"] + _bar(i) + '</div>')
     page(f"/preview/{i+1}/", f"Clairson · preview {i+1}: {nm}", "Preview of a new Clairson home page.", body, robots=_NOI)
 _cards = "".join(f'<a class="pvc rv d{i%3}" href="/preview/{i+1}/"><figure><img src="/img/preview/v{i+1}.jpg" alt="Preview {i+1}: {nm}" loading="lazy"></figure><b>0{i+1}</b><h3>{nm}</h3><p>{ds}</p></a>' for i, (nm, ds, _) in enumerate(PREV))
-page("/preview/", "Clairson · six home page previews", "Six previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">
- <div class="head"><div><span class="eyebrow">Private preview</span><h1 style="font-size:clamp(36px,5vw,64px)">Six directions for the home page.</h1></div><p class="lede">Same facts and prices in every one. Only the look and the order change. The live home page is unchanged.</p></div>
+page("/preview/", "Clairson · seven home page previews", "Seven previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">
+ <div class="head"><div><span class="eyebrow">Private preview</span><h1 style="font-size:clamp(36px,5vw,64px)">Seven directions for the home page.</h1></div><p class="lede">Same facts and prices in every one. Only the look and the order change. The live home page is unchanged.</p></div>
  <div class="pvg">{_cards}</div>
 </div></section>''', robots=_NOI)
 

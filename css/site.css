@@ -528,3 +528,10 @@ a.pfc:hover{transform:translateY(-6px);border-color:var(--yel)}
 @media(max-width:520px){.pf{grid-template-columns:1fr}.pfc.big{grid-column:auto}}
 .vwall .chipx{left:10px;top:10px}
 .vwall .pn img{object-position:50% 12%}
+
+/* fewer Laura faces: video tiles drawn in CSS (9 Dec 2026, Isreal 22:15) */
+.pfv.vt i{position:relative;border-radius:14px;display:block;background:linear-gradient(160deg,#1f3cff,#0d0f1a 75%);overflow:hidden}
+.pfv.vt i:nth-child(2){background:linear-gradient(160deg,#ffd43b,#b3530a 80%)}.pfv.vt i:nth-child(3){background:linear-gradient(160deg,#6f83ff,#141833 80%)}
+.pfv.vt u{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92)}
+.pfv.vt u::after{content:"";position:absolute;left:17px;top:13px;border:9px solid transparent;border-left:14px solid #0d0f1a}
+.pfv.vt em{position:absolute;left:10px;bottom:10px;font:600 12px Inter,sans-serif;font-style:normal;color:#fff;background:rgba(13,15,26,.55);padding:3px 9px;border-radius:999px}

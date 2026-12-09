@@ -40,4 +40,4 @@ destination_address = "clairson.uk@gmail.com"
 
 # Weekly learning: Mondays 06:13 UTC.
 [triggers]
-crons = ["13 6 * * 1", "7 7 * * *", "37 17 * * 1-6"]
+crons = ["13 6 * * 1", "7 7 * * *", "47 7 * * 1-6", "37 14 * * 1-6", "7 19 * * 1-6"]

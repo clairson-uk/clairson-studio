@@ -291,6 +291,7 @@ HERO2 = f'''<section class="hero2"><div class="wrap">
   <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
   <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
+  <ul class="trust"><li>Live in 10 working days</li><li>Prices on the page</li><li>Everything in your name</li></ul>
  </div>
  <div class="mos" aria-label="Laura, our AI guide, and concept work we designed">
   <figure class="m1"><img src="/img/laura-studio.jpg" alt="Laura, Clairson's AI guide"><span class="tagc">Laura · AI guide</span></figure>
@@ -316,12 +317,103 @@ LAURA_HOME = f'''<section class="band"><div class="wrap split">
   <ul class="ticks"><li>Gives you the price first, not a sales pitch</li><li>Books your free 15-minute call</li><li>A person reads every message she takes</li></ul>
   <div class="row" style="margin-top:28px"><a class="btn b" href="/laura/">Ask Laura {AR}</a></div></div>
 </div></section>'''
+TRADES_HOME = f'''<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Who we build for</span><h2>Local businesses that want the phone to ring.</h2></div><p class="lede rv d1">Trades, shops, salons, cafés and services. Four concept designs in our style, built phone-first, because that is where your customers look.</p></div>
+ <div class="tr4">
+  <a class="tr rv" href="/work/"><img src="/img/work/plumb-m.jpg" alt="Concept phone website for a plumber" loading="lazy"><span class="tagc">Concept</span><div><h3>Trades</h3><p>Tap to call, price before we start.</p></div></a>
+  <a class="tr rv d1" href="/work/"><img src="/img/work/barber-m.jpg" alt="Concept phone website for a barber" loading="lazy"><span class="tagc">Concept</span><div><h3>Barbers and salons</h3><p>Booking up top, prices on show.</p></div></a>
+  <a class="tr rv d2" href="/work/"><img src="/img/work/cafe-m.jpg" alt="Concept phone website for a café" loading="lazy"><span class="tagc">Concept</span><div><h3>Cafés and food</h3><p>Menu, hours and the way in.</p></div></a>
+  <a class="tr rv d3" href="/work/"><img src="/img/work/groom-m.jpg" alt="Concept phone website for a dog groomer" loading="lazy"><span class="tagc">Concept</span><div><h3>Local services</h3><p>What you do, where, and how to book.</p></div></a>
+ </div>
+</div></section>'''
+TIMELINE_HOME = f'''<section class="band panel"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Your first month</span><h2>From first call to first enquiries.</h2></div><p class="lede rv d1">No guessing what happens when. This is the order every job runs in.</p></div>
+ <div class="tl">
+  <div class="tp rv"><b>Day 1</b><h3>Free call</h3><p>15 minutes by video. We agree the plan and the price.</p></div>
+  <div class="tp rv d1"><b>Days 2 to 9</b><h3>We build</h3><p>From your words and photos. You get a private preview link and one round of changes.</p></div>
+  <div class="tp rv d2"><b>Day 10</b><h3>You go live</h3><p>On your own domain, with a 15-minute handover. On Growth, your first ads go live in the same window.</p></div>
+  <div class="tp rv d3"><b>Every month</b><h3>We run it</h3><p>Ads and social media kept moving, and the real numbers shown to you each month.</p></div>
+ </div>
+</div></section>'''
+FAQ_HOME = f'''<section class="band"><div class="wrap split" style="align-items:start"><div class="rv"><span class="eyebrow">Q&amp;A</span><h2>The questions everyone asks first.</h2><p class="lede">Straight answers. More on the Q&amp;A page.</p><div class="row" style="margin-top:24px"><a class="btn o" href="/faq/">All questions {AR}</a></div></div><div class="faq rv d1">{faq_html([FAQ["Getting started"][1],FAQ["Prices and paying"][0],FAQ["Prices and paying"][2],FAQ["Websites"][1],FAQ["Getting started"][3]])}</div></div></section>'''
 _rest = home.split(MARQ, 1)[1]
 _a = _rest.split('<section class="band" style="padding-top:0"><div class="wrap">', 1)
-home_new = HERO2 + MARQ + REEL + _a[0] + HOW_HOME + '<section class="band"><div class="wrap">' + _a[1]
-_b = home_new.split('<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>', 1)
-home_new = _b[0] + EXAMPLE_HOME + LAURA_HOME + STRAIGHT_HOME + '<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>' + _b[1]
-page("/preview/", "Clairson · home page preview", "Preview of the new Clairson home page.", home_new, robots='<meta name="robots" content="noindex,nofollow">')
+_GD = '<section class="band panel"><div class="wrap">\n <div class="head"><div class="rv"><span class="eyebrow">Go deeper</span>'
+_m = ('<section class="band"><div class="wrap">' + _a[1]).split(_GD, 1)
+SEC = dict(facts=_a[0], trades=TRADES_HOME, how=HOW_HOME, mid=_m[0], example=EXAMPLE_HOME, timeline=TIMELINE_HOME,
+           laura=LAURA_HOME, straight=STRAIGHT_HOME, faq=FAQ_HOME, tail=_GD + _m[1], reel=REEL, marq=MARQ)
+_CTA2 = f'<div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>'
+_CTAK = f'<div class="row"><a class="btn k" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>'
+_LEDE = "Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you."
+
+HV2 = f'''<section class="hv2"><div class="wrap">
+ <span class="eyebrow">A marketing studio for UK businesses</span>
+ <h1>Get found.<br>Get chosen.<br><em>Get busy.</em></h1>
+ <div class="hv2r"><p class="lede">{_LEDE}</p>{_CTAK}</div>
+</div>
+<div class="hv2p"><figure><img src="/img/work/plumb.jpg" alt="Concept website for a plumber"><span class="tagc">Concept website</span></figure><figure><img src="/img/work/svc-social.jpg" alt="Concept social media posts"><span class="tagc">Concept posts</span></figure><figure><img src="/img/work/cafe.jpg" alt="Concept website for a café"><span class="tagc">Concept website</span></figure></div></section>'''
+
+HV3 = f'''<section class="hv3"><div class="wrap">
+ <span class="eyebrow">Websites · Ads · Social media · Strategy</span>
+ <h1>Your next customer is on their phone. <span class="hl">Be what they find.</span></h1>
+ <p class="lede">{_LEDE}</p>
+ <div class="row" style="justify-content:center"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
+</div>
+<div class="phones" aria-label="Concept phone websites we designed">''' + "".join(f'<figure class="pn p{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("cafe-m.jpg","Concept café website on a phone"),("plumb-m.jpg","Concept plumber website on a phone"),("ad-barber.jpg","Concept ad for a barber"),("groom-m.jpg","Concept dog groomer website on a phone"),("barber-m.jpg","Concept barber website on a phone")])) + '</div></section>'
+
+HV4 = f'''<section class="hv4"><div class="wrap">
+ <figure class="hv4p"><img src="/img/laura-tree.jpg" alt="Laura, Clairson's AI guide"><span class="tagc">Laura · AI guide</span></figure>
+ <div>
+  <span class="eyebrow">Get found. Get chosen. Get busy.</span>
+  <h1>Ask Laura. <em>Then let us build it.</em></h1>
+  <p class="lede">Laura is our AI guide. She gives you the price first, any hour of the day. Then Clairson builds your website, runs your ads and handles your social media, all joined up by one plan.</p>
+  <div class="chatm" aria-label="Example of a chat with Laura, our AI guide">
+   <p class="q">How much is a website?</p>
+   <p class="a"><b>Laura · AI</b>On Presence it's £795 a month with a £995 set-up. That covers your website, Google profile and social media. Want to book a free 15-minute call?</p>
+   <p class="q">Yes please.</p>
+  </div>
+  <div class="row"><a class="btn b" href="/laura/">Ask Laura now {AR}</a><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Book a free call</a></div>
+ </div>
+</div></section>'''
+
+HV5 = f'''<section class="hv5"><div class="wrap">
+ <div class="hv5h"><div><span class="eyebrow">One plan, three results</span><h1>Found. Chosen. <span class="hl">Busy.</span></h1></div><div><p class="lede">{_LEDE}</p>{_CTA2}</div></div>
+ <div class="flow">
+  <a href="/ads/" class="fl"><figure><img src="/img/work/svc-ads.jpg" alt="Concept ads"><span class="tagc">Concept</span></figure><b>01</b><h3>Get found</h3><p>Ads and social media that put you in front of people already looking.</p></a>
+  <span class="fa" aria-hidden="true">{AR}</span>
+  <a href="/websites/" class="fl"><figure><img src="/img/work/svc-websites.jpg" alt="Concept website"><span class="tagc">Concept</span></figure><b>02</b><h3>Get chosen</h3><p>A phone-first website with your prices, your area and one clear button.</p></a>
+  <span class="fa" aria-hidden="true">{AR}</span>
+  <a href="/strategy/" class="fl"><figure><img src="/img/work/svc-strategy.jpg" alt="Concept growth plan"><span class="tagc">Concept</span></figure><b>03</b><h3>Get busy</h3><p>One plan behind it all, checked against the real numbers every month.</p></a>
+ </div>
+</div></section>'''
+
+HV6 = f'''<section class="hv6"><div class="wrap">
+ <div><span class="eyebrow">Websites · Ads · Social media · Strategy</span>
+  <h1>Marketing that looks like somebody cares.</h1>
+  <p class="lede">{_LEDE}</p>{_CTAK}</div>
+ <div class="bento" aria-label="Concept posts and ads we designed">''' + "".join(f'<figure class="b{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("ad-plumb.jpg","Concept ad for a plumber"),("post-p1.jpg","Concept social post"),("post-p5.jpg","Concept social post"),("ad-cafe.jpg","Concept ad for a café"),("post-p3.jpg","Concept social post"),("post-p6.jpg","Concept social post")])) + '''</div>
+</div></section>'''
+
+PREV = [
+ ("Night studio", "Dark, photo-led, Laura and the work up top.", HERO2, "marq reel facts trades how mid example timeline laura straight faq tail"),
+ ("Big type", "Cream paper, huge headline, one strong picture row.", HV2, "marq how mid example straight faq tail"),
+ ("Phone wall", "Bright blue, a row of moving phones.", HV3, "marq trades facts how mid example timeline faq tail"),
+ ("Ask Laura", "Warm and personal, led by Laura and a live-style chat.", HV4, "marq facts how mid example straight faq tail"),
+ ("The journey", "Deep green, the three results shown as one path.", HV5, "marq timeline mid example straight trades faq tail"),
+ ("Poster", "Loud yellow, a collage of posts and ads.", HV6, "marq trades mid how example laura faq tail"),
+]
+_NOI = '<meta name="robots" content="noindex,nofollow">'
+def _bar(i):
+    n = len(PREV); pv = (i - 1) % n + 1; nx = (i + 1) % n + 1
+    return f'<div class="pvbar"><div class="wrap"><span><b>Preview {i+1} of {n}</b> · {PREV[i][0]}</span><span><a href="/preview/{pv}/">‹ Back</a><a href="/preview/">All six</a><a href="/preview/{nx}/">Next ›</a></span></div></div>'
+for i, (nm, ds, hero, order) in enumerate(PREV):
+    body = f'<div class="pv pv{i+1}">' + _bar(i) + hero + "".join(SEC[k] for k in order.split()) + _bar(i) + '</div>'
+    page(f"/preview/{i+1}/", f"Clairson · preview {i+1}: {nm}", "Preview of a new Clairson home page.", body, robots=_NOI)
+_cards = "".join(f'<a class="pvc rv d{i%3}" href="/preview/{i+1}/"><figure><img src="/img/preview/v{i+1}.jpg" alt="Preview {i+1}: {nm}" loading="lazy"></figure><b>0{i+1}</b><h3>{nm}</h3><p>{ds}</p></a>' for i, (nm, ds, _, _) in enumerate(PREV))
+page("/preview/", "Clairson · six home page previews", "Six previews of a new Clairson home page.", f'''<section class="band"><div class="wrap">
+ <div class="head"><div><span class="eyebrow">Private preview</span><h1 style="font-size:clamp(36px,5vw,64px)">Six directions for the home page.</h1></div><p class="lede">Same facts and prices in every one. Only the look and the order change. The live home page is unchanged.</p></div>
+ <div class="pvg">{_cards}</div>
+</div></section>''', robots=_NOI)
 
 # ---------- SERVICE PAGES ----------
 SP = {

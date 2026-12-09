@@ -13,6 +13,7 @@ import { systemWith } from "./prompt.js";
 import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber } from "./calls.js";
 import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
+import { handleHq } from "./hq.js";
 
 const MAX_TURNS = 24;
 const MAX_CHARS = 1500;
@@ -360,6 +361,7 @@ export default {
     const h = cors(origin, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
+    if (url.pathname === "/hq" || url.pathname.startsWith("/hq/")) return handleHq(request, env, emailIsreal);
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });

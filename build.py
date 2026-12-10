@@ -495,7 +495,7 @@ HV9 = f'''<section class="gm gx3" data-play data-3d data-step="0"><canvas class=
 </div></section>'''
 HV10 = f'''<section class="hx" data-scene data-step="0">
  <div class="hxbg" aria-hidden="true">
-  <video class="hxl on" data-k="street" autoplay muted loop playsinline preload="metadata" poster="/img/video/street-day.jpg"><source src="/img/video/street-day.mp4" type="video/mp4"></video>
+  <video class="hxl on" data-k="street" autoplay muted loop playsinline preload="metadata" poster="/img/video/street-day.jpg"><source src="/img/video/street-day-m.mp4" type="video/mp4" media="(max-width:860px)"><source src="/img/video/street-day-hd.mp4" type="video/mp4"></video>
   <div class="hxl" data-k="barber" data-src="/img/scene/barber.jpg"></div>
   <div class="hxl" data-k="cafe" data-src="/img/scene/cafe.jpg"></div>
   <div class="hxl" data-k="groomer" data-src="/img/scene/groomer.jpg"></div>
@@ -505,19 +505,30 @@ HV10 = f'''<section class="hx" data-scene data-step="0">
  <div class="wrap hxw">
   <div class="hxstage" aria-live="polite">
    <p class="hxq">Right now, most customers walk straight past.</p>
-   <a class="hxp hxsign" href="/websites/"><small>Now open</small><b data-nm>Your business</b><span data-h>What you do, where, and how to book.</span><i><span data-c>Get in touch</span> {AR}</i></a>
-   <a class="hxp hxc hxs" href="/social-media/"><em>Found on Google</em><span class="hxsb"><u></u><span data-q>near me</span></span><span class="hxr"><b data-nm>Your business</b> · Open now</span><strong>How we get you found {AR}</strong></a>
-   <a class="hxp hxc hxa" href="/ads/"><em>Your ad</em><b data-ad>Now booking</b><span data-s>Said plainly, in the first line.</span><strong>How we run ads {AR}</strong></a>
-   <a class="hxp hxn n1" href="/how-we-work/"><u></u><span><b>New enquiry</b><small>How it works {AR}</small></span></a>
-   <a class="hxp hxn n2" href="{BOOK}" target="_blank" rel="noopener"><u></u><span><b>Call booked</b><small>Book yours {AR}</small></span></a>
-   <a class="hxp hxn n3" href="/social-media/"><u></u><span><b>New follower</b><small>Our social {AR}</small></span></a>
+   <a class="hxp hxweb" data-view="web" href="/websites/"><span class="hxlab">Your website {AR}</span><span class="wbar"><i></i><i></i><i></i><span><span data-url>yourbusiness</span>.co.uk</span></span><span class="whero"><span class="wimg"></span><span class="wtxt"><b data-nm>Your business</b><span data-h>What you do, where, and how to book.</span><i data-c>Get in touch</i></span></span></a>
+   <a class="hxp hxreel" data-view="social" href="/social-media/"><span class="hxlab">Your video {AR}</span><span class="rimg"></span><span class="rplay"></span><span class="rside"><u></u><u></u><u></u></span><span class="rcap"><b>@<span data-url>yourbusiness</span></b><span data-rc>A day in the life.</span></span></a>
+   <a class="hxp hxc hxgo" data-view="google" href="/how-we-work/"><span class="hxlab">On Google {AR}</span><span class="hxsb"><u></u><span data-q>near me</span></span><span class="gres"><u></u><span><b data-nm>Your business</b><small>Open now · Prices on site</small></span></span></a>
+   <a class="hxp hxad" data-view="ad" href="/ads/"><span class="hxlab">Your ad {AR}</span><span class="adh"><u></u><span><b data-nm>Your business</b><small>Sponsored</small></span></span><span class="adimg"><b data-ad>Now booking</b></span><span class="adf"><span data-s>Said plainly, in the first line.</span><i data-c>Get in touch</i></span></a>
+   <a class="hxp hxn n1" data-view="inbox" href="/how-we-work/"><u></u><span><b>New enquiry</b><small>How it works {AR}</small></span></a>
+   <a class="hxp hxn n2" data-view="inbox" data-more-label="Book your free call" href="{BOOK}" target="_blank" rel="noopener"><u></u><span><b>Call booked</b><small>Book yours {AR}</small></span></a>
+   <a class="hxp hxn n3" data-view="social" href="/social-media/"><u></u><span><b>New follower</b><small>Our social {AR}</small></span></a>
    <div class="cf" aria-hidden="true"></div>
   </div>
+  <div class="hxm" hidden role="dialog" aria-modal="true" aria-label="What you would have"><div class="hxmc">
+   <button class="hxmx" type="button" aria-label="Close">×</button>
+   <h2 data-mt>Your website, built to get the call.</h2>
+   <div class="mv" data-view="web"><div class="mph"><div class="mscr"><div class="mtop"><b data-nm>Your business</b><i data-c>Get in touch</i></div><div class="mhero"><b data-h></b><span data-s></span><i data-c></i></div><div class="mrow"><u></u><u></u><u></u></div><div class="mblk"></div><div class="mblk s"></div><div class="mcall"><span data-c>Get in touch</span></div></div></div></div>
+   <div class="mv" data-view="ad" hidden><div class="mads"><div class="ma feed"><span class="adh"><u></u><span><b data-nm>Your business</b><small>Sponsored</small></span></span><span class="adimg"><b data-ad></b></span><span class="adf"><span data-s></span><i data-c></i></span></div><div class="ma story"><em>Story</em><b data-ad></b><i data-c></i></div><div class="ma srch"><small>Sponsored · <span data-url>yourbusiness</span>.co.uk</small><b><span data-nm>Your business</span> | <span data-ad></span></b><span data-s></span></div></div></div>
+   <div class="mv" data-view="social" hidden><div class="mpro"><div class="mpt"><u></u><span><b>@<span data-url>yourbusiness</span></b><small data-nm>Your business</small></span><i>Follow</i></div><div class="mgrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small class="mcapn">Followers, week by week</small><div class="mgrid"><u></u><u></u><u></u><u></u><u></u><u></u></div><div class="mplus" aria-hidden="true"></div></div></div>
+   <div class="mv" data-view="google" hidden><div class="mmap"><u></u></div><div class="mlist"><b data-nm>Your business</b><small>Open now · Prices on site</small><div><i>Call</i><i>Directions</i><i>Website</i></div></div></div>
+   <div class="mv" data-view="inbox" hidden><div class="mnote"><u></u><span><b>New enquiry</b><small>From your website, just now</small></span></div><div class="mbub">Hi, are you free this week?</div><div class="mcal"><span>Mon</span><span>Tue</span><span>Wed</span><span class="on">Thu<b>Booked</b></span><span>Fri</span><span class="on2">Sat<b>Booked</b></span></div><div class="mnote b"><u></u><span><b>Call booked</b><small>Added to your calendar</small></span></div></div>
+   <p class="mfoot"><a class="btn y" data-more href="/websites/"><span data-mlab>See how we do it</span> {AR}</a><small>A picture of what we build. Not a promise of results.</small></p>
+  </div></div>
   <div class="hxpanel">
    <h1>Type your business. <span class="hl">Watch it get found.</span></h1>
    <form class="hxf" autocomplete="off"><input name="n" maxlength="30" placeholder="e.g. Jay's Barbers" aria-label="Your business name"><button class="btn y" type="submit">Build it {AR}</button></form>
    <div class="hxbar"><i></i></div>
-   <p class="hxtip">Any business works. The scene changes to match yours.</p>
+   <div class="hxchips" role="group" aria-label="Or pick one to try"><span>Or try:</span><button type="button" data-pick="barber" data-pn="Your Barber Shop">Barber</button><button type="button" data-pick="cafe" data-pn="Your Café">Café</button><button type="button" data-pick="plumber" data-pn="Your Plumbing Co">Plumber</button><button type="button" data-pick="groomer" data-pn="Your Dog Groomers">Dog groomer</button><button type="button" data-pick="street" data-pn="Your Business">Anything else</button></div>
    <div class="hxend"><p><b>That took 10 seconds.</b> The real one takes 10 working days. Tap anything that popped up to see how we do it.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Type your business again</button></div></div>
    <small class="hxn0">A demo. Nothing you type is saved or sent.</small>
   </div>

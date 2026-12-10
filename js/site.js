@@ -129,21 +129,21 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
 
 /* preview 10 v2: living scene that changes with the business typed (10 Dec 2026) */
 (function(){var P=document.querySelector('[data-scene]');if(!P)return;
-  var T={barber:{k:/barber|hair|fade|trim|cuts?\b|salon/i,q:'barber near me',h:'Sharp cuts. No waiting.',s:'Book your chair in 30 seconds.',c:'Book a cut',ad:'No more waiting rooms',a:'#b8862b'},
-    cafe:{k:/caf[eé]|coffee|kitchen|restaurant|bak(e|ery)|cake|food|takeaway|pizza|grill|brunch|deli|catering|tea ?room|bistro|diner/i,q:'café near me',h:'Good coffee, slow mornings.',s:'Fresh bakes every day, brunch till 3.',c:'See the menu',ad:'Brunch is on',a:'#2f6b4f'},
-    groomer:{k:/dog|groom|pet|paws?|pup|pooch|canine|vet\b/i,q:'dog groomer near me',h:'Happy dogs, tidy coats.',s:'Calm, one-to-one grooming.',c:'Book a groom',ad:'Fresh coat, happy dog',a:'#e0457b'},
-    plumber:{k:/plumb|heating|boiler|gas\b|bathroom|tiler|tiling|handyman|drain|pipe/i,q:'plumber near me',h:"Leak? Boiler down? We're on our way.",s:'Fixed price, agreed before we start.',c:'Call now',ad:'Boiler down?',a:'#ff7a1a'},
-    street:{q:'',h:'What you do, where, and how to book.',s:'Said plainly, in the first line.',c:'Get in touch',ad:'Now booking',a:'#1f3cff'}};
+  var T={barber:{v:1,rc:'Fresh fade in 30 seconds.',k:/barber|hair|fade|trim|cuts?\b|salon/i,q:'barber near me',h:'Sharp cuts. No waiting.',s:'Book your chair in 30 seconds.',c:'Book a cut',ad:'No more waiting rooms',a:'#b8862b'},
+    cafe:{v:2,rc:'Straight out of the oven.',k:/caf[eé]|coffee|kitchen|restaurant|bak(e|ery)|cake|food|takeaway|pizza|grill|brunch|deli|catering|tea ?room|bistro|diner/i,q:'café near me',h:'Good coffee, slow mornings.',s:'Fresh bakes every day, brunch till 3.',c:'See the menu',ad:'Brunch is on',a:'#2f6b4f'},
+    groomer:{v:3,rc:'Before and after.',k:/dog|groom|pet|paws?|pup|pooch|canine|vet\b/i,q:'dog groomer near me',h:'Happy dogs, tidy coats.',s:'Calm, one-to-one grooming.',c:'Book a groom',ad:'Fresh coat, happy dog',a:'#e0457b'},
+    plumber:{v:4,rc:'How to stop a dripping tap.',k:/plumb|heating|boiler|gas\b|bathroom|tiler|tiling|handyman|drain|pipe/i,q:'plumber near me',h:"Leak? Boiler down? We're on our way.",s:'Fixed price, agreed before we start.',c:'Call now',ad:'Boiler down?',a:'#ff7a1a'},
+    street:{v:0,rc:'A day in the life.',q:'',h:'What you do, where, and how to book.',s:'Said plainly, in the first line.',c:'Get in touch',ad:'Now booking',a:'#1f3cff'}};
   var order=['street','barber','cafe','groomer','plumber'],cur='street',ci=0,cyc=null,tm=[],inp=P.querySelector('input'),S=P.querySelector('.hxstage'),
-    rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,L={};
+    rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,L={},M=P.querySelector('.hxm');
   P.querySelectorAll('.hxl').forEach(function(e){L[e.getAttribute('data-k')]=e});
   function load(k){var e=L[k],u=e&&e.getAttribute('data-src');if(u){e.style.backgroundImage='url('+u+')';e.removeAttribute('data-src')}}
   function show(k){if(!L[k])k='street';load(k);for(var n in L)L[n].classList.toggle('on',n===k);cur=k;var v=L.street;if(v&&v.play){if(k==='street'){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()}}
-  function detect(n){for(var k in T){if(T[k].k&&T[k].k.test(n))return k}return 'street'}
+  var forced=null;function detect(n){if(forced)return forced;for(var k in T){if(T[k].k&&T[k].k.test(n))return k}return 'street'}
   function name(){return (inp.value||'').replace(/\s+/g,' ').trim()}
   function set(sel,v){P.querySelectorAll(sel).forEach(function(e){e.textContent=v})}
   function paint(){var n=name(),k=detect(n),d=T[k],nm=n||'Your business';
-    set('[data-nm]',nm);set('[data-q]',d.q||(nm.toLowerCase()+' near me'));set('[data-h]',d.h);set('[data-s]',d.s);set('[data-c]',d.c);set('[data-ad]',d.ad);S.style.setProperty('--ac',d.a);return k}
+    set('[data-nm]',nm);set('[data-q]',d.q||(nm.toLowerCase()+' near me'));set('[data-h]',d.h);set('[data-s]',d.s);set('[data-c]',d.c);set('[data-ad]',d.ad);set('[data-rc]',d.rc);set('[data-url]',(n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').slice(0,24))||'yourbusiness');var im='url('+(k==='street'?'/img/video/street-day.jpg':'/img/scene/'+k+'.jpg')+')';[S,M].forEach(function(e){if(!e)return;e.style.setProperty('--ac',d.a);e.setAttribute('data-v',d.v);e.style.setProperty('--img',im)});return k}
   function cycle(){stop();if(rm)return;cyc=setInterval(function(){ci=(ci+1)%order.length;show(order[ci])},5200)}
   function stop(){if(cyc){clearInterval(cyc);cyc=null}}
   function step(n){P.setAttribute('data-step',n)}
@@ -152,9 +152,18 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
     if(window.innerWidth<861)setTimeout(function(){var y=S.getBoundingClientRect().top+window.pageYOffset-84;window.scrollTo({top:y,behavior:rm?'auto':'smooth'})},60);
     if(rm){step(4);return}
     tm.push(setTimeout(function(){step(2)},1400),setTimeout(function(){step(3);confetti()},3000),setTimeout(function(){step(4)},4600))}
-  var deb;inp.addEventListener('input',function(){clearTimeout(deb);deb=setTimeout(function(){var k=paint();if(name()){stop();if(k!==cur)show(k)}else if(P.getAttribute('data-step')==='0')cycle()},350)});
+  P.querySelectorAll('[data-pick]').forEach(function(b){b.addEventListener('click',function(){if(!name()||inp.getAttribute('data-auto'))  {inp.value=b.getAttribute('data-pn');inp.setAttribute('data-auto','1')}forced=b.getAttribute('data-pick');run()})});
+  var deb;inp.addEventListener('input',function(){forced=null;inp.removeAttribute('data-auto');clearTimeout(deb);deb=setTimeout(function(){var k=paint();if(name()){stop();if(k!==cur)show(k)}else if(P.getAttribute('data-step')==='0')cycle()},350)});
   P.querySelector('form').addEventListener('submit',function(e){e.preventDefault();inp.blur();run()});
-  P.querySelector('[data-again]').addEventListener('click',function(){tm.forEach(clearTimeout);step(0);inp.value='';paint();ci=order.indexOf(cur);cycle();inp.focus()});
+  P.querySelector('[data-again]').addEventListener('click',function(){tm.forEach(clearTimeout);step(0);inp.value='';forced=null;inp.removeAttribute('data-auto');paint();ci=order.indexOf(cur);cycle();inp.focus()});
+  /* tap a pop-up: show what they would have, as a picture, not a page of words */
+  var TT={web:'Your website, built to get the call.',ad:'Your ads, in every format.',social:'Your page, growing every week.',google:'Your business, on the map.',inbox:'Enquiries in. Calls booked.'},pl=null;
+  function openM(a){var v=a.getAttribute('data-view');M.querySelectorAll('.mv').forEach(function(e){e.hidden=e.getAttribute('data-view')!==v});M.querySelector('[data-mt]').textContent=TT[v];var mo=M.querySelector('[data-more]');mo.href=a.href;if(a.target){mo.target='_blank';mo.rel='noopener'}else{mo.removeAttribute('target')}
+    M.querySelector('[data-mlab]').textContent=a.getAttribute('data-more-label')||'See how we do it';M.hidden=false;M.classList.remove('go');void M.offsetWidth;M.classList.add('go');document.documentElement.style.overflow='hidden';M.querySelector('.hxmx').focus();
+    clearInterval(pl);if(v==='social'&&!rm){var box=M.querySelector('.mplus');pl=setInterval(function(){var c=document.createElement('i');c.textContent='+1 follower';c.style.left=(8+Math.random()*60)+'%';box.appendChild(c);setTimeout(function(){c.remove()},2200)},650)}}
+  function closeM(){M.hidden=true;clearInterval(pl);document.documentElement.style.overflow=''}
+  if(M){P.querySelectorAll('.hxp[data-view]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openM(a)})});
+    M.addEventListener('click',function(e){if(e.target===M||e.target.closest('.hxmx'))closeM()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)closeM()})}
   paint();
   function warm(){order.forEach(load);cycle()}
   if(document.readyState==='complete')setTimeout(warm,600);else window.addEventListener('load',function(){setTimeout(warm,600)});

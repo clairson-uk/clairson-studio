@@ -877,7 +877,7 @@ video.hxl{pointer-events:none}
 /* Two ways to work with us (10 Dec 2026): Laura Pro (do it yourself) beside Presence and Growth (done for you) */
 .ways .card{align-items:flex-start}.ways .card.on{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset}
 .ways .ticks{margin:4px 0 0;color:inherit}.ways .ticks li{align-items:flex-start}.ways .ticks li::before{margin-top:3px}
-.ways .sm{font-size:14px}.ways .btn{margin-top:auto}
-.tagc{font:700 12px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;border-radius:99px;padding:4px 10px;background:var(--panel);color:var(--ink)}
-.tagc.y{background:var(--yel);color:#0d0f1a}
+.ways .wnote{font-size:14px}.ways .btn{margin-top:auto}
+.wtag{align-self:flex-start;font:700 12px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;border-radius:99px;padding:4px 10px;background:var(--panel);color:var(--ink)}
+.wtag.y{background:var(--yel);color:#0d0f1a}
 @media(max-width:860px){.ways{grid-template-columns:minmax(0,1fr)}}

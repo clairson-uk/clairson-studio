@@ -62,7 +62,7 @@ FOOT = f'''<a class="pbar btn y" href="{BOOK}" target="_blank" rel="noopener">Bo
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
   <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/how-we-work/">How we work</a></li><li><a href="/laura/">Laura</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
   <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call</a></li><li><a href="/contact/">Send us a message</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clairsongroup" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsongroup/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/clairsongroup" rel="noopener">Facebook</a></li></ul></div>
-</div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes. Clairson is a trading name of Isreal Jackson, sole trader.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
+</div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes. Clairson is a trading name of Isreal, sole trader.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
 def page(path, title, desc, body, cur="", robots=""):
     canon = "https://www.clairson.co.uk" + path

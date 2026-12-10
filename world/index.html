@@ -19,8 +19,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-
+.bub{position:fixed;z-index:30;transform:translate(-50%,-100%) translateY(-14px);max-width:min(280px,78vw);background:rgba(10,12,30,.92);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;color:#eef;font:14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:opacity .2s}.bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:rgba(10,12,30,.92);border-bottom:0}.bub b{display:block;font-size:15px;margin-bottom:3px}.bub span{display:block}.bub em{display:block;font-style:normal;opacity:.7;font-size:12px;margin-top:5px}.bub button{margin-top:8px;background:#FFD43B;color:#111;border:0;border-radius:999px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}</style>
 </head>
 <body>
 <style>
@@ -52,9 +51,9 @@ button{cursor:pointer}
   <span class="chip" id="phase">Day shift</span>
   <button class="chip btn" id="spin" type="button" aria-pressed="true">Auto-spin</button>
   <button class="chip btn" id="tour" type="button" aria-pressed="false">Take the tour</button>
-  <button class="chip btn" id="snd" type="button" aria-pressed="false">Sound off</button>
+  <button class="chip btn" id="look" type="button">My look</button><button class="chip btn" id="snd" type="button" aria-pressed="false">Sound off</button>
 </div>
-<div class="hint" id="hint"><strong>Drag to explore.</strong> Each territory of Clairson's AI team is its own land with its own climate, across the sea. Tap a land to fly there and meet its agents. Founders' Shore holds the 50 plots for our clients.</div>
+<div class="hint" id="hint"><strong>Drag to explore.</strong> Tap a character to talk. Tap the land to walk.</div>
 
 <style>
 .panel{position:fixed;top:84px;right:12px;bottom:12px;width:min(390px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-y:auto;transform:translateX(calc(100% + 24px));transition:transform .35s ease;backdrop-filter:blur(8px);z-index:4}
@@ -233,6 +232,27 @@ let CUR=null;function gy(x,z){return CUR?CUR.hAt(x,z)-PLATEAU:0}
 function tree(g,x,z,s,leaf,kind){const Y=gy(x,z);if(CUR&&CUR.hAt(x,z)<1.2)return;if(kind==='palm'){add(new THREE.CylinderGeometry(.25*s,.35*s,5*s,6),M('#7a5a3a'),x,Y+2.5*s,z,g);for(let i=0;i<5;i++){const l=add(new THREE.BoxGeometry(3*s,.08,.7*s),M(leaf),x,Y+5*s,z,g);l.rotation.y=i*1.26;l.rotation.z=-.35}return}
   add(new THREE.CylinderGeometry(.2*s,.28*s,1.4*s,6),M('#5a3e28'),x,Y+.7*s,z,g);add(new THREE.ConeGeometry(1.3*s,(kind==='pine'?4.2:2.8)*s,7),M(leaf),x,Y+(kind==='pine'?3.2:2.4)*s,z,g)}
 const anim={glows:[]};
+// people instead of words: every territory, agent and job is a character
+function person(o){const g=new THREE.Group(),skin=M(o.skin||'#c98d6a'),top=M(o.top),leg=M(o.legs||'#22232e');
+  const L1=new THREE.Group(),L2=new THREE.Group(),A1=new THREE.Group(),A2=new THREE.Group();L1.position.set(-.18,.9,0);L2.position.set(.18,.9,0);A1.position.set(-.42,1.75,0);A2.position.set(.42,1.75,0);
+  add(new THREE.BoxGeometry(.26,.9,.28),leg,0,-.45,0,L1);add(new THREE.BoxGeometry(.26,.9,.28),leg,0,-.45,0,L2);add(new THREE.BoxGeometry(.2,.75,.22),top,0,-.37,0,A1);add(new THREE.BoxGeometry(.2,.75,.22),top,0,-.37,0,A2);
+  add(new THREE.BoxGeometry(.2,.12,.22),skin,0,-.8,0,A1);add(new THREE.BoxGeometry(.2,.12,.22),skin,0,-.8,0,A2);
+  g.add(L1,L2,A1,A2);add(new THREE.BoxGeometry(.7,.9,.4),top,0,1.35,0,g);add(new THREE.BoxGeometry(.46,.5,.46),skin,0,2.08,0,g);
+  add(new THREE.BoxGeometry(.48,.14,.48),M(o.hair||'#1c140f'),0,2.36,0,g);
+  if(o.hat==='cap')add(new THREE.BoxGeometry(.56,.14,.7),M(o.hatCol),0,2.45,.06,g);
+  if(o.hat==='brim'){add(new THREE.CylinderGeometry(.55,.55,.05,12),M(o.hatCol),0,2.42,0,g);add(new THREE.CylinderGeometry(.28,.3,.3,10),M(o.hatCol),0,2.58,0,g)}
+  if(o.hat==='hood')add(new THREE.ConeGeometry(.42,.7,8),M(o.hatCol,{emissive:o.hatCol,emissiveIntensity:.4}),0,2.55,0,g);
+  if(o.headset){add(new THREE.TorusGeometry(.3,.04,6,16,Math.PI),M('#222'),0,2.25,0,g);add(new THREE.SphereGeometry(.07,6,6),glow(o.headset),.3,2.05,.12,g)}
+  if(o.tie)add(new THREE.BoxGeometry(.1,.5,.02),M(o.tie),0,1.4,.21,g);
+  if(o.hold==='camera'){add(new THREE.BoxGeometry(.4,.28,.3),M('#16171f'),0,-.8,.25,A2);add(new THREE.SphereGeometry(.05,6,6),glow('#ff3b3b'),.12,-.68,.4,A2)}
+  if(o.hold==='lantern')add(new THREE.BoxGeometry(.18,.24,.18),glow('#ffd27a'),0,-.95,.1,A2);
+  if(o.hold==='key')add(new THREE.BoxGeometry(.08,.4,.08),glow('#FFD43B'),0,-.95,.12,A2);
+  if(o.hold==='parcel')add(new THREE.BoxGeometry(.5,.4,.4),M('#c8955a'),.42,1.35,.35,g);
+  if(o.hold==='scythe')add(new THREE.BoxGeometry(.06,1.6,.06),M('#7a5a3a'),0,-.6,.15,A2);
+  g.userData.limbs=[L1,L2,A1,A2];return g}
+function walk(p,t,amp=.6){const[L1,L2,A1,A2]=p.userData.limbs;const s=Math.sin(t)*amp;L1.rotation.x=s;L2.rotation.x=-s;A1.rotation.x=-s*.8;A2.rotation.x=s*.8}
+const CAST={hq:{top:'#1d2a5a',legs:'#14182a',tie:'#FFD43B',hat:'brim',hatCol:'#111'},studio:{top:'#ff2e88',hold:'camera',hair:'#2ef2ff'},growth:{top:'#6b8a2e',legs:'#4a3a24',hat:'brim',hatCol:'#c9a646',hold:'scythe'},
+  clients:{top:'#2a6fb8',hat:'cap',hatCol:'#f2f2f2',hold:'lantern'},tower:{top:'#7a4ad8',headset:'#b892ff',hair:'#3a1f12',skin:'#e0b090'},dream:{top:'#123a2a',hat:'hood',hatCol:'#3ff2a2'},shore:{top:'#FFD43B',legs:'#2a2a38',hold:'key'}};
 
 T.forEach(t=>{land(t);CUR=t;const g=new THREE.Group();g.position.set(t.c[0],PLATEAU,t.c[1]);scene.add(g);t.g=g;const K=2.6;
   const rnd=(i,a=1)=>(hash(i*7.3+t.c[0],i*3.1+t.c[1])-.5)*2*a;
@@ -268,8 +288,10 @@ T.forEach(t=>{land(t);CUR=t;const g=new THREE.Group();g.position.set(t.c[0],PLAT
       add(new THREE.CylinderGeometry(.1,.1,2.4,6),M('#6e4b2e'),-2.4,1.2,2.4,pgp);const sg=add(new THREE.BoxGeometry(1.8,1,.1),sgM,-2.4,2.3,2.4,pgp);
       const pp={n,g:pgp,sg,ghost:null};pgp.traverse(o=>{if(o.isMesh){o.userData.plot=n;picks.push(o)}});t.plotsArr.push(pp)}
     for(let i=0;i<14;i++){const a=i/14*6.28,r=58;tree(g,Math.cos(a)*r,Math.sin(a)*r,1.5,'#4d8a3a')}}
-  if(!t.plots)g.traverse(o=>{if(o.isMesh){o.userData.id=t.id;picks.push(o)}});picks.push(t.landMesh);
-  const y=t.id==='tower'?t.peak+40:t.id==='studio'?70:t.id==='hq'?36:22;mkLab(t.name,t.col,()=>t.plots?openShore():openT(t.id),()=>[t.c[0],y,t.c[1]])});
+  if(!t.plots)g.traverse(o=>{if(o.isMesh){o.userData.id=t.id;picks.push(o)}});picks.push(t.landMesh);t.landMesh.userData.id=t.id;
+  const host=person(CAST[t.id]);host.scale.setScalar(t.id==='tower'?6:7);const hp=t.id==='tower'?[3,0,10]:t.id==='studio'?[0,0,36]:t.plots?[0,0,-34]:[0,0,22];host.position.set(...hp);host.lookAt(host.position.x+(-t.c[0]),0,host.position.z+(-t.c[1]));g.add(host);t.host=host;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.8,32),glow(t.col));ring.rotation.x=-Math.PI/2;ring.position.set(hp[0],.25,hp[2]);g.add(ring);t.ring=ring;
+  host.traverse(o=>{if(o.isMesh){o.userData.id=t.id;o.userData.host=1;picks.push(o)}})});
 
 // plot previews
 const KINDS=[[/barber|hair|salon|beauty|nail/i,'#e04f8c'],[/caf|coffee|bakery|food|restaurant|takeaway/i,'#c8813a'],[/plumb|electric|build|roof|trade|garage|clean/i,'#3a7fd0'],[/dog|pet|groom/i,'#7a5ac8'],[/cloth|fashion|shop|boutique|gift|florist/i,'#2f9e6b']];
@@ -277,13 +299,57 @@ function preview(p,name){if(p.ghost){p.g.remove(p.ghost);p.ghost=null}p.sg.visib
   const g=new THREE.Group();p.g.add(g);house(g,0,0,5,4,4.6,M(col),slate);const s=new THREE.Mesh(new THREE.PlaneGeometry(5,1.2),new THREE.MeshBasicMaterial({map:signTex(name.slice(0,28),'#FFD43B'),toneMapped:false}));s.position.set(0,3.3,2.33);g.add(s);
   const pv=new THREE.Mesh(new THREE.PlaneGeometry(3,.8),new THREE.MeshBasicMaterial({map:signTex('PREVIEW','#ffffff'),transparent:true,toneMapped:false}));pv.position.set(0,8,0);g.add(pv);anim.pv=pv;p.ghost=g}
 
+// bridges: the lands are joined up like one world
+const deckM=M('#2a2a34',{roughness:.5,metalness:.4}),pierM=M('#3a3a46'),bridges=[];
+LINKS.forEach(([a,b])=>{const A=byId[a],B=byId[b],dx=B.c[0]-A.c[0],dz=B.c[1]-A.c[1],D=Math.hypot(dx,dz),ux=dx/D,uz=dz/D;
+  const s0=[A.c[0]+ux*A.r*.8,A.c[1]+uz*A.r*.8],s1=[B.c[0]-ux*B.r*.8,B.c[1]-uz*B.r*.8],L=Math.hypot(s1[0]-s0[0],s1[1]-s0[1]),mx=(s0[0]+s1[0])/2,mz=(s0[1]+s1[1])/2,ang=-Math.atan2(dz,dx);
+  const bg=new THREE.Group();bg.position.set(mx,0,mz);bg.rotation.y=ang;scene.add(bg);add(new THREE.BoxGeometry(L,1,9),deckM,0,4,0,bg);
+  [-4.6,4.6].forEach(z=>add(new THREE.BoxGeometry(L,.3,.3),new THREE.MeshStandardMaterial({color:A.col,emissive:A.col,emissiveIntensity:1.4}),0,5,z,bg).castShadow=false);
+  for(let x=-L/2+14;x<L/2;x+=28){add(new THREE.CylinderGeometry(1.2,1.6,26,8),pierM,x,-9,0,bg);add(new THREE.CylinderGeometry(.12,.12,6,6),deckM,x,7.5,4.6,bg);add(new THREE.SphereGeometry(.5,8,6),glow('#ffe2a0'),x,10.6,4.6,bg)}
+  bridges.push({A,B,s0,s1,L})});
+const cars=[];function car(){const br=bridges[Math.floor(Math.random()*bridges.length)],dir=Math.random()<.5;const g=new THREE.Group();
+  add(new THREE.BoxGeometry(4,1.2,2),M(br.A.col,{metalness:.5,roughness:.3}),0,.6,0,g);add(new THREE.BoxGeometry(2.2,.9,1.8),M('#0d0d16',{metalness:.6}),-.2,1.5,0,g);
+  add(new THREE.BoxGeometry(.1,.3,.5),glow('#fff3c8'),2.02,.7,.6,g);add(new THREE.BoxGeometry(.1,.3,.5),glow('#fff3c8'),2.02,.7,-.6,g);
+  const d=person({top:'#c8955a',hold:'parcel'});d.scale.setScalar(.8);d.position.set(-.2,1.2,0);g.add(d);scene.add(g);cars.push({g,br,p:0,dir,sp:.0018+Math.random()*.0012})}
 // planes carrying jobs between lands
 const jets=[];function jet(){const l=LINKS[Math.floor(Math.random()*LINKS.length)],[a,b]=Math.random()<.5?l:[l[1],l[0]];const A=byId[a],B=byId[b];const g=new THREE.Group();
   add(new THREE.BoxGeometry(3,.6,.9),M('#e8e8f0',{metalness:.5}),0,0,0,g);add(new THREE.BoxGeometry(.8,.12,4),M('#e8e8f0'),0,0,0,g);add(new THREE.SphereGeometry(.4,8,6),glow(A.col),-1.6,0,0,g);
   scene.add(g);const trail=new THREE.Mesh(new THREE.BoxGeometry(6,.12,.12),new THREE.MeshBasicMaterial({color:A.col,transparent:true,opacity:.5,toneMapped:false}));trail.position.x=-4.5;g.add(trail);jets.push({g,A,B,p:0,sp:.0012+Math.random()*.001})}
 
 // bots on each land
-const bots=[];T.filter(t=>!t.plots).forEach(t=>t.agents.forEach((a,i)=>{const g=new THREE.Group();g.scale.setScalar(2.2);add(new THREE.CapsuleGeometry(.22,.4,4,8),M(t.col,{emissive:t.col,emissiveIntensity:.35}),0,.5,0,g);add(new THREE.SphereGeometry(.24,10,8),M('#ffffff'),0,1.05,0,g);scene.add(g);bots.push({g,t,a,ph:i*1.3,r:7+(i%3)*2,sp:.2+(i%2)*.1})}));
+const bots=[];T.filter(t=>!t.plots).forEach(t=>t.agents.forEach((a,i)=>{const g=person(Object.assign({},CAST[t.id],{hat:i%2?CAST[t.id].hat:undefined}));g.scale.setScalar(2.4);scene.add(g);const bi=bots.length;g.traverse(o=>{if(o.isMesh){o.userData.id=t.id;o.userData.bot=bi+1;picks.push(o)}});bots.push({g,t,a,i,ph:i*1.3,r:9+(i%3)*3,sp:.12+(i%2)*.05})}));
+
+// ---- talking: every agent is a being you can meet ----
+const bub=document.createElement('div');bub.className='bub';bub.hidden=true;document.body.appendChild(bub);let bubAt=null,talking=null,meetLand=null;
+function say(obj,html){bubAt=obj;bub.innerHTML=html;bub.hidden=false}
+function hush(){bub.hidden=true;bubAt=null;if(talking)talking.talk=false;talking=null}
+function meet(t){meetLand=t;bots.forEach(b=>b.meet=b.t===t)}
+function hostSay(t){const n=t.agents.length;say(t.host,'<b style="color:'+t.col+'">'+esc(t.name)+'</b><span>'+esc(t.blurb.split('. ')[0])+'.</span>'+(n?'<em>'+(n>1?'My crew of '+n+' is here. Tap one to talk.':'Tap my teammate to talk.')+'</em>':''))}
+function talkTo(b){if(talking)talking.talk=false;talking=b;b.talk=true;meet(b.t);const now=uk(),crew=bots.filter(x=>x.t===b.t),k=crew.indexOf(b);
+  say(b.g,'<b style="color:'+b.t.col+'">'+esc(b.a.n)+'</b><span>'+esc(b.a.w)+'</span><em>'+esc(nextRun(b.a.s,now))+'</em>'+(crew.length>1?'<button type="button" id="nx">Next: '+esc(crew[(k+1)%crew.length].a.n)+'</button>':''));
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>talkTo(crew[(k+1)%crew.length]);
+  const w=b.g.position;flyTo(w.x,w.y+3,w.z,34)}
+// ---- you: every visitor gets a character ----
+const LOOKS=[{top:'#FFD43B',legs:'#1d2a5a',hat:'cap',hatCol:'#ff2e88'},{top:'#2ef2ff',legs:'#222',hair:'#ff2e88'},{top:'#ff6a3d',legs:'#2a2a38',hat:'brim',hatCol:'#111'},{top:'#9b6bff',legs:'#14182a',skin:'#8a5a3c',hat:'hood',hatCol:'#9b6bff'},{top:'#e8e8f0',legs:'#355',skin:'#f0c8a8',hair:'#c86a2a'},{top:'#3ff2a2',legs:'#203040',skin:'#5a3a28'}];
+let look=0;try{look=+(localStorage.getItem('cw-look')||Math.floor(Math.random()*LOOKS.length))%LOOKS.length}catch(e){look=Math.floor(Math.random()*LOOKS.length)}
+let me;const meRing=new THREE.Mesh(new THREE.RingGeometry(1.4,1.9,24),glow('#FFD43B'));meRing.rotation.x=-Math.PI/2;scene.add(meRing);
+function dressMe(){const old=me;me=person(LOOKS[look]);me.scale.setScalar(2.4);if(old){me.position.copy(old.position);me.rotation.y=old.rotation.y;scene.remove(old)}else me.position.set(14,byId.hq.hAt(14,30),30);scene.add(me)}
+dressMe();
+function ground(x,z){for(const t of T){const h=t.hAt(x-t.c[0],z-t.c[1]);if(h>.8)return{y:h,t}}for(const b of bridges){const dx=b.s1[0]-b.s0[0],dz=b.s1[1]-b.s0[1],L2=dx*dx+dz*dz,u=((x-b.s0[0])*dx+(z-b.s0[1])*dz)/L2;if(u<0||u>1)continue;const px=b.s0[0]+u*dx,pz=b.s0[1]+u*dz;if(Math.hypot(x-px,z-pz)<4)return{y:4.5,b}}return null}
+function landOf(x,z){let best=null,bd=1e9;T.forEach(t=>{const d=Math.hypot(x-t.c[0],z-t.c[1])/t.r;if(d<bd){bd=d;best=t}});return best}
+function route(from,to){const prev={[from.id]:null},q=[from.id];while(q.length){const c=q.shift();if(c===to.id)break;LINKS.forEach(([a,b])=>{const n=a===c?b:b===c?a:null;if(n&&!(n in prev)){prev[n]=c;q.push(n)}})}
+  const ids=[];for(let c=to.id;c;c=prev[c])ids.unshift(c);const pts=[];for(let i=0;i<ids.length-1;i++){const br=bridges.find(b=>(b.A.id===ids[i]&&b.B.id===ids[i+1])||(b.B.id===ids[i]&&b.A.id===ids[i+1]));const fwd=br.A.id===ids[i];pts.push(fwd?br.s0:br.s1,fwd?br.s1:br.s0)}return pts}
+let path=[],arrive=null,follow=false;const keys={};
+function walkTo(x,z,then){const here=landOf(me.position.x,me.position.z),there=landOf(x,z);path=route(here,there).map(p=>[p[0],p[1]]);path.push([x,z]);arrive=then||null;follow=true;hush()}
+addEventListener('keydown',e=>{if(/^(Arrow|[wasd]$)/i.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){keys[e.key.toLowerCase()]=1;path=[];follow=true;e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+$('#look').onclick=()=>{look=(look+1)%LOOKS.length;try{localStorage.setItem('cw-look',look)}catch(e){}dressMe();say(me,'<b style="color:#FFD43B">New look</b><em>Tap the land to walk. Arrow keys work too.</em>');setTimeout(()=>{if(bubAt===me)hush()},2600)};
+function stepMe(t,dt){let mv=null;const sp=26*dt;
+  if(keys.arrowup||keys.w||keys.arrowdown||keys.s||keys.arrowleft||keys.a||keys.arrowright||keys.d){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3(-f.z,0,f.x);const d=new THREE.Vector3();
+    if(keys.arrowup||keys.w)d.add(f);if(keys.arrowdown||keys.s)d.sub(f);if(keys.arrowright||keys.d)d.add(r);if(keys.arrowleft||keys.a)d.sub(r);if(d.lengthSq())mv=d.normalize().multiplyScalar(sp)}
+  else if(path.length){const[px,pz]=path[0],dx=px-me.position.x,dz=pz-me.position.z,D=Math.hypot(dx,dz);if(D<1.5){path.shift();if(!path.length&&arrive){const f=arrive;arrive=null;f()}}else mv=new THREE.Vector3(dx/D*Math.min(sp,D),0,dz/D*Math.min(sp,D))}
+  if(mv){const nx=me.position.x+mv.x,nz=me.position.z+mv.z,g=ground(nx,nz)||(path.length?{y:me.position.y}:null);if(g){me.position.set(nx,g.y,nz);me.rotation.y=Math.atan2(mv.x,mv.z)}walk(me,t*10,.7)}else walk(me,0,0);
+  meRing.position.set(me.position.x,me.position.y+.3,me.position.z);meRing.scale.setScalar(1+Math.sin(t*3)*.08);
+  if(follow&&(mv||path.length)){tgt.copy(me.position);const off=cam.position.clone().sub(ctl.target);off.y=Math.max(off.y,off.length()*.5);off.setLength(Math.min(140,Math.max(80,off.length())));camGoal.copy(me.position).add(off);flying=true}}
 
 // post-processing
 let comp=null;if(THREE.EffectComposer&&THREE.UnrealBloomPass){comp=new THREE.EffectComposer(R);comp.addPass(new THREE.RenderPass(scene,cam));comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.7,.6,.78));
@@ -293,12 +359,20 @@ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);if(comp)comp.set
 // picking and flying the camera
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null;
 R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+const tip=document.createElement('div');tip.className='lab';tip.style.display='none';tip.style.pointerEvents='none';$('#labels').appendChild(tip);let tipT=0;
+R.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-tipT<120)return;tipT=n;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(picks,false)[0];
+  const u=h&&h.object.userData,t=u&&(u.plot?null:byId[u.id]);const txt=u&&u.plot?'Plot '+u.plot:t?t.name:'';tip.style.display=txt?'block':'none';if(txt){tip.textContent=txt;tip.style.color=t?t.col:'#FFD43B';tip.style.left=e.clientX+'px';tip.style.top=(e.clientY-14)+'px'}R.domElement.style.cursor=txt?'pointer':'grab'});
 R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);
-  const hit=ray.intersectObjects(picks,false)[0];if(!hit)return closeP();const u=hit.object.userData;if(u.plot)return openPlot(u.plot);if(u.id==='shore')return openShore();if(u.id)openT(u.id)});
+  const hit=ray.intersectObjects(picks.concat(me.children.filter(o=>o.isMesh)),false)[0];if(!hit){hush();return closeP()}const u=hit.object.userData;
+  if(hit.object.parent===me){say(me,'<b style="color:#FFD43B">This is you</b><em>Tap any land to walk there. Change your look up top.</em>');return}
+  if(u.plot)return openPlot(u.plot);if(u.bot)return talkTo(bots[u.bot-1]);const t=byId[u.id];if(!t)return;
+  if(u.host){meet(t);if(t.plots)return openShore();return hostSay(t)}
+  $('#panel').classList.remove('open');walkTo(hit.point.x,hit.point.z,()=>{meet(t);t.plots?openShore():hostSay(t)})});
 const tgt=new THREE.Vector3(),camGoal=new THREE.Vector3();let flying=false;
 function flyTo(x,y,z,dist){tgt.set(x,y,z);const dir=cam.position.clone().sub(ctl.target).setY(0).normalize();camGoal.set(x+dir.x*dist,y+dist*.55,z+dir.z*dist);flying=true}
 function home(){flyTo(0,0,0,520)}
-function openT(id){const t=byId[id],now=uk();
+function openT(id){const t=byId[id];meet(t);follow=false;$('#panel').classList.remove('open');flyTo(t.host.getWorldPosition(new THREE.Vector3()).x,t.c[0]?8:8,t.host.getWorldPosition(new THREE.Vector3()).z,t.id==='tower'?120:90);setTimeout(()=>hostSay(t),900)}
+function openTold(id){const t=byId[id],now=uk();
   $('#pbody').innerHTML='<span class="tag" style="background:'+t.col+'">'+esc(t.land)+'</span><h2>'+esc(t.name)+'</h2><p>'+esc(t.blurb)+'</p>'+t.agents.map(a=>'<div class="ag"><h3>'+esc(a.n)+'</h3><span class="when">'+esc(nextRun(a.s,now))+'</span><span class="what">'+esc(a.w)+'</span></div>').join('');
   $('#panel').classList.add('open');flyTo(t.c[0],t.id==='tower'?t.peak:4,t.c[1],t.id==='studio'?150:t.id==='tower'?170:130)}
 function openShore(){const t=byId.shore;$('#pbody').innerHTML='<span class="tag" style="background:#FFD43B">50 plots</span><h2>Founders\' Shore</h2><p>'+esc(t.blurb)+'</p><p>Tap any plot to preview your shop on it.</p><a class="cta" href="'+BOOK+'" target="_blank" rel="noopener">Claim a plot: book a free 15-minute call</a>';
@@ -311,8 +385,8 @@ function openPlot(n){const t=byId.shore,p=t.plotsArr[n-1],owner=OWNED[n];
    '<a class="cta" href="'+BOOK+'" target="_blank" rel="noopener">Claim a plot: book a free 15-minute call</a><p class="small">A preview is just for you and isn\'t saved. Plots are claimed by becoming a Clairson client.</p>';
   $('#pf').addEventListener('submit',e=>{e.preventDefault();preview(p,$('#pn').value.trim())});
   $('#panel').classList.add('open');const w=new THREE.Vector3();p.g.getWorldPosition(w);flyTo(w.x,w.y,w.z,45)}
-function closeP(){$('#panel').classList.remove('open');home()}
-$('#close').onclick=closeP;addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+function closeP(){$('#panel').classList.remove('open');hush();meet(null);follow=false;home()}
+$('#close').onclick=()=>{$('#panel').classList.remove('open')};addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
 $('#spin').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;$('#spin').setAttribute('aria-pressed',ctl.autoRotate)};
 let tour=null,ti=-1;$('#tour').onclick=()=>{if(tour){clearInterval(tour);tour=null;$('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Take the tour';return}
   $('#tour').setAttribute('aria-pressed','true');$('#tour').textContent='Stop the tour';const step=()=>{ti=(ti+1)%T.length;T[ti].plots?openShore():openT(T[ti].id)};step();tour=setInterval(step,7000)};
@@ -322,7 +396,7 @@ function setTime(){const now=uk();$('#clock').textContent=String(now.h).padStart
   $('#phase').textContent=night?'Night: Dream Woods awake':'Day: all lands open';if(last===now.m)return;last=now.m;paintSky(night);
   sun.intensity=night?.9:1.4;sun.color.set(night?'#a9b8ff':'#ffd2a8');hemi.intensity=night?.6:.55;hemi.color.set(night?'#8a9cff':'#b9a8ff');stars.visible=night;retroSun.visible=!night;moon.visible=night;
   scene.fog=new THREE.FogExp2(night?'#141a3a':'#6a4a7a',night?.0008:.0008)}
-size();setTime();setInterval(setTime,15000);setInterval(()=>{if(jets.length<8&&!reduce)jet()},1800);for(let i=0;i<4;i++)jet();
+size();setTime();setInterval(setTime,15000);setInterval(()=>{if(jets.length<3&&!reduce)jet()},4000);setInterval(()=>{if(cars.length<14&&!reduce)car()},900);for(let i=0;i<8;i++)car();
 
 const clock=new THREE.Clock(),v=new THREE.Vector3();
 (function loop(){const t=clock.getElapsedTime();
@@ -332,8 +406,16 @@ const clock=new THREE.Clock(),v=new THREE.Vector3();
   if(anim.blink)anim.blink.visible=Math.floor(t*1.5)%2===0;if(anim.rings)anim.rings.forEach((r,i)=>{const p=(t*.5+i/3)%1;r.scale.setScalar(.5+p*3);r.material.opacity=1-p});
   anim.glows.forEach((m,i)=>m.emissiveIntensity=(night?.55:.08)+Math.sin(t*1.5+i)*.08);if(anim.dreamLight)anim.dreamLight.intensity=night?3:0;if(anim.fire){anim.fire.rotation.y=t*.05;anim.fire.material.opacity=night?.9:.2}
   if(anim.pv)anim.pv.quaternion.copy(cam.quaternion);
-  bots.forEach(b=>{const k=t*b.sp+b.ph;const base=b.t.g.position;b.g.position.set(base.x+Math.cos(k)*b.r,base.y+Math.abs(Math.sin(t*5+b.ph))*.15,base.z+Math.sin(k)*b.r);b.g.rotation.y=-k;
-    b.g.visible=b.t.id==='dream'?night:(!night||b.a.s==='always'||Math.floor(t)%4===0)});
+  T.forEach(tt=>{if(tt.host){tt.host.userData.limbs[3].rotation.x=-.4+Math.sin(t*2+tt.c[0])*.5;tt.host.rotation.y+=Math.sin(t*.5)*.002}if(tt.ring)tt.ring.material.opacity=1});
+  for(let i=cars.length-1;i>=0;i--){const c=cars[i];c.p+=c.sp;if(c.p>=1){scene.remove(c.g);cars.splice(i,1);continue}const f=c.dir?c.p:1-c.p,b=c.br;c.g.position.set(b.s0[0]+(b.s1[0]-b.s0[0])*f,4.5,b.s0[1]+(b.s1[1]-b.s0[1])*f+(c.dir?-2:2));c.g.rotation.y=-Math.atan2(b.s1[1]-b.s0[1],b.s1[0]-b.s0[0])+(c.dir?0:Math.PI)}
+  const dt=Math.min(.05,t-(loop.lt||t));loop.lt=t;stepMe(t,dt);
+  bots.forEach(b=>{const base=b.t.c,hp=b.t.host.position;let gx,gz;
+    if(b.meet){const crew=bots.filter(x=>x.t===b.t),k=crew.indexOf(b),n=crew.length,ang=Math.atan2(cam.position.z-(base[1]+hp.z),cam.position.x-(base[0]+hp.x)),a=ang+(k-(n-1)/2)*.38;gx=base[0]+hp.x+Math.cos(a)*14;gz=base[1]+hp.z+Math.sin(a)*14}
+    else{const k=t*b.sp+b.ph;gx=base[0]+Math.cos(k)*b.r;gz=base[1]+Math.sin(k)*b.r}
+    const dx=gx-b.g.position.x,dz=gz-b.g.position.z,D=Math.hypot(dx,dz);if(b.meet&&D<.6){b.g.rotation.y=Math.atan2(cam.position.x-b.g.position.x,cam.position.z-b.g.position.z);const[L1,L2,A1,A2]=b.g.userData.limbs;L1.rotation.x=L2.rotation.x=0;A1.rotation.x=0;A2.rotation.x=b.talk?-1.2+Math.sin(t*6)*.5:Math.sin(t*1.5+b.ph)*.1}
+    else{const st=b.meet?Math.min(D,30*dt):D;const nx=b.g.position.x+(D?dx/D*st:0),nz=b.g.position.z+(D?dz/D*st:0);b.g.position.set(nx,b.t.hAt(nx-base[0],nz-base[1]),nz);if(D>.05)b.g.rotation.y=Math.atan2(dx,dz);walk(b.g,t*(b.meet?10:6)+b.ph)}
+    b.g.visible=b.meet||(b.t.id==='dream'?night:(!night||b.a.s==='always'||Math.floor(t)%4===0))});
+  if(bubAt&&!bub.hidden){const p=bubAt.getWorldPosition(v).clone();p.y+=bubAt.scale.y*2.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=((p.x+1)/2*innerWidth)+'px';bub.style.top=((1-p.y)/2*innerHeight)+'px'}}
   for(let i=jets.length-1;i>=0;i--){const j=jets[i];j.p+=j.sp;if(j.p>=1){scene.remove(j.g);jets.splice(i,1);continue}const[x1,z1]=j.A.c,[x2,z2]=j.B.c,h=40+Math.sin(j.p*Math.PI)*60;
     j.g.position.set(x1+(x2-x1)*j.p,h,z1+(z2-z1)*j.p);j.g.rotation.y=-Math.atan2(z2-z1,x2-x1)}
   if(flying){ctl.target.lerp(tgt,.05);cam.position.lerp(camGoal,.04);if(cam.position.distanceTo(camGoal)<2)flying=false}

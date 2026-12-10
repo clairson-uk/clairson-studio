@@ -600,6 +600,48 @@ SP = {
   faq=[FAQ["Getting started"][0],("Do I need strategy if I just want a website?","A little goes a long way. Even a one-page site works better when it's written for the right customers, so every build starts with a short check of who they are and where they look."),FAQ["Ads"][2]],
   gallery=None),
 }
+# ---------- showcases: the thing itself, not words (Isreal, 10 Dec 2026 04:29) ----------
+_SC = {"barber":dict(v=1,n="Your Barber Shop",u="yourbarbershop",h="Sharp cuts. No waiting.",s="Book your chair in 30 seconds.",c="Book a cut",ad="No more waiting rooms",sm="Walk-ins welcome",f=["Skin fades","Beard trims","Kids' cuts"],ac="#b8862b",rc="Fresh fade in 30 seconds."),
+ "cafe":dict(v=2,n="Your Café",u="yourcafe",h="Good coffee, slow mornings.",s="Fresh bakes every day, brunch till 3.",c="See the menu",ad="Brunch is on",sm="Open 8 till 4",f=["Brunch","Fresh bakes","Takeaway"],ac="#2f6b4f",rc="Straight out of the oven."),
+ "groomer":dict(v=3,n="Your Dog Groomers",u="yourdoggroomers",h="Happy dogs, tidy coats.",s="Calm, one-to-one grooming.",c="Book a groom",ad="Fresh coat, happy dog",sm="One dog at a time",f=["Full groom","Puppy intro","Nail trims"],ac="#e0457b",rc="Before and after."),
+ "plumber":dict(v=4,n="Your Plumbing Co",u="yourplumbingco",h="Leak? Boiler down? We're on our way.",s="Fixed price, agreed before we start.",c="Call now",ad="Boiler down?",sm="Same-day call-outs",f=["Boilers","Leaks","Bathrooms"],ac="#ff7a1a",rc="How to stop a dripping tap.")}
+def _st(k): d=_SC[k]; return f'data-v="{d["v"]}" style="--img:url(/img/scene/{k}.jpg);--ac:{d["ac"]}"'
+def site_mock(k, cls=""):
+    d=_SC[k]
+    return f'''<div class="sm {cls}" {_st(k)} role="img" aria-label="A website we would build for a {k}"><div class="smi"><div class="smb"><i></i><i></i><i></i><span>{d["u"]}.co.uk</span></div><div class="smn"><b>{d["n"]}</b><span>{d["f"][0]}</span><span>Prices</span><span>Find us</span><em>{d["c"]}</em></div><div class="smh"><div class="smp"></div><div class="smt"><small>{d["sm"]}</small><h3>{d["h"]}</h3><p>{d["s"]}</p><em>{d["c"]}</em></div></div><div class="smf">{"".join(f"<span><u></u><b>{x}</b></span>" for x in d["f"])}</div></div></div>'''
+def phone_mock(k):
+    d=_SC[k]
+    return f'''<div class="mph" {_st(k)} aria-hidden="true"><div class="mscr"><div class="mtop"><b>{d["n"]}</b><i>{d["c"]}</i></div><div class="mhero"><b>{d["h"]}</b><span>{d["s"]}</span><i>{d["c"]}</i></div><div class="mrow"><u></u><u></u><u></u></div><div class="mblk"></div><div class="mblk s"></div><div class="mcall"><span>{d["c"]}</span></div></div></div>'''
+def ad_feed(k, video=False):
+    d=_SC[k]
+    return f'''<div class="ax ma feed" {_st(k)} role="img" aria-label="A {'video' if video else 'picture'} ad we would make for a {k}"><span class="adh"><u></u><span><b>{d["n"]}</b><small>Sponsored</small></span></span><span class="adimg">{'<span class="rplay"></span>' if video else ''}<b>{d["ad"]}</b></span><span class="adf"><span>{d["s"]}</span><i>{d["c"]}</i></span></div>'''
+def ad_story(k):
+    d=_SC[k]
+    return f'''<div class="ax ma story" {_st(k)} role="img" aria-label="A story ad we would make for a {k}"><em>Story</em><b>{d["ad"]}</b><i>{d["c"]}</i></div>'''
+def ad_search(k):
+    d=_SC[k]
+    return f'''<div class="ax ma srch" {_st(k)} role="img" aria-label="A search ad we would write for a {k}"><small>Sponsored · {d["u"]}.co.uk</small><b>{d["n"]} | {d["ad"]}</b><span>{d["s"]}</span></div>'''
+def reel(k):
+    d=_SC[k]
+    return f'''<div class="ax hxreel" {_st(k)} role="img" aria-label="A short video we would make for a {k}"><span class="rimg"></span><span class="rplay"></span><span class="rside"><u></u><u></u><u></u></span><span class="rcap"><b>@{d["u"]}</b><span>{d["rc"]}</span></span></div>'''
+def profile(k):
+    d=_SC[k]
+    return f'''<div class="mph flat" {_st(k)} role="img" aria-label="A social media page we would run for a {k}"><div class="mscr pad"><div class="mpro"><div class="mpt"><u></u><span><b>@{d["u"]}</b><small>{d["n"]}</small></span><i>Follow</i></div><div class="mgrid"><u></u><u></u><u></u><u></u><u></u><u></u></div></div></div></div>'''
+def tip_post(k, text):
+    return f'<div class="ax tpost" {_st(k)} role="img" aria-label="A tip post we would make"><b>{text}</b><small>Swipe {AR}</small></div>'
+_CAP = '<p class="shcap">Made in our studio, to show what you would get. Your name, your photos, your prices.</p>'
+SHOW_HERO = {
+ "websites": f'<div class="shw">{site_mock("barber")}{phone_mock("barber")}</div>',
+ "ads": f'<div class="sha">{ad_feed("cafe")}{ad_story("barber")}{ad_feed("plumber", True)}</div>',
+ "social-media": f'<div class="shs">{profile("cafe")}{reel("groomer")}{reel("barber")}</div>',
+}
+SHOW_GAL = {
+ "websites": f'<div class="shg2">{site_mock("cafe")}{site_mock("plumber")}{site_mock("groomer")}{site_mock("barber")}</div>' + _CAP,
+ "ads": f'<div class="shg3">{ad_feed("groomer")}{ad_story("cafe")}{ad_feed("barber", True)}{ad_story("plumber")}{ad_search("plumber")}{ad_search("cafe")}</div>' + _CAP,
+ "social-media": f'<div class="shg3 soc">{reel("cafe")}{tip_post("plumber","3 signs your boiler needs a service")}{reel("plumber")}{tip_post("barber","How often should you really get a trim?")}{reel("groomer")}{tip_post("cafe","What is in this week's bake box")}</div>' + _CAP,
+}
+STRAT = f'''<div class="stb" role="img" aria-label="A simple picture of a growth plan"><div class="stc"><small>1 · Who</small><b>Your best customers</b><span class="chips"><i>Lives within 5 miles</i><i>Searches on a phone</i><i>Wants a price first</i></span></div><div class="stc"><small>2 · Where</small><b>Where they look</b><span class="bars"><i style="--w:92%">Google</i><i style="--w:74%">Instagram</i><i style="--w:58%">Facebook</i><i style="--w:40%">TikTok</i></span></div><div class="stc wide"><small>3 · When</small><b>Your first 30 days</b><span class="cal">{"".join(f'<u class="{"p" if i%3==0 else "a" if i%7==2 else "r" if i%11==5 else ""}"></u>' for i in range(28))}</span><span class="key"><i class="p">Post</i><i class="a">Ad</i><i class="r">Review</i></span></div></div>'''
+
 for slug, s in SP.items():
     if s["gallery"] and slug == "websites":
         gal = '<div class="work">' + "".join(f'<div class="wk rv d{i%2}"><div class="frame"><img src="/img/work/{g}.jpg" alt="Concept website" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/{g}-m.jpg" alt="" loading="lazy"></div></div></div>' for i, g in enumerate(s["gallery"])) + '</div>'
@@ -609,15 +651,18 @@ for slug, s in SP.items():
         gal = '<div class="posts">' + "".join(f'<img class="rv d{i%3}" src="/img/work/{g}.jpg" alt="Concept social post" loading="lazy">' for i, g in enumerate(s["gallery"])) + '</div>'
     else:
         gal = f'<div class="shot rv"><img src="/img/work/{s["img"]}.jpg" alt="Concept strategy board" loading="lazy"><span class="tagc">Concept</span></div>'
+    if slug in SHOW_GAL: gal = SHOW_GAL[slug]
+    elif slug == "strategy": gal = STRAT + '<p class="shcap">A picture of how a plan is laid out. Yours is built around your business on the free call.</p>'
+    hero_vis = f'<div class="pshow">{SHOW_HERO[slug]}</div>' if slug in SHOW_HERO else f'<div class="pshow">{STRAT}</div>'
     others = "".join(f'<a class="card rv d{i}" href="/{o}/" style="text-decoration:none">{ic(oi)}<h3>{on}</h3><p>{od}</p><span class="go" style="color:var(--co);font-weight:600">Explore {AR}</span></a>' for i, (o, on, oi, od) in enumerate([x for x in SERV if x[0] != slug]))
     body = f'''<div class="sv sv-{slug}"><section class="phero band"><div class="wrap">
  <div><div class="crumbs"><a href="/">Home</a> / Services / {s["name"]}</div><h1>{s["h1"]}</h1><p class="lede">{s["lede"]}</p>
   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a></div></div>
- <div class="pshot"><img src="/img/work/{s["img"]}.jpg" alt="Concept example of our {s["name"].lower()} work"><span class="tagc">Concept</span></div>
+ {hero_vis}
 </div></section>
-<section class="band"><div class="wrap split">
+<section class="band"><div class="wrap {"" if slug in SHOW_GAL else "split"}">
  <div class="rv"><span class="eyebrow">Why it matters</span><h2>{ {"websites":"Your website is your first impression.","ads":"Ads work when the whole journey works.","social-media":"Quiet pages lose customers.","strategy":"Doing more isn't the answer. Doing the right things is."}[slug] }</h2><p class="why">{s["why"]}</p></div>
- <div class="rv d1">{gal}</div>
+ <div class="rv d1 {"shwide" if slug in SHOW_GAL else ""}">{gal}</div>
 </div></section>
 <section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What you get</span><h2>Everything done properly.</h2></div><p class="lede rv d1">No jargon, no padding. Here's exactly what's included.</p></div>{feats(s["feats"])}</div></section>
 <section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>From first call to live.</h2></div></div>{steps(s["steps"],4)}</div></section>

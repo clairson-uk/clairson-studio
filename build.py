@@ -713,7 +713,18 @@ howp = f'''<section class="phero band"><div class="wrap"><div><span class="eyebr
 page("/how-we-work/", "How we work · Clairson", "How Clairson works: a free call, a clear plan, then we build and run it. Prices on the page and your accounts in your name.", howp, cur="/how-we-work/")
 
 # ---------- LAURA ----------
-laurap = f'''<section class="phero band"><div class="wrap"><div><span class="eyebrow">Laura, our AI guide</span><h1>Ask anything. <span class="hl">Get a straight answer.</span></h1><p class="lede">Laura is an AI, not a person, and we always say so. She gives you prices, quick wins and honest answers, day or night. Laura Pro, for deeper help, is coming soon.</p><div class="row"><button class="btn y" type="button" data-laura>Ask Laura now {AR}</button><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>
+TWO_WAYS = f'''<section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Two ways to work with us</span><h2>Do it yourself with Laura, or we do it for you.</h2></div><p class="lede rv d1">Same thinking behind both. The difference is who does the work.</p></div>
+ <div class="g2 ways">
+  <div class="card rv"><span class="tagc">Coming soon</span><h3>Laura Pro: you do it, with help</h3><p><b>£39 a month.</b> No set-up fee. Cancel any time. Not on sale yet.</p>
+   <ul class="ticks"><li>Laura, our AI guide, writes your posts, ad wording and review replies.</li><li>She plans your month and checks in every week.</li><li>You post it and run your own ads. Nothing is done for you.</li></ul>
+   <p class="sm">Move up to Presence or Growth later and your last 3 months of Laura Pro come off the set-up fee.</p>
+   <button class="btn o" type="button" data-laura>Ask Laura when it opens {AR}</button></div>
+  <div class="card rv d1 on"><span class="tagc y">Done for you</span><h3>Presence and Growth: we do it all</h3><p><b>Presence £795 a month</b>, £995 set-up. <b>Growth £1,495 a month</b>, £1,495 set-up.</p>
+   <ul class="ticks"><li>Our team builds your website and makes and posts your content.</li><li>We answer your comments and messages. On Growth we run your ads too.</li><li>Laura Pro is included free.</li></ul>
+   <p class="sm">Ad budget is paid by you to the platform. No VAT is added.</p>
+   <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div>
+ </div></div></section>'''
+laurap = f'''<section class="phero band"><div class="wrap"><div><span class="eyebrow">Laura, our AI guide</span><h1>Ask anything. <span class="hl">Get a straight answer.</span></h1><p class="lede">Laura is an AI, not a person, and we always say so. She gives you prices, quick wins and honest answers, day or night. Want her to write your posts and plan your month? That is Laura Pro, coming soon.</p><div class="row"><button class="btn y" type="button" data-laura>Ask Laura now {AR}</button><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>
 <section class="band panel"><div class="wrap laura">
  <div class="ph rv"><img src="/img/laura-ads.jpg" alt="Laura, our AI guide" loading="lazy"><span class="tag">AI guide</span></div>
  <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>The AI who explains it all in plain English.</h2>
@@ -721,7 +732,7 @@ laurap = f'''<section class="phero band"><div class="wrap"><div><span class="eye
   <div class="chat"><div class="qs" id="qs" data-qa='{H.escape(json.dumps(qa))}'></div><div class="ans"><img src="/img/laura-salon.jpg" alt=""><div id="ans" aria-live="polite"></div></div></div>
  </div>
 </div></section>
-
+{TWO_WAYS}
 {cta()}'''
 page("/laura/", "Laura, our AI guide · Clairson", "Ask Laura, Clairson's AI guide, about websites, ads, social media and prices. Free, 5 questions a day.", laurap, cur="/laura/")
 
@@ -765,6 +776,7 @@ for r in rows:
     tb += f'<tr><td>{r[0]}</td><td>{cell(r[1])}</td><td>{cell(r[2])}</td></tr>'
 pricing = f'''<section class="phero band solo"><div class="wrap"><div class="center" style="max-width:860px;margin:0 auto"><div class="crumbs"><a href="/">Home</a> / Pricing</div><h1>Clear prices. <span class="yel">No surprises.</span></h1><p class="lede" style="margin-inline:auto">Start with a free call, choose a plan, or ask for something built around you. No VAT is added and your ad budget always goes straight to the platform.</p></div></div></section>
 <section class="band" style="margin-top:-40px"><div class="wrap">{tiers_html()}{PRICE_NOTES}</div></section>
+{TWO_WAYS}
 <section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Compare</span><h2>Presence and Growth, side by side.</h2></div><p class="lede rv d1">Growth is everything in Presence, plus ads run for you and more support.</p></div>
  <div class="tblw rv"><table class="cmp"><thead><tr><th></th><th>Presence<br><small style="font:500 13px Inter;opacity:.8">£795 a month · £995 set-up</small></th><th>Growth<br><small style="font:500 13px Inter;opacity:.8">£1,495 a month · £1,495 set-up</small></th></tr></thead><tbody>{tb}</tbody></table></div>
 </div></section>

@@ -310,7 +310,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     let text;
     try {
       const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: ["plan", "seasonal"].includes(b.tool) ? 3200 : 1800, search: Boolean(tool.search) });
-      text = (r.text || "").replace(/[–—]/g, ",").replace(/\*\*/g, "").trim();
+      text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
     } catch (e) {
       console.log("pro make failed", String(e && e.message || e).slice(0, 120));
       return out({ error: "Laura couldn't finish that just now. Try again in a minute." }, 502);
@@ -336,7 +336,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       const m = (r.text || "").match(/\{[\s\S]*\}/);
       const got = m ? JSON.parse(m[0]) : {};
       const prof = {};
-      for (const [k, , , max] of FIELDS) prof[k] = String(got[k] || "").replace(/[–—]/g, ",").trim().slice(0, max);
+      for (const [k, , , max] of FIELDS) prof[k] = String(got[k] || "").replace(/\s*[–—]\s*/g, ", ").trim().slice(0, max);
       await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(today(), "pro:" + member.id).run().catch(() => {});
       return out({ draft: prof });
     } catch (e) {
@@ -355,7 +355,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     try {
       const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
       const r = await claude(env, { system: SYSTEM.replace(/- Finish with one short line[\s\S]*$/, ""), messages: [{ role: "user", content: `Today is ${date} (UK).\n\n<business_profile>\n${profileText(JSON.parse(prof.data))}\n</business_profile>\n\nJob: ${TODAY_PROMPT}` }], maxTokens: 500, search: false });
-      const text = (r.text || "").replace(/[–—]/g, ",").replace(/\*\*/g, "").trim();
+      const text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       if (text) await env.DB.prepare("INSERT INTO pro_items (member_id, kind, title, body, at) VALUES (?, 'today', ?, ?, ?)").bind(member.id, "Today's job · " + day, text, new Date().toISOString()).run();
       return out({ today: text });
     } catch { return out({ today: "" }); }
@@ -372,7 +372,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     const prof = await one(env, "SELECT data FROM pro_profiles WHERE member_id = ?", member.id);
     try {
       const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: `<business_profile>\n${profileText(prof ? JSON.parse(prof.data) : {})}\n</business_profile>\n\n<your_last_version>\n${it.body.slice(0, 6000)}\n</your_last_version>\n\nJob: Rewrite your last version. ${how} Keep the same structure, the same facts and the same rules.` }], maxTokens: 2400, search: false });
-      const text = (r.text || "").replace(/[–—]/g, ",").replace(/\*\*/g, "").trim();
+      const text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       if (!text) return out({ error: "Laura came back empty. Try again." }, 502);
       await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(today(), "pro:" + member.id).run().catch(() => {});
       const title = it.title.replace(/ \((shorter|warmer|more fun|polished|new version)\)$/, "") + " (" + { shorter: "shorter", warmer: "warmer", fun: "more fun", pro: "polished", another: "new version" }[b.how] + ")";
@@ -404,7 +404,7 @@ export async function proWeekly(env, { claude, emailIsreal }) {
       const profile = JSON.parse(m.data);
       const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
       const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}\n</business_profile>\n\nJob: ${TOOLS.checkin.prompt}` }], maxTokens: 1500, search: false });
-      const text = (r.text || "").replace(/[–—]/g, ",").replace(/\*\*/g, "").trim();
+      const text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       if (!text) continue;
       const title = "Weekly check-in · " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
       await env.DB.prepare("INSERT INTO pro_items (member_id, kind, title, body, at) VALUES (?, 'checkin', ?, ?, ?)").bind(m.id, title, text, new Date().toISOString()).run();

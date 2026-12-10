@@ -38,22 +38,23 @@ async function sha(t) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
 
+// Quick: only saves the line. The audio is made when Twilio asks for it (serveAudio), so replies stay fast.
 async function ttsKey(env, text) {
   const key = await sha(LAURA_VOICE_ID + "|v1|" + text);
-  const hit = await env.DB.prepare("SELECT 1 FROM tts_cache WHERE key = ?").bind(key).first().catch(() => null);
-  if (hit) return key;
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
-  try {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${LAURA_VOICE_ID}?output_format=mp3_22050_32`, {
-      method: "POST", signal: ctl.signal,
-      headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-      body: JSON.stringify({ text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
-    });
-    if (!r.ok) { console.log("tts failed", r.status); return null; }
-    const audio = new Uint8Array(await r.arrayBuffer());
-    await env.DB.prepare("INSERT OR REPLACE INTO tts_cache (key, audio, chars, created) VALUES (?, ?, ?, ?)").bind(key, audio, text.length, new Date().toISOString()).run();
-    return key;
-  } catch (e) { console.log("tts error", String(e)); return null; } finally { clearTimeout(timer); }
+  await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (key, audio, chars, created, text) VALUES (?, ?, ?, ?, ?)").bind(key, new Uint8Array(0), text.length, new Date().toISOString(), text).run();
+  return key;
+}
+
+async function makeAudio(env, key, text) {
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${LAURA_VOICE_ID}?output_format=mp3_22050_32`, {
+    method: "POST", signal: AbortSignal.timeout(12000),
+    headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
+    body: JSON.stringify({ text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+  });
+  if (!r.ok) throw new Error("tts " + r.status);
+  const audio = new Uint8Array(await r.arrayBuffer());
+  await env.DB.prepare("UPDATE tts_cache SET audio = ? WHERE key = ?").bind(audio, key).run();
+  return audio;
 }
 
 export async function lauraVoice(env, origin, res) {
@@ -69,7 +70,9 @@ export async function lauraVoice(env, origin, res) {
 export async function serveAudio(env, path) {
   const key = (path.match(/^\/twilio\/audio\/([0-9a-f]{32})\.mp3$/) || [])[1];
   if (!key || !env.DB) return new Response("not found", { status: 404 });
-  const row = await env.DB.prepare("SELECT audio FROM tts_cache WHERE key = ?").bind(key).first().catch(() => null);
+  const row = await env.DB.prepare("SELECT audio, text FROM tts_cache WHERE key = ?").bind(key).first().catch(() => null);
   if (!row) return new Response("not found", { status: 404 });
-  return new Response(new Uint8Array(row.audio), { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=86400" } });
+  let audio = new Uint8Array(row.audio || []);
+  if (!audio.length) { try { audio = await makeAudio(env, key, row.text || ""); } catch (e) { console.log("tts failed", String(e)); return new Response("tts failed", { status: 502 }); } }
+  return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=86400" } });
 }

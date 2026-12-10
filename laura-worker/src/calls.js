@@ -119,17 +119,38 @@ export function decodeSubject(raw) {
   }).replace(/\s+/g, " ").trim();
 }
 
+function readJson(t) {
+  t = String(t || "");
+  try { return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); }
+  catch { const say = t.replace(/[{}\[\]"]/g, "").trim(); if (say) return { say: say.slice(0, 500), send: [], end: false }; throw new Error("empty"); }
+}
+
+// Isreal rings Laura's number (10 Dec 2026: "I should be able to call her"). Callers who aren't Isreal still go to phone.js.
+export async function isrealInbound(request, env) {
+  const params = Object.fromEntries(new URLSearchParams(await request.text()));
+  const norm = (n) => String(n || "").replace(/[^\d]/g, "").replace(/^0/, "44");
+  if (!env.ISREAL_MOBILE || norm(params.From) !== norm(env.ISREAL_MOBILE)) return null;
+  if (!(await validTwilio(request, env, params))) return null;
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO calls (id, at, ask, status, call_sid) VALUES (?, ?, ?, ?, ?)").bind(id, new Date().toISOString(), "Isreal rang Laura", "live", params.CallSid || "").run();
+  const u = new URL(request.url); const origin = `${u.protocol}//${u.host}`; const key = encodeURIComponent(env.LAURA_HOOK_KEY || "");
+  return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="8" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say("Hi Isreal, it's Laura. What can I do for you?")}</Gather>` +
+    `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;k=${key}</Redirect>`);
+}
+
 // Twilio webhooks: /twilio/answer (what he said) and /twilio/confirm (yes or no).
-const CALL_TALK = (ask) => `You are Laura, the AI assistant at Clairson (Isreal's UK web, ads and social studio), on a phone call with Isreal, the owner.
-You rang to tell him: "${ask}"
-Talk like a real person on the phone: warm, relaxed, British, one to three short spoken sentences. No lists, no symbols, no dashes, no markdown.
-Understand what he means even if the speech-to-text is messy (it mishears words; read for meaning, e.g. "Claire son" is Clairson).
-Your job: find out what he wants done about the message, answer his questions from what you know, and pass instructions to the team.
-If he gives an instruction, say it back in a few words so he can correct you. If he says yes, that's right, or similar, confirm and end.
-If he asks something you don't know (numbers, whether a post went out), say you'll get the team to check and email him. Never make things up.
-If he says bye, that's all, nothing, it's fine, or sounds finished, end politely.
-Money, sending emails in his name, or changing the name, handle or logo: note it, and say he'll need to type his yes in a chat.
-Reply ONLY with JSON: {"say": "what you say next", "instruction": "what Isreal wants the team to do, in plain words, or empty", "end": true or false}`;
+const CHATS = "HQ (overall running, website, admin, anything else), Studio (content and social media: videos, posts, captions, replies), Growth (strategy and ads), Clients (clients, onboarding, leads, business set-up)";
+const CALL_TALK = (ask, inbound) => `You are Laura, the AI assistant at Clairson (Isreal's UK web, ads and social studio), on a phone call with Isreal, the owner.
+${inbound ? "Isreal rang you." : `You rang to tell him: "${ask}"`}
+Talk like a real person on the phone: warm, relaxed, British, usually one to three short spoken sentences. No lists, no symbols, no dashes, no markdown.
+The speech-to-text is messy: read for meaning ("Claire son", "Classen" = Clairson; "the code" may be "the call").
+You can chat as long as he likes. Never end the call unless he says bye, that's all, or clearly wants to go.
+Your main job: take jobs for the team. The team is four Claude chats: ${CHATS}.
+When he gives a job, work out which chat it's for (ask if unclear), and get the details a chat needs to just do it: what, by when, anything to avoid. Then read it back in a sentence and ask "shall I send that to <chat>?". Only when he says yes, put it in "send".
+Answer his questions honestly from what you know. If you don't know (today's numbers, whether a post went out), say you'll have the chat check and email him, and add that as a job.
+Money, sending emails in his name, or changing the name, handle or logo: you can pass it on, but tell him he'll need to type his yes in a chat.
+Reply ONLY with JSON, nothing else: {"say": "what you say next", "send": [{"chat": "HQ|Studio|Growth|Clients", "job": "the full instruction, written as a clear prompt for that chat"}], "end": false}
+"send" is empty unless he just confirmed a job. Set "end" true only when he's finished.`;
 
 export async function handleTwilio(request, env, emailIsreal, claude) {
   const url = new URL(request.url);
@@ -145,6 +166,7 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
     // A real conversation (Isreal, 10 Dec 2026: "the same way I'm speaking to you right now").
     const heard = String(params.SpeechResult || "").trim().slice(0, 600);
     const silent = !heard;
+    const inbound = String(row.ask || "").startsWith("Isreal rang Laura");
     const talkRow = await env.DB.prepare("SELECT talk FROM calls WHERE id = ?").bind(id).first().catch(() => null);
     let turns = []; try { turns = JSON.parse((talkRow && talkRow.talk) || "[]"); } catch {}
     const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
@@ -154,29 +176,31 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
       const last = [...turns].reverse().find((t) => t.role === "assistant");
       return twiml(gather(last ? `Sure. ${last.content}` : `Sure. ${row.ask}`));
     }
-    let out = { say: "I'll leave it there. Anything else, I'll email you. Bye for now.", instruction: "", end: true };
+    let out = { say: "I'll leave it there. Anything else, just ring me. Bye for now.", instruction: "", end: true };
     if (!silent && claude) {
       turns.push({ role: "user", content: heard });
       try {
         const r = await claude(env, {
-          system: CALL_TALK(row.ask),
-          messages: turns.map((t, i) => ({ role: t.role, content: i === 0 ? `[You opened the call with: "${row.ask}". What do you want me to do?]\n${t.content}` : t.content })),
-          maxTokens: 250, search: false,
+          system: CALL_TALK(row.ask, inbound),
+          messages: turns.map((t, i) => ({ role: t.role, content: i === 0 ? `[${inbound ? "He rang you. You said: Hi Isreal, it's Laura. What can I do for you?" : `You opened the call with: "${row.ask}". What do you want me to do?`}]\n${t.content}` : t.content })),
+          maxTokens: 400, search: false, model: env.CALL_MODEL || "claude-haiku-5-5", timeoutMs: 9000,
         });
-        const t = String(r.text || "");
-        out = { ...out, end: false, ...JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) };
-      } catch { out = { say: `Sorry, I'm a bit muddled. I've written down what you said and I'll email it to the team. Bye for now.`, instruction: heard, end: true }; }
+        out = { ...out, end: false, ...readJson(r.text) };
+      } catch (e) { console.log("call talk failed", String(e)); out = { say: "Sorry, I lost you for a second there. Say that again?", end: false, retry: true }; if (turns.length) turns.pop(); }
     } else if (!silent) out = { say: "Got it, I'll pass that on. Bye for now.", instruction: heard, end: true };
-    turns.push({ role: "assistant", content: String(out.say || "").slice(0, 400), instruction: out.instruction || "" });
-    const end = out.end || silent || turns.filter((t) => t.role === "user").length >= 8;
+    const sends = (Array.isArray(out.send) ? out.send : []).filter((x) => x && x.job).map((x) => ({ chat: ["HQ", "Studio", "Growth", "Clients"].includes(x.chat) ? x.chat : "HQ", job: String(x.job).slice(0, 1500) }));
+    if (out.instruction) sends.push({ chat: "HQ", job: String(out.instruction) });
+    for (const x of sends) await emailIsreal(env, `Laura calls: for ${x.chat}: ${x.job.slice(0, 60)}`,
+      `For the ${x.chat} chat. Isreal gave this job by phone just now and confirmed it when Laura read it back (speech can be misheard: if anything is unclear, ask him in the chat).\n\n${x.job}\n\nAnything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat.`);
+    if (!out.retry) turns.push({ role: "assistant", content: String(out.say || "").slice(0, 600), instruction: sends.map((x) => `${x.chat}: ${x.job}`).join(" | ") });
+    const end = out.end || (silent && !out.retry) || turns.filter((t) => t.role === "user").length >= 40;
     await env.DB.prepare("UPDATE calls SET talk = ?, answer = ? WHERE id = ?").bind(JSON.stringify(turns), turns.map((t) => t.instruction).filter(Boolean).join(" | ") || heard, id).run().catch(() => {});
     if (!end) return twiml(gather(out.say));
-    const asks = turns.map((t) => t.instruction).filter(Boolean);
+    const asks = turns.map((t) => t.instruction).filter(Boolean); // already emailed one by one, chat by chat
     const transcript = turns.map((t) => `${t.role === "user" ? "Isreal" : "Laura"}: ${t.content}`).join("\n");
     await env.DB.prepare("UPDATE calls SET status = 'answered' WHERE id = ?").bind(id).run().catch(() => {});
-    await emailIsreal(env, asks.length ? "Laura calls: answer from Isreal" : "Laura calls: no instruction",
-      `Laura asked: ${row.ask}\n\n` + (asks.length ? `Isreal wants (by phone, may be misheard):\n- ${asks.join("\n- ")}\n\nFor every Clairson chat and task: act on this as Isreal's instruction for routine work. Anything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat. If anything is unclear, ask him in the chat.\n\n` : "No instruction given.\n\n") +
-      `The call:\n${transcript}`);
+    await emailIsreal(env, `Laura calls: call notes (${asks.length} job${asks.length === 1 ? "" : "s"} sent)`,
+      `${inbound ? "Isreal rang Laura." : `Laura rang about: ${row.ask}`}\n\nJobs sent: ${asks.length ? "\n- " + asks.join("\n- ") : "none"}\n\nThe call:\n${transcript}`);
     return twiml(say(out.say || "Bye for now.") + "<Hangup/>");
   }
   if (url.pathname === "/twilio/confirm") {

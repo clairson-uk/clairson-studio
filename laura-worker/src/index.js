@@ -11,7 +11,7 @@
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
-import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber } from "./calls.js";
+import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber, isrealInbound } from "./calls.js";
 import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
@@ -99,13 +99,13 @@ function clean(messages) {
   return out;
 }
 
-async function claude(env, { system, messages, maxTokens = 900, search = true, model }) {
+async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs }) {
   const body = { model: model || env.MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages };
   if (search) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 2, user_location: { type: "approximate", country: "GB", timezone: "Europe/London" } }];
   let convo = messages, data;
   for (let round = 0; round < 3; round++) {
     const r = await fetch(API, {
-      method: "POST",
+      method: "POST", signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ ...body, messages: convo }),
     });
@@ -367,6 +367,10 @@ export default {
     if (url.pathname === "/hq" || url.pathname.startsWith("/hq/")) return handleHq(request, env, emailIsreal);
     if (url.pathname === "/pro" || url.pathname.startsWith("/pro/")) return handlePro(request, env, { claude, emailIsreal });
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
+    if (request.method === "POST" && url.pathname === "/twilio/inbound") {
+      const mine = await isrealInbound(request.clone(), env).catch(() => null);
+      if (mine) return lauraVoice(env, url.origin, mine);
+    }
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
     if (request.method === "GET" && url.pathname.startsWith("/twilio/audio/")) return serveAudio(env, url.pathname);

@@ -1,0 +1,4 @@
+Clairson World uses these free assets:
+- RobotExpressive.glb: model by Tomás Laulhé (Quaternius), modifications by Don McCurdy. CC0 1.0 (public domain). From the three.js examples (r147).
+- waternormals.jpg: from the three.js examples (r147), MIT licence.
+- three.js r147, MIT licence.

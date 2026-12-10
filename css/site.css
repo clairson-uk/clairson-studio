@@ -867,3 +867,8 @@ form.hxf{background:none;border:0;border-radius:0;padding:0;box-shadow:none;colo
 .picv.pv-strategy{background:linear-gradient(135deg,#0d0f1a,#1f3cff)}.picv .stb{transform:scale(.6);transform-origin:top center;width:150%;flex:none}
 .jv.jvm{display:grid;place-items:center;padding:8%;background:linear-gradient(160deg,#eef0f8,#dfe4ff)}.jvm .mph{width:76%;transform:none;margin:0}.jvm .ma{width:100%;background:#fff;color:#0d0f1a}
 @media(max-width:860px){.hxw{padding-bottom:104px}}
+
+/* phone video: no dead play button, and the scene still moves when autoplay is blocked (10 Dec 2026) */
+video.hxl::-webkit-media-controls,video.hxl::-webkit-media-controls-start-playback-button,video.hxl::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important}
+video.hxl{pointer-events:none}
+.hx.novid video.hxl.on{animation:hxkb 14s ease-in-out infinite alternate}

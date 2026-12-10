@@ -164,6 +164,10 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
   function closeM(){M.hidden=true;clearInterval(pl);document.documentElement.style.overflow=''}
   if(M){P.querySelectorAll('.hxp[data-view]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openM(a)})});
     M.addEventListener('click',function(e){if(e.target===M||e.target.closest('.hxmx'))closeM()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)closeM()})}
+  /* phones in Low Power Mode block autoplay and show a dead play button: start the video on the first touch, and keep the scene moving if it still cannot play (10 Dec 2026) */
+  var V=L.street;function kick(){if(!V||!V.play||cur!=='street'||!V.paused)return;V.muted=true;var p=V.play();if(p&&p.then)p.then(function(){P.classList.remove('novid')}).catch(function(){P.classList.add('novid')})}
+  if(V){V.muted=true;V.setAttribute('muted','');V.addEventListener('playing',function(){P.classList.remove('novid')});['touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,kick,{passive:true})});
+    setTimeout(function(){if(V.paused&&cur==='street'){P.classList.add('novid');kick()}},1500)}
   paint();
   function warm(){order.forEach(load);cycle()}
   if(document.readyState==='complete')setTimeout(warm,600);else window.addEventListener('load',function(){setTimeout(warm,600)});

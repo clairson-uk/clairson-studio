@@ -94,8 +94,29 @@ export async function handleCallEmail(message, env, ctx, emailIsreal) {
   const auth = String(message.headers.get("Authentication-Results") || "").toLowerCase();
   const dkimOk = /dkim=pass[^;]*header\.(d|i)=@?gmail\.com/.test(auth);
   if (from !== OWNER || !dkimOk) { console.log("call email refused", from); return; }
-  if (await todoEmail(env, message.headers.get("Subject"))) return;
-  await requestCall(env, message.headers.get("Subject") || "", emailIsreal);
+  const subject = decodeSubject(message.headers.get("Subject"));
+  if (await todoEmail(env, subject)) return;
+  await requestCall(env, subject, emailIsreal);
+}
+
+// Gmail encodes subjects with £, ' or emoji as =?UTF-8?Q?...?= or =?UTF-8?B?...?= (10 Dec 2026: Laura read the code aloud).
+export function decodeSubject(raw) {
+  const s = String(raw || "").replace(/\?=\s+=\?/g, "?==?");
+  return s.replace(/=\?([^?]+)\?([QqBb])\?([^?]*)\?=/g, (_, cs, enc, txt) => {
+    try {
+      let bytes;
+      if (enc.toUpperCase() === "B") bytes = Uint8Array.from(atob(txt), (c) => c.charCodeAt(0));
+      else {
+        const t = txt.replace(/_/g, " "); const out = [];
+        for (let i = 0; i < t.length; i++) {
+          if (t[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(t.slice(i + 1, i + 3))) { out.push(parseInt(t.slice(i + 1, i + 3), 16)); i += 2; }
+          else out.push(t.charCodeAt(i));
+        }
+        bytes = new Uint8Array(out);
+      }
+      return new TextDecoder(cs).decode(bytes);
+    } catch { return ""; }
+  }).replace(/\s+/g, " ").trim();
 }
 
 // Twilio webhooks: /twilio/answer (what he said) and /twilio/confirm (yes or no).

@@ -789,6 +789,20 @@ work = f'''<section class="phero band solo"><div class="wrap"><div style="max-wi
 {cta("Want yours to be the first real one here?","Our first three clients get the set-up fee waived, in return for honest feedback and permission to share their real results.")}'''
 page("/work/", "Our work · Clairson", "Websites, ads and social posts made in the Clairson studio, plus a trades marketplace we built.", work, cur="/work/")
 
+# ---------- NEW HOME (Isreal, 10 Dec 2026 04:39: "mix everything together, we can go live") ----------
+SEC['gallery'] = f'''<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">Our work</span><h2>Made in our studio.</h2></div><p class="lede rv d1">The website, the ad and the video we'd build for four kinds of business. Client results join them as our clients say yes to sharing.</p></div>
+ <div class="shg2 rv">{site_mock("plumber")}{site_mock("cafe")}</div>
+ <div class="shg3 rv">{ad_feed("barber")}{reel("groomer")}{ad_story("plumber")}</div>
+ <div class="row" style="margin-top:36px"><a class="btn b" href="/work/">See all our work {AR}</a><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Want yours? Book a free call</a></div>
+</div></section>'''
+_jr = JOURNEY.replace('<div class="jv"><img src="/img/work/plumb-m.jpg" alt="A phone website designed by Clairson" loading="lazy"></div>', f'<div class="jv jvm">{phone_mock("plumber")}</div>')
+NEWHOME = _noc(HV10 + MARQ + SEC["facts"] + _jr + PROOF + _tabs() + SEC["tail"])
+_pv = {"websites": site_mock("barber"), "ads": ad_feed("cafe") + ad_story("barber") + ad_feed("plumber", True), "social": reel("cafe") + reel("groomer") + reel("barber"), "strategy": STRAT}
+NEWHOME = _re.sub(r'<img src="/img/work/ad-barber\.jpg"[^>]*>', '<span class="jvbg" style="position:absolute;inset:0;background:url(/img/scene/barber.jpg) center/cover" role="img" aria-label="A short video ad for a barber"></span>', NEWHOME)
+NEWHOME = _re.sub(r'<img src="/img/work/svc-(websites|ads|social|strategy)\.jpg"[^>]*>', lambda m: f'<div class="picv pv-{m.group(1)}">{_pv[m.group(1)]}</div>', NEWHOME)
+page("/", "Clairson · Websites, ads, social media and strategy for UK businesses", "Clairson builds websites, runs Facebook, Instagram, Google and TikTok ads, and handles social media for UK businesses. Clear prices, live in 10 working days.", NEWHOME)
+
 # ---------- ABOUT ----------
 about = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:920px"><div class="crumbs"><a href="/">Home</a> / About</div><h1>Good businesses should be <span class="yel">easy to find.</span></h1><p class="lede">Clairson is a Milton Keynes studio for websites, ads, social media and strategy. We help UK businesses get found, get chosen and get busy, with clear prices and no jargon.</p></div></div></section>
 <section class="band"><div class="wrap split">

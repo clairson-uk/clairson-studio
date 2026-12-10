@@ -858,3 +858,12 @@ form.hxf{background:none;border:0;border-radius:0;padding:0;box-shadow:none;colo
 .wpair{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:22px;max-width:440px}.wpair .ma.feed{background:#fff;color:#0d0f1a}.wpair .hxreel{grid-column:auto;min-height:230px}
 .wcase .shw{padding-bottom:10%}
 @media(max-width:860px){.shw .mph{right:0}.shw .sm{transform:none}}
+
+/* new home (10 Dec 2026): every picture is a built example */
+.picv{position:absolute;inset:0;display:flex;gap:4%;justify-content:center;align-items:flex-start;padding:6% 6% 0;background:linear-gradient(135deg,#1f3cff,#0d0f1a);overflow:hidden}
+.pc figure,.svc .pic{position:relative}
+.picv>.sm{width:90%;flex:none}.picv>.ma,.picv>.hxreel{flex:1;min-width:0;max-width:32%}.picv .hxreel{min-height:0;aspect-ratio:9/16;grid-column:auto}.picv .ma.feed{background:#fff;color:#0d0f1a}.picv .ma.story{min-height:0;aspect-ratio:9/15}
+.picv .adimg{min-height:90px}.picv .adf span{display:none}
+.picv.pv-strategy{background:linear-gradient(135deg,#0d0f1a,#1f3cff)}.picv .stb{transform:scale(.6);transform-origin:top center;width:150%;flex:none}
+.jv.jvm{display:grid;place-items:center;padding:8%;background:linear-gradient(160deg,#eef0f8,#dfe4ff)}.jvm .mph{width:76%;transform:none;margin:0}.jvm .ma{width:100%;background:#fff;color:#0d0f1a}
+@media(max-width:860px){.hxw{padding-bottom:104px}}

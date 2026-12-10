@@ -198,7 +198,7 @@ qa = [["Are you a real person?", "No, I'm Laura, an AI guide. I'm here for quick
       ["Who owns my site?", "You do, once it's paid for. The domain, the site and your social and ad accounts are all set up in your name."],
       ["What do I need to send?", "A few lines about what you sell, your prices, some photos if you have them, and about an hour for calls."]]
 
-svc_tiles = "".join(f'''<a class="rv d{i%2}" href="/{s}/"><div class="pic"><img src="/img/work/svc-{'social' if s=='social-media' else s}.jpg" alt="Concept example of our {n.lower()} work" loading="lazy"><span class="wtag">Concept</span></div>
+svc_tiles = "".join(f'''<a class="rv d{i%2}" href="/{s}/"><div class="pic"><img src="/img/work/svc-{'social' if s=='social-media' else s}.jpg" alt="Concept example of our {n.lower()} work" loading="lazy"><span class="tagc">Concept</span></div>
 <div class="tx"><span class="n">0{i+1}</span><h3>{n}</h3><p>{d}</p><span class="go">Explore {n.lower()} {AR}</span></div></a>''' for i, (s, n, _, d) in enumerate(SERV))
 
 home = f'''<section class="hero band"><div class="wrap">
@@ -210,7 +210,7 @@ home = f'''<section class="hero band"><div class="wrap">
   <ul class="ticks"><li>Prices on the page, no "call for a quote"</li><li>A real person checks every build and reads every message</li><li>Your website and accounts are in your name</li></ul>
  </div>
  <div class="stage" aria-label="Concept websites we designed">
-  <div class="dev lap swap"><span class="wtag">Concept</span><img class="on" src="/img/work/plumb.jpg" alt="Concept website for a plumber"><img src="/img/work/barber.jpg" alt="Concept website for a barber"><img src="/img/work/cafe.jpg" alt="Concept website for a café"><img src="/img/work/groom.jpg" alt="Concept website for a dog groomer"></div>
+  <div class="dev lap swap"><span class="tagc">Concept</span><img class="on" src="/img/work/plumb.jpg" alt="Concept website for a plumber"><img src="/img/work/barber.jpg" alt="Concept website for a barber"><img src="/img/work/cafe.jpg" alt="Concept website for a café"><img src="/img/work/groom.jpg" alt="Concept website for a dog groomer"></div>
   <div class="dev ph swap"><img class="on" src="/img/work/groom-m.jpg" alt="The dog groomer concept on a phone"><img src="/img/work/plumb-m.jpg" alt=""><img src="/img/work/barber-m.jpg" alt=""><img src="/img/work/cafe-m.jpg" alt=""></div>
   <div class="chip c1"><i></i>Built for phones first</div>
   <div class="chip c2">{ic("ads",True)}Ads that land on a page that sells</div>
@@ -234,8 +234,8 @@ home = f'''<section class="hero band"><div class="wrap">
 <section class="band"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">Our work</span><h2>See what we can build.</h2></div><p class="lede rv d1">We're a new studio, so until our first clients say yes to sharing their results, here are concept designs in our style. Every one is labelled concept.</p></div>
  <div class="work">
-  <a class="wk rv" href="/work/"><div class="frame"><img src="/img/work/plumb.jpg" alt="Concept website for a plumber" loading="lazy"><span class="wtag">Concept</span><div class="ph"><img src="/img/work/plumb-m.jpg" alt="" loading="lazy"></div></div><div class="tags"><span>Website</span><span>Google profile</span><span>Ads</span></div><h3>A plumber who gets the call first</h3><p>Price before we start, a tap-to-call button and the area in the first line.</p></a>
-  <a class="wk rv d1" href="/work/"><div class="frame"><img src="/img/work/barber.jpg" alt="Concept website for a barber" loading="lazy"><span class="wtag">Concept</span><div class="ph"><img src="/img/work/barber-m.jpg" alt="" loading="lazy"></div></div><div class="tags"><span>Website</span><span>Social media</span><span>TikTok ads</span></div><h3>A barber with a full chair</h3><p>Online booking up top, prices on show and short videos people share.</p></a>
+  <a class="wk rv" href="/work/"><div class="frame"><img src="/img/work/plumb.jpg" alt="Concept website for a plumber" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/plumb-m.jpg" alt="" loading="lazy"></div></div><div class="tags"><span>Website</span><span>Google profile</span><span>Ads</span></div><h3>A plumber who gets the call first</h3><p>Price before we start, a tap-to-call button and the area in the first line.</p></a>
+  <a class="wk rv d1" href="/work/"><div class="frame"><img src="/img/work/barber.jpg" alt="Concept website for a barber" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/barber-m.jpg" alt="" loading="lazy"></div></div><div class="tags"><span>Website</span><span>Social media</span><span>TikTok ads</span></div><h3>A barber with a full chair</h3><p>Online booking up top, prices on show and short videos people share.</p></a>
  </div>
  <div class="row" style="margin-top:56px"><a class="btn b" href="/work/">See all our work {AR}</a></div>
 </div></section>
@@ -294,24 +294,24 @@ HERO2 = f'''<section class="hero2"><div class="wrap">
   <ul class="trust"><li>Live in 10 working days</li><li>Prices on the page</li><li>Everything in your name</li></ul>
  </div>
  <div class="mos" aria-label="Laura, our AI guide, and concept work we designed">
-  <figure class="m1"><img src="/img/laura-studio.jpg" alt="Laura, Clairson's AI guide"><span class="wtag">Laura · AI guide</span></figure>
-  <figure class="m2"><img src="/img/work/plumb.jpg" alt="Concept website for a plumber"><span class="wtag">Concept website</span></figure>
-  <figure class="m3"><img src="/img/work/svc-ads.jpg" alt="Concept ads for local businesses"><span class="wtag">Concept ads</span></figure>
+  <figure class="m1"><img src="/img/laura-studio.jpg" alt="Laura, Clairson's AI guide"><span class="tagc">Laura · AI guide</span></figure>
+  <figure class="m2"><img src="/img/work/plumb.jpg" alt="Concept website for a plumber"><span class="tagc">Concept website</span></figure>
+  <figure class="m3"><img src="/img/work/svc-ads.jpg" alt="Concept ads for local businesses"><span class="tagc">Concept ads</span></figure>
  </div>
 </div></section>'''
 _reel = [("work/barber.jpg","Concept website for a barber"),("work/svc-social.jpg","Concept social media posts"),("work/cafe.jpg","Concept website for a café"),("work/svc-strategy.jpg","Concept growth plan"),("work/groom.jpg","Concept website for a dog groomer"),("work/svc-websites.jpg","Concept website on laptop and phone"),("work/plumb.jpg","Concept website for a plumber"),("work/svc-ads.jpg","Concept ads")]
-REEL = '<section class="reel" aria-label="Concept work we designed"><div class="reel-t">' + "".join(f'<figure{" aria-hidden=true" if k>=len(_reel) else ""}><img src="/img/{f}" alt="{"" if k>=len(_reel) else a}" loading="lazy"><span class="wtag">Concept</span></figure>' for k,(f,a) in enumerate(_reel+_reel)) + '</div></section>'
+REEL = '<section class="reel" aria-label="Concept work we designed"><div class="reel-t">' + "".join(f'<figure{" aria-hidden=true" if k>=len(_reel) else ""}><img src="/img/{f}" alt="{"" if k>=len(_reel) else a}" loading="lazy"><span class="tagc">Concept</span></figure>' for k,(f,a) in enumerate(_reel+_reel)) + '</div></section>'
 HOW_HOME = f'''<section class="band panel"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Three steps. Live in 10 working days.</h2></div><p class="lede rv d1">The same three steps for every client, so you always know what happens next and what it costs.</p></div>
  <div class="pics3">
-  <div class="pc rv"><figure><img src="/img/work/svc-strategy.jpg" alt="Concept growth plan" loading="lazy"><span class="wtag">Concept</span></figure><span class="n">01</span><h3>Think</h3><p>A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price.</p></div>
-  <div class="pc rv d1"><figure><img src="/img/work/svc-websites.jpg" alt="Concept website on a laptop and a phone" loading="lazy"><span class="wtag">Concept</span></figure><span class="n">02</span><h3>Do</h3><p>We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included.</p></div>
-  <div class="pc rv d2"><figure><img src="/img/work/svc-social.jpg" alt="Concept social media posts" loading="lazy"><span class="wtag">Concept</span></figure><span class="n">03</span><h3>Done</h3><p>You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.</p></div>
+  <div class="pc rv"><figure><img src="/img/work/svc-strategy.jpg" alt="Concept growth plan" loading="lazy"><span class="tagc">Concept</span></figure><span class="n">01</span><h3>Think</h3><p>A free 15-minute call. We learn what you sell and who buys it, check what your competitors do and agree the plan and the price.</p></div>
+  <div class="pc rv d1"><figure><img src="/img/work/svc-websites.jpg" alt="Concept website on a laptop and a phone" loading="lazy"><span class="tagc">Concept</span></figure><span class="n">02</span><h3>Do</h3><p>We build from your words and photos, phone-first, set up your profiles and send a private preview link. One round of changes is included.</p></div>
+  <div class="pc rv d2"><figure><img src="/img/work/svc-social.jpg" alt="Concept social media posts" loading="lazy"><span class="tagc">Concept</span></figure><span class="n">03</span><h3>Done</h3><p>You go live on your own domain with a 15-minute handover. Then we run your ads and social media every month, or hand you the keys.</p></div>
  </div>
  <div class="row" style="margin-top:40px"><a class="btn b" href="/how-we-work/">See how we work {AR}</a></div>
 </div></section>'''
 LAURA_HOME = f'''<section class="band"><div class="wrap split">
- <figure class="lph rv"><img src="/img/laura-cafe.jpg" alt="Laura, Clairson's AI guide" loading="lazy"><span class="wtag">Laura · AI guide</span></figure>
+ <figure class="lph rv"><img src="/img/laura-cafe.jpg" alt="Laura, Clairson's AI guide" loading="lazy"><span class="tagc">Laura · AI guide</span></figure>
  <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>Questions at 11pm? Ask Laura.</h2>
   <p class="lede">Laura is our AI guide. She isn't a person, and she says so. She answers questions about prices, timings and what you'd get, any hour of the day.</p>
   <ul class="ticks"><li>Gives you the price first, not a sales pitch</li><li>Books your free 15-minute call</li><li>A person reads every message she takes</li></ul>
@@ -320,10 +320,10 @@ LAURA_HOME = f'''<section class="band"><div class="wrap split">
 TRADES_HOME = f'''<section class="band" style="padding-top:0"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">Who we build for</span><h2>Local businesses that want the phone to ring.</h2></div><p class="lede rv d1">Trades, shops, salons, cafés and services. Four concept designs in our style, built phone-first, because that is where your customers look.</p></div>
  <div class="tr4">
-  <a class="tr rv" href="/work/"><img src="/img/work/plumb-m.jpg" alt="Concept phone website for a plumber" loading="lazy"><span class="wtag">Concept</span><div><h3>Trades</h3><p>Tap to call, price before we start.</p></div></a>
-  <a class="tr rv d1" href="/work/"><img src="/img/work/barber-m.jpg" alt="Concept phone website for a barber" loading="lazy"><span class="wtag">Concept</span><div><h3>Barbers and salons</h3><p>Booking up top, prices on show.</p></div></a>
-  <a class="tr rv d2" href="/work/"><img src="/img/work/cafe-m.jpg" alt="Concept phone website for a café" loading="lazy"><span class="wtag">Concept</span><div><h3>Cafés and food</h3><p>Menu, hours and the way in.</p></div></a>
-  <a class="tr rv d3" href="/work/"><img src="/img/work/groom-m.jpg" alt="Concept phone website for a dog groomer" loading="lazy"><span class="wtag">Concept</span><div><h3>Local services</h3><p>What you do, where, and how to book.</p></div></a>
+  <a class="tr rv" href="/work/"><img src="/img/work/plumb-m.jpg" alt="Concept phone website for a plumber" loading="lazy"><span class="tagc">Concept</span><div><h3>Trades</h3><p>Tap to call, price before we start.</p></div></a>
+  <a class="tr rv d1" href="/work/"><img src="/img/work/barber-m.jpg" alt="Concept phone website for a barber" loading="lazy"><span class="tagc">Concept</span><div><h3>Barbers and salons</h3><p>Booking up top, prices on show.</p></div></a>
+  <a class="tr rv d2" href="/work/"><img src="/img/work/cafe-m.jpg" alt="Concept phone website for a café" loading="lazy"><span class="tagc">Concept</span><div><h3>Cafés and food</h3><p>Menu, hours and the way in.</p></div></a>
+  <a class="tr rv d3" href="/work/"><img src="/img/work/groom-m.jpg" alt="Concept phone website for a dog groomer" loading="lazy"><span class="tagc">Concept</span><div><h3>Local services</h3><p>What you do, where, and how to book.</p></div></a>
  </div>
 </div></section>'''
 TIMELINE_HOME = f'''<section class="band panel"><div class="wrap">
@@ -351,7 +351,7 @@ HV2 = f'''<section class="hv2"><div class="wrap">
  <h1>Get found.<br>Get chosen.<br><em>Get busy.</em></h1>
  <div class="hv2r"><p class="lede">{_LEDE}</p>{_CTAK}</div>
 </div>
-<div class="hv2p"><figure><img src="/img/work/plumb.jpg" alt="Concept website for a plumber"><span class="wtag">Concept website</span></figure><figure><img src="/img/work/svc-social.jpg" alt="Concept social media posts"><span class="tagc">Concept posts</span></figure><figure><img src="/img/work/cafe.jpg" alt="Concept website for a café"><span class="tagc">Concept website</span></figure></div></section>'''
+<div class="hv2p"><figure><img src="/img/work/plumb.jpg" alt="Concept website for a plumber"><span class="tagc">Concept website</span></figure><figure><img src="/img/work/svc-social.jpg" alt="Concept social media posts"><span class="tagc">Concept posts</span></figure><figure><img src="/img/work/cafe.jpg" alt="Concept website for a café"><span class="tagc">Concept website</span></figure></div></section>'''
 
 HV3 = f'''<section class="hv3"><div class="wrap">
  <span class="eyebrow">Websites · Ads · Social media · Strategy</span>
@@ -359,10 +359,10 @@ HV3 = f'''<section class="hv3"><div class="wrap">
  <p class="lede">{_LEDE}</p>
  <div class="row" style="justify-content:center"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
 </div>
-<div class="phones" aria-label="Concept phone websites we designed">''' + "".join(f'<figure class="pn p{i}"><img src="/img/work/{f}" alt="{a}"><span class="wtag">Concept</span></figure>' for i,(f,a) in enumerate([("cafe-m.jpg","Concept café website on a phone"),("plumb-m.jpg","Concept plumber website on a phone"),("ad-barber.jpg","Concept ad for a barber"),("groom-m.jpg","Concept dog groomer website on a phone"),("barber-m.jpg","Concept barber website on a phone")])) + '</div><p class="cap c">Sample designs from our studio.</p></section>'
+<div class="phones" aria-label="Concept phone websites we designed">''' + "".join(f'<figure class="pn p{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("cafe-m.jpg","Concept café website on a phone"),("plumb-m.jpg","Concept plumber website on a phone"),("ad-barber.jpg","Concept ad for a barber"),("groom-m.jpg","Concept dog groomer website on a phone"),("barber-m.jpg","Concept barber website on a phone")])) + '</div><p class="cap c">Sample designs from our studio.</p></section>'
 
 HV4 = f'''<section class="hv4"><div class="wrap">
- <figure class="hv4p"><img src="/img/laura-tree.jpg" alt="Laura, Clairson's AI guide"><span class="wtag">Laura · AI guide</span></figure>
+ <figure class="hv4p"><img src="/img/laura-tree.jpg" alt="Laura, Clairson's AI guide"><span class="tagc">Laura · AI guide</span></figure>
  <div>
   <span class="eyebrow">Get found. Get chosen. Get busy.</span>
   <h1>Ask Laura. <em>Then let us build it.</em></h1>
@@ -379,11 +379,11 @@ HV4 = f'''<section class="hv4"><div class="wrap">
 HV5 = f'''<section class="hv5"><div class="wrap">
  <div class="hv5h"><div><span class="eyebrow">One plan, three results</span><h1>Found. Chosen. <span class="hl">Busy.</span></h1></div><div><p class="lede">{_LEDE}</p>{_CTA2}</div></div>
  <div class="flow">
-  <a href="/ads/" class="fl"><figure><img src="/img/work/svc-ads.jpg" alt="Concept ads"><span class="wtag">Concept</span></figure><b>01</b><h3>Get found</h3><p>Ads and social media that put you in front of people already looking.</p></a>
+  <a href="/ads/" class="fl"><figure><img src="/img/work/svc-ads.jpg" alt="Concept ads"><span class="tagc">Concept</span></figure><b>01</b><h3>Get found</h3><p>Ads and social media that put you in front of people already looking.</p></a>
   <span class="fa" aria-hidden="true">{AR}</span>
-  <a href="/websites/" class="fl"><figure><img src="/img/work/svc-websites.jpg" alt="Concept website"><span class="wtag">Concept</span></figure><b>02</b><h3>Get chosen</h3><p>A phone-first website with your prices, your area and one clear button.</p></a>
+  <a href="/websites/" class="fl"><figure><img src="/img/work/svc-websites.jpg" alt="Concept website"><span class="tagc">Concept</span></figure><b>02</b><h3>Get chosen</h3><p>A phone-first website with your prices, your area and one clear button.</p></a>
   <span class="fa" aria-hidden="true">{AR}</span>
-  <a href="/strategy/" class="fl"><figure><img src="/img/work/svc-strategy.jpg" alt="Concept growth plan"><span class="wtag">Concept</span></figure><b>03</b><h3>Get busy</h3><p>One plan behind it all, checked against the real numbers every month.</p></a>
+  <a href="/strategy/" class="fl"><figure><img src="/img/work/svc-strategy.jpg" alt="Concept growth plan"><span class="tagc">Concept</span></figure><b>03</b><h3>Get busy</h3><p>One plan behind it all, checked against the real numbers every month.</p></a>
  </div>
 </div></section>'''
 
@@ -391,7 +391,7 @@ HV6 = f'''<section class="hv6"><div class="wrap">
  <div><span class="eyebrow">Websites · Ads · Social media · Strategy</span>
   <h1>Marketing that looks like somebody cares.</h1>
   <p class="lede">{_LEDE}</p>{_CTAK}</div>
- <div class="bento" aria-label="Concept posts and ads we designed">''' + "".join(f'<figure class="b{i}"><img src="/img/work/{f}" alt="{a}"><span class="wtag">Concept</span></figure>' for i,(f,a) in enumerate([("ad-plumb.jpg","Concept ad for a plumber"),("post-p1.jpg","Concept social post"),("post-p5.jpg","Concept social post"),("ad-cafe.jpg","Concept ad for a café"),("post-p3.jpg","Concept social post"),("post-p6.jpg","Concept social post")])) + '''</div>
+ <div class="bento" aria-label="Concept posts and ads we designed">''' + "".join(f'<figure class="b{i}"><img src="/img/work/{f}" alt="{a}"><span class="tagc">Concept</span></figure>' for i,(f,a) in enumerate([("ad-plumb.jpg","Concept ad for a plumber"),("post-p1.jpg","Concept social post"),("post-p5.jpg","Concept social post"),("ad-cafe.jpg","Concept ad for a café"),("post-p3.jpg","Concept social post"),("post-p6.jpg","Concept social post")])) + '''</div>
 </div></section>'''
 
 _secs = ['<section' + x for x in _m[0].split('<section')[1:]]
@@ -422,7 +422,7 @@ def _tabs():
     return f'<div class="tabs" data-tabs><div class="tabwrap"><div class="wrap">{bar}</div></div>{pans}</div>'
 import re as _re
 def _noc(h):
-    h = _re.sub(r'<span class="wtag">Concept[^<]*</span>', '', h)
+    h = _re.sub(r'<span class="tagc">Concept[^<]*</span>', '', h)
     h = h.replace('alt="Concept ', 'alt="Sample design: ').replace('aria-label="Concept ', 'aria-label="Sample: ')
     h = h.replace('<span class="eyebrow">Who we build for</span><h2>Local businesses that want the phone to ring.</h2>', '<span class="eyebrow">What we\'d build for you</span><h2>Your trade, done properly.</h2>')
     h = h.replace("Trades, shops, salons, cafés and services. Four concept designs in our style, built phone-first, because that is where your customers look.", "Sample designs from our studio for four kinds of business. Yours is built from your own words and photos, phone-first, because that is where your customers look.")
@@ -648,13 +648,13 @@ STRAT = f'''<div class="stb" role="img" aria-label="A simple picture of a growth
 
 for slug, s in SP.items():
     if s["gallery"] and slug == "websites":
-        gal = '<div class="work">' + "".join(f'<div class="wk rv d{i%2}"><div class="frame"><img src="/img/work/{g}.jpg" alt="Concept website" loading="lazy"><span class="wtag">Concept</span><div class="ph"><img src="/img/work/{g}-m.jpg" alt="" loading="lazy"></div></div></div>' for i, g in enumerate(s["gallery"])) + '</div>'
+        gal = '<div class="work">' + "".join(f'<div class="wk rv d{i%2}"><div class="frame"><img src="/img/work/{g}.jpg" alt="Concept website" loading="lazy"><span class="tagc">Concept</span><div class="ph"><img src="/img/work/{g}-m.jpg" alt="" loading="lazy"></div></div></div>' for i, g in enumerate(s["gallery"])) + '</div>'
     elif s["gallery"] and slug == "ads":
         gal = '<div class="g4">' + "".join(f'<img class="rv d{i}" src="/img/work/{g}.jpg" alt="Concept ad" loading="lazy" style="border-radius:18px;box-shadow:0 14px 30px rgba(13,15,26,.12)">' for i, g in enumerate(s["gallery"])) + '</div>'
     elif s["gallery"]:
         gal = '<div class="posts">' + "".join(f'<img class="rv d{i%3}" src="/img/work/{g}.jpg" alt="Concept social post" loading="lazy">' for i, g in enumerate(s["gallery"])) + '</div>'
     else:
-        gal = f'<div class="shot rv"><img src="/img/work/{s["img"]}.jpg" alt="Concept strategy board" loading="lazy"><span class="wtag">Concept</span></div>'
+        gal = f'<div class="shot rv"><img src="/img/work/{s["img"]}.jpg" alt="Concept strategy board" loading="lazy"><span class="tagc">Concept</span></div>'
     if slug in SHOW_GAL: gal = SHOW_GAL[slug]
     elif slug == "strategy": gal = STRAT + '<p class="shcap">A picture of how a plan is laid out. Yours is built around your business on the free call.</p>'
     hero_vis = f'<div class="pshow">{SHOW_HERO[slug]}</div>' if slug in SHOW_HERO else f'<div class="pshow">{STRAT}</div>'

@@ -496,10 +496,14 @@ HV9 = f'''<section class="gm gx3" data-play data-3d data-step="0"><canvas class=
 HV10 = f'''<section class="hx" data-scene data-step="0">
  <div class="hxbg" aria-hidden="true">
   <video class="hxl on" data-k="street" autoplay muted loop playsinline preload="metadata" poster="/img/video/street-day.jpg"><source src="/img/video/street-day-m.mp4" type="video/mp4" media="(max-width:860px)"><source src="/img/video/street-day-hd.mp4" type="video/mp4"></video>
-  <div class="hxl" data-k="barber" data-src="/img/scene/barber.jpg"></div>
-  <div class="hxl" data-k="cafe" data-src="/img/scene/cafe.jpg"></div>
-  <div class="hxl" data-k="groomer" data-src="/img/scene/groomer.jpg"></div>
-  <div class="hxl" data-k="plumber" data-src="/img/scene/plumber.jpg"></div>
+  <div class="hxl" data-k="barber" data-src="/img/home/barber.jpg"></div>
+  <div class="hxl" data-k="cafe" data-src="/img/home/cafe.jpg"></div>
+  <div class="hxl" data-k="groomer" data-src="/img/home/groomer.jpg"></div>
+  <div class="hxl" data-k="plumber" data-src="/img/home/plumber.jpg"></div>
+  <div class="hxl" data-k="cleaner" data-src="/img/home/cleaner.jpg"></div>
+  <div class="hxl" data-k="clothing" data-src="/img/home/clothing.jpg"></div>
+  <div class="hxl" data-k="shop" data-src="/img/home/shop.jpg"></div>
+  <div class="hxl" data-k="florist" data-src="/img/home/florist.jpg"></div>
  </div>
  <div class="hxshade" aria-hidden="true"></div>
  <div class="wrap hxw">
@@ -528,7 +532,7 @@ HV10 = f'''<section class="hx" data-scene data-step="0">
    <h1>Type your business. <span class="hl">Watch it get found.</span></h1>
    <form class="hxf" autocomplete="off"><input name="n" maxlength="30" placeholder="e.g. Jay's Barbers" aria-label="Your business name"><button class="btn y" type="submit">Build it {AR}</button></form>
    <div class="hxbar"><i></i></div>
-   <div class="hxchips" role="group" aria-label="Or pick one to try"><span>Or try:</span><button type="button" data-pick="barber" data-pn="Your Barber Shop">Barber</button><button type="button" data-pick="cafe" data-pn="Your Café">Café</button><button type="button" data-pick="plumber" data-pn="Your Plumbing Co">Plumber</button><button type="button" data-pick="groomer" data-pn="Your Dog Groomers">Dog groomer</button><button type="button" data-pick="street" data-pn="Your Business">Anything else</button></div>
+   <div class="hxchips" role="group" aria-label="Or pick one to try"><span>Or try:</span><button type="button" data-pick="barber" data-pn="Your Barber Shop">Barber</button><button type="button" data-pick="cafe" data-pn="Your Café">Café</button><button type="button" data-pick="plumber" data-pn="Your Plumbing Co">Plumber</button><button type="button" data-pick="groomer" data-pn="Your Dog Groomers">Dog groomer</button><button type="button" data-pick="clothing" data-pn="Your Clothing Brand">Clothing brand</button><button type="button" data-pick="shop" data-pn="Your Gift Shop">Gift shop</button><button type="button" data-pick="florist" data-pn="Your Flower Shop">Florist</button><button type="button" data-pick="cleaner" data-pn="Your Cleaning Co">Cleaner</button><button type="button" data-pick="street" data-pn="Your Business">Anything else</button></div>
    <div class="hxend"><p><b>That took 10 seconds.</b> The real one takes 10 working days. Tap anything that popped up to see how we do it.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Type your business again</button></div></div>
    <small class="hxn0">A demo. Nothing you type is saved or sent.</small>
   </div>

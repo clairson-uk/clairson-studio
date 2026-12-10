@@ -133,8 +133,12 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
     cafe:{v:2,rc:'Straight out of the oven.',k:/caf[eé]|coffee|kitchen|restaurant|bak(e|ery)|cake|food|takeaway|pizza|grill|brunch|deli|catering|tea ?room|bistro|diner/i,q:'café near me',h:'Good coffee, slow mornings.',s:'Fresh bakes every day, brunch till 3.',c:'See the menu',ad:'Brunch is on',a:'#2f6b4f'},
     groomer:{v:3,rc:'Before and after.',k:/dog|groom|pet|paws?|pup|pooch|canine|vet\b/i,q:'dog groomer near me',h:'Happy dogs, tidy coats.',s:'Calm, one-to-one grooming.',c:'Book a groom',ad:'Fresh coat, happy dog',a:'#e0457b'},
     plumber:{v:4,rc:'How to stop a dripping tap.',k:/plumb|heating|boiler|gas\b|bathroom|tiler|tiling|handyman|drain|pipe/i,q:'plumber near me',h:"Leak? Boiler down? We're on our way.",s:'Fixed price, agreed before we start.',c:'Call now',ad:'Boiler down?',a:'#ff7a1a'},
+    cleaner:{v:0,rc:'Oven door, before and after.',k:/clean|maid|housekeep|window|carpet|oven|laundry|ironing/i,q:'cleaner near me',h:'Home spotless. Weekend back.',s:'Same cleaner every visit.',c:'Get a quote',ad:'Come home to clean',a:'#0e8f8a'},
+    clothing:{v:0,rc:'New drop, first look.',k:/cloth|boutique|fashion|apparel|streetwear|\bwear\b|tailor|dress|shoe|sneaker|trainer|vintage|denim|\bbrand\b/i,q:'clothing shop near me',h:'New drop. Limited run.',s:'In store and online. Easy returns.',c:'Shop the drop',ad:'The new drop is live',a:'#7c3aed'},
+    florist:{v:0,rc:'Today\'s bouquets, just in.',k:/flor|flower|bloom|bouquet|petal|plant|garden centre/i,q:'florist near me',h:'Fresh flowers, same day.',s:'Order by 2pm for delivery today.',c:'Order flowers',ad:'Say it with flowers',a:'#be185d'},
+    shop:{v:0,rc:'New in this week.',k:/gift|shop|store|craft|handmade|candle|book|toy|jewel|antique|homeware|market|studio/i,q:'gift shop near me',h:'Find something they will love.',s:'Handmade and local. Open 7 days.',c:'Visit us',ad:'One of a kind',a:'#b45309'},
     street:{v:0,rc:'A day in the life.',q:'',h:'What you do, where, and how to book.',s:'Said plainly, in the first line.',c:'Get in touch',ad:'Now booking',a:'#1f3cff'}};
-  var order=['street','barber','cafe','groomer','plumber'],cur='street',ci=0,cyc=null,tm=[],inp=P.querySelector('input'),S=P.querySelector('.hxstage'),
+  var order=['street','clothing','barber','shop','cafe','florist','plumber','groomer','cleaner'],cur='street',ci=0,cyc=null,tm=[],inp=P.querySelector('input'),S=P.querySelector('.hxstage'),
     rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,L={},M=P.querySelector('.hxm');
   P.querySelectorAll('.hxl').forEach(function(e){L[e.getAttribute('data-k')]=e});
   function load(k){var e=L[k],u=e&&e.getAttribute('data-src');if(u){e.style.backgroundImage='url('+u+')';e.removeAttribute('data-src')}}
@@ -143,7 +147,7 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
   function name(){return (inp.value||'').replace(/\s+/g,' ').trim()}
   function set(sel,v){P.querySelectorAll(sel).forEach(function(e){e.textContent=v})}
   function paint(){var n=name(),k=detect(n),d=T[k],nm=n||'Your business';
-    set('[data-nm]',nm);set('[data-q]',d.q||(nm.toLowerCase()+' near me'));set('[data-h]',d.h);set('[data-s]',d.s);set('[data-c]',d.c);set('[data-ad]',d.ad);set('[data-rc]',d.rc);set('[data-url]',(n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').slice(0,24))||'yourbusiness');var im='url('+(k==='street'?'/img/video/street-day.jpg':'/img/scene/'+k+'.jpg')+')';[S,M].forEach(function(e){if(!e)return;e.style.setProperty('--ac',d.a);e.setAttribute('data-v',d.v);e.style.setProperty('--img',im)});return k}
+    set('[data-nm]',nm);set('[data-q]',d.q||(nm.toLowerCase()+' near me'));set('[data-h]',d.h);set('[data-s]',d.s);set('[data-c]',d.c);set('[data-ad]',d.ad);set('[data-rc]',d.rc);set('[data-url]',(n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').slice(0,24))||'yourbusiness');var im='url('+(k==='street'?'/img/video/street-day.jpg':'/img/home/'+k+'.jpg')+')';[S,M].forEach(function(e){if(!e)return;e.style.setProperty('--ac',d.a);e.setAttribute('data-v',d.v);e.style.setProperty('--img',im)});return k}
   function cycle(){stop();if(rm)return;cyc=setInterval(function(){ci=(ci+1)%order.length;show(order[ci])},5200)}
   function stop(){if(cyc){clearInterval(cyc);cyc=null}}
   function step(n){P.setAttribute('data-step',n)}

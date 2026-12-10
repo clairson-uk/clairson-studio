@@ -5,6 +5,7 @@
 // - daily   runs a health check (alert if Laura fails), tidies each finished conversation (business, problem, wants, best plan, hot/warm/cold) and emails Isreal the list
 // - phone   Laura answers calls to her number first (/twilio/inbound, /twilio/turn; see phone.js)
 // - calls   Laura rings Isreal: email laura-call@clairson.co.uk from his Gmail (see calls.js); /twilio/* are Twilio's webhooks
+// - pro     Laura Pro, test version (/pro): a member's saved business, posts, captions, ads, review replies, plans, weekly check-ins (see pro.js)
 // - weekly  studies last week's questions, writes Laura's notes for herself, emails Isreal a digest
 // Free visitors get 5 questions a day (counted by a salted one-way hash of their address, kept 2 days).
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
@@ -14,6 +15,7 @@ import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber 
 import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
+import { handlePro, proWeekly } from "./pro.js";
 
 const MAX_TURNS = 24;
 const MAX_CHARS = 1500;
@@ -362,6 +364,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
     if (url.pathname === "/hq" || url.pathname.startsWith("/hq/")) return handleHq(request, env, emailIsreal);
+    if (url.pathname === "/pro" || url.pathname.startsWith("/pro/")) return handlePro(request, env, { claude, emailIsreal });
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
@@ -389,6 +392,7 @@ export default {
   async scheduled(event, env, ctx) {
     const calls = { "47 7 * * 1-6": morning, "37 14 * * 1-6": afternoon, "7 19 * * 1-6": checkin };
     if (calls[event.cron]) { ctx.waitUntil(calls[event.cron](env, emailIsreal).catch((e) => console.log("checkin failed", String(e && e.message || e).slice(0, 120)))); return; }
+    if (event.cron === "13 6 * * 1") ctx.waitUntil(proWeekly(env, { claude, emailIsreal }).catch((e) => console.log("pro weekly failed", String(e && e.message || e).slice(0, 120))));
     const job = event.cron === "13 6 * * 1" ? learn : daily;
     ctx.waitUntil(job(env).catch((e) => console.log("learn failed", String(e && e.message || e).slice(0, 120))));
   },

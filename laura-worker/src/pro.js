@@ -228,6 +228,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
   if (request.method === "GET" && p === "/pro") return (await memberFromCookie(request, env)) ? html(APP()) : html(loginPage());
 
   if (request.method === "POST" && p === "/pro/login") {
+    if (await memberFromCookie(request, env)) return new Response(null, { status: 303, headers: { location: "/pro", "cache-control": "no-store" } });
     // Test mode: only the Clairson inbox can receive a link. Later: an email field and a sending service.
     const email = OWNER;
     const now = Date.now();
@@ -245,13 +246,16 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
   }
 
   if (p === "/pro/in") {
-    if (request.method === "GET") { const t = url.searchParams.get("t") || ""; return t ? html(confirmPage(t)) : html(loginPage()); }
+    // Already signed in on this device (for example after pressing Back): go straight in, never ask for a new link.
+    const here = await memberFromCookie(request, env);
+    const goIn = () => new Response(null, { status: 303, headers: { location: "/pro", "cache-control": "no-store" } });
+    if (request.method === "GET") { if (here) return goIn(); const t = url.searchParams.get("t") || ""; return t ? html(confirmPage(t)) : html(loginPage()); }
     if (request.method === "POST") {
       const form = await request.formData().catch(() => null);
       const t = String((form && form.get("t")) || "");
       const h = await sha(t);
       const row = await one(env, "SELECT email, exp, used FROM pro_tokens WHERE h = ?", h);
-      if (!t || !row || row.used || row.exp < Date.now()) return html(loginPage("That link has expired or was already used. Ask for a new one."), 401);
+      if (!t || !row || row.used || row.exp < Date.now()) { if (here) return goIn(); return html(loginPage("That link has expired or was already used. Ask for a new one."), 401); }
       await env.DB.prepare("UPDATE pro_tokens SET used = 1 WHERE h = ?").bind(h).run();
       await env.DB.prepare("INSERT OR IGNORE INTO pro_members (email, created, status) VALUES (?, ?, 'test')").bind(row.email, new Date().toISOString()).run();
       const m = await one(env, "SELECT id FROM pro_members WHERE email = ?", row.email);

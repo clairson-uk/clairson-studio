@@ -7,7 +7,7 @@
 // Adding to the list: any chat or task emails laura-call@clairson.co.uk from his Gmail with the subject
 // "TODO: <item>" (no call is made). "DONE: <words>" ticks off the first open item containing those words.
 import { placeCall, validTwilio } from "./calls.js";
-import { say, LANG } from "./voice.js";
+import { say, LANG, wantsRepeat } from "./voice.js";
 
 const MAX_ITEMS = 5;
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
@@ -154,6 +154,10 @@ export async function handleCheckin(request, env, deps) {
     const heard = String(params.SpeechResult || "").trim().slice(0, 600);
     const silent = url.searchParams.get("silent") === "1";
     if (!silent && !heard) return twiml(gather("Sorry, I missed that. Say it again?", roleKey));
+    if (!silent && wantsRepeat(heard)) {
+      const last = [...turns].reverse().find((t) => t.role === "assistant");
+      return twiml(gather(last ? `Sure. ${last.content}` : "Sorry, say that again?", roleKey));
+    }
     let out = { say: "Okay, talk later.", done: [], drop: [], add: [], team: "", end: true };
     if (!silent) {
       turns.push({ role: "user", content: heard });

@@ -9,7 +9,7 @@
 // Secrets (Cloudflare only): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, LAURA_NUMBER, ISREAL_MOBILE.
 
 import { todoEmail } from "./checkin.js";
-import { say, LANG } from "./voice.js";
+import { say, LANG, wantsRepeat } from "./voice.js";
 
 const OWNER = "clairson.uk@gmail.com";
 const MAX_CALLS_PER_DAY = 10;
@@ -120,7 +120,18 @@ export function decodeSubject(raw) {
 }
 
 // Twilio webhooks: /twilio/answer (what he said) and /twilio/confirm (yes or no).
-export async function handleTwilio(request, env, emailIsreal) {
+const CALL_TALK = (ask) => `You are Laura, the AI assistant at Clairson (Isreal's UK web, ads and social studio), on a phone call with Isreal, the owner.
+You rang to tell him: "${ask}"
+Talk like a real person on the phone: warm, relaxed, British, one to three short spoken sentences. No lists, no symbols, no dashes, no markdown.
+Understand what he means even if the speech-to-text is messy (it mishears words; read for meaning, e.g. "Claire son" is Clairson).
+Your job: find out what he wants done about the message, answer his questions from what you know, and pass instructions to the team.
+If he gives an instruction, say it back in a few words so he can correct you. If he says yes, that's right, or similar, confirm and end.
+If he asks something you don't know (numbers, whether a post went out), say you'll get the team to check and email him. Never make things up.
+If he says bye, that's all, nothing, it's fine, or sounds finished, end politely.
+Money, sending emails in his name, or changing the name, handle or logo: note it, and say he'll need to type his yes in a chat.
+Reply ONLY with JSON: {"say": "what you say next", "instruction": "what Isreal wants the team to do, in plain words, or empty", "end": true or false}`;
+
+export async function handleTwilio(request, env, emailIsreal, claude) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id") || "";
   const params = Object.fromEntries(new URLSearchParams(await request.text()));
@@ -131,16 +142,52 @@ export async function handleTwilio(request, env, emailIsreal) {
   const key = encodeURIComponent(env.LAURA_HOOK_KEY || "");
   if (url.pathname === "/twilio/say") return twiml(callTwiml(origin, id, row.ask, key));
   if (url.pathname === "/twilio/answer") {
-    const heard = String(params.SpeechResult || "").trim().slice(0, 500);
-    if (!heard) return twiml(say("I didn't catch that, so I'll leave it in your email. Bye."));
-    await env.DB.prepare("UPDATE calls SET answer = ? WHERE id = ?").bind(heard, id).run().catch(() => {});
-    return twiml(`<Gather input="speech dtmf" numDigits="1" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/confirm?id=${id}&amp;k=${key}" method="POST">` +
-      say(`Got it: ${heard}. Shall I pass that on? Yes or no.`) + `</Gather>` +
-      say("I'll pass it on as I heard it, and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1&amp;k=${key}</Redirect>`);
+    // A real conversation (Isreal, 10 Dec 2026: "the same way I'm speaking to you right now").
+    const heard = String(params.SpeechResult || "").trim().slice(0, 600);
+    const silent = !heard;
+    const talkRow = await env.DB.prepare("SELECT talk FROM calls WHERE id = ?").bind(id).first().catch(() => null);
+    let turns = []; try { turns = JSON.parse((talkRow && talkRow.talk) || "[]"); } catch {}
+    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
+      `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;k=${key}</Redirect>`;
+    if (silent && !turns.length) return twiml(say("No problem, it's in your email too. Bye."));
+    if (!silent && wantsRepeat(heard)) {
+      const last = [...turns].reverse().find((t) => t.role === "assistant");
+      return twiml(gather(last ? `Sure. ${last.content}` : `Sure. ${row.ask}`));
+    }
+    let out = { say: "I'll leave it there. Anything else, I'll email you. Bye for now.", instruction: "", end: true };
+    if (!silent && claude) {
+      turns.push({ role: "user", content: heard });
+      try {
+        const r = await claude(env, {
+          system: CALL_TALK(row.ask),
+          messages: turns.map((t, i) => ({ role: t.role, content: i === 0 ? `[You opened the call with: "${row.ask}". What do you want me to do?]\n${t.content}` : t.content })),
+          maxTokens: 250, search: false,
+        });
+        const t = String(r.text || "");
+        out = { ...out, end: false, ...JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) };
+      } catch { out = { say: `Sorry, I'm a bit muddled. I've written down what you said and I'll email it to the team. Bye for now.`, instruction: heard, end: true }; }
+    } else if (!silent) out = { say: "Got it, I'll pass that on. Bye for now.", instruction: heard, end: true };
+    turns.push({ role: "assistant", content: String(out.say || "").slice(0, 400), instruction: out.instruction || "" });
+    const end = out.end || silent || turns.filter((t) => t.role === "user").length >= 8;
+    await env.DB.prepare("UPDATE calls SET talk = ?, answer = ? WHERE id = ?").bind(JSON.stringify(turns), turns.map((t) => t.instruction).filter(Boolean).join(" | ") || heard, id).run().catch(() => {});
+    if (!end) return twiml(gather(out.say));
+    const asks = turns.map((t) => t.instruction).filter(Boolean);
+    const transcript = turns.map((t) => `${t.role === "user" ? "Isreal" : "Laura"}: ${t.content}`).join("\n");
+    await env.DB.prepare("UPDATE calls SET status = 'answered' WHERE id = ?").bind(id).run().catch(() => {});
+    await emailIsreal(env, asks.length ? "Laura calls: answer from Isreal" : "Laura calls: no instruction",
+      `Laura asked: ${row.ask}\n\n` + (asks.length ? `Isreal wants (by phone, may be misheard):\n- ${asks.join("\n- ")}\n\nFor every Clairson chat and task: act on this as Isreal's instruction for routine work. Anything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat. If anything is unclear, ask him in the chat.\n\n` : "No instruction given.\n\n") +
+      `The call:\n${transcript}`);
+    return twiml(say(out.say || "Bye for now.") + "<Hangup/>");
   }
   if (url.pathname === "/twilio/confirm") {
     const reply = String(params.SpeechResult || params.Digits || "").toLowerCase();
     const unconfirmed = url.searchParams.get("unconfirmed") === "1";
+    if (!unconfirmed && wantsRepeat(reply)) {
+      const a = await env.DB.prepare("SELECT answer FROM calls WHERE id = ?").bind(id).first();
+      return twiml(`<Gather input="speech dtmf" numDigits="1" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/confirm?id=${id}&amp;k=${key}" method="POST">` +
+        say(`I heard: ${a ? a.answer : ""}. Shall I pass that on? Yes or no.`) + `</Gather>` +
+        say("I'll pass it on as I heard it, and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1&amp;k=${key}</Redirect>`);
+    }
     if (!unconfirmed && /\b(no|nope|wrong|again)\b/.test(reply)) {
       return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say("Sorry, say it once more.")}</Gather>` + say("Nothing heard. It's in your email. Bye."));
     }

@@ -493,31 +493,37 @@ HV9 = f'''<section class="gm gx3" data-play data-3d data-step="0"><canvas class=
  </div>
  <div class="gmv" aria-live="polite"><div class="cap3"><p class="c1"><b>Found.</b> Your sign is on.</p><p class="c2"><b>Chosen.</b> Your shop window is live.</p><p class="c3"><b>Busy.</b> Here they come.</p></div><div class="cf" aria-hidden="true"></div></div>
 </div></section>'''
-HV10 = f'''<section class="gm gmvid" data-play data-step="0"><video class="gmvideo" autoplay muted loop playsinline preload="metadata" poster="/img/video/street.jpg" aria-hidden="true"><source src="/img/video/street.mp4" type="video/mp4"></video><div class="gmshade" aria-hidden="true"></div><div class="wrap gmw">
- <div class="gmc">
-  <span class="eyebrow">Try it. It takes 10 seconds.</span>
-  <h1>Type your business. <span class="hl">Watch it get found.</span></h1>
-  <p class="lede">Pick what you do and press build. This is a quick demo of what we make for real: your website, your ads and your social media, joined up by one plan.</p>
-  <form class="gmf" autocomplete="off">
-   <input name="n" maxlength="26" placeholder="Your business name" aria-label="Your business name">
-   <div class="gmt" role="group" aria-label="What you do">''' + "".join(f'<button type="button" data-t="{k}" aria-pressed="{"true" if i==0 else "false"}">{n}</button>' for i,(k,n) in enumerate(_trades)) + f'''</div>
-   <button class="btn y" type="submit">Build it {AR}</button>
-  </form>
-  <ol class="lv"><li><b>1</b>Get found</li><li><b>2</b>Get chosen</li><li><b>3</b>Get busy</li></ol>
-  <div class="gmbar"><i></i></div>
-  <div class="gmend"><p><b>That took 10 seconds.</b> The real one takes 10 working days, and it's yours to keep.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Play again</button></div></div>
-  <small class="gmn">A demo. Nothing you type is saved or sent.</small>
+HV10 = f'''<section class="hx" data-scene data-step="0">
+ <div class="hxbg" aria-hidden="true">
+  <video class="hxl on" data-k="street" autoplay muted loop playsinline preload="metadata" poster="/img/video/street-day.jpg"><source src="/img/video/street-day.mp4" type="video/mp4"></video>
+  <div class="hxl" data-k="barber" data-src="/img/scene/barber.jpg"></div>
+  <div class="hxl" data-k="cafe" data-src="/img/scene/cafe.jpg"></div>
+  <div class="hxl" data-k="groomer" data-src="/img/scene/groomer.jpg"></div>
+  <div class="hxl" data-k="plumber" data-src="/img/scene/plumber.jpg"></div>
  </div>
- <div class="gms" aria-live="polite">
-  <div class="pcard srch"><div class="sb"><i></i><span data-q>plumber near me</span></div><div class="res"><u></u><span><b data-nm>Your business</b><small>Open now · Prices on site</small></span></div><div class="res dim"><u></u><span><b></b><small></small></span></div></div>
-  <div class="pcard adc"><em>Ad</em><strong data-ad>Boiler down?</strong><span data-nm>Your business</span></div>
-  <div class="phone"><div class="scr"><div class="sh"><b data-nm>Your business</b><i data-c1>Call now</i></div><h3 data-h>Leak? Boiler down? We're on our way.</h3><p data-s>Fixed price, agreed before we start.</p><div class="sbt"><span data-c2>Call now</span><span>Prices</span></div><div class="sblk"></div><div class="sblk s"></div><div class="sblk s2"></div></div></div>
-  <div class="pcard nt n1"><i></i><span><b>New enquiry</b><small>From your website</small></span></div>
-  <div class="pcard nt n2"><i></i><span><b>Call booked</b><small>Added to your calendar</small></span></div>
-  <div class="pcard nt n3"><i></i><span><b>New follower</b><small>Saw your video</small></span></div>
-  <div class="cf" aria-hidden="true"></div>
+ <div class="hxshade" aria-hidden="true"></div>
+ <div class="wrap hxw">
+  <div class="hxstage" aria-live="polite">
+   <p class="hxq">Right now, most customers walk straight past.</p>
+   <a class="hxp hxsign" href="/websites/"><small>Now open</small><b data-nm>Your business</b><span data-h>What you do, where, and how to book.</span><i><span data-c>Get in touch</span> {AR}</i></a>
+   <a class="hxp hxc hxs" href="/social-media/"><em>Found on Google</em><span class="hxsb"><u></u><span data-q>near me</span></span><span class="hxr"><b data-nm>Your business</b> · Open now</span><strong>How we get you found {AR}</strong></a>
+   <a class="hxp hxc hxa" href="/ads/"><em>Your ad</em><b data-ad>Now booking</b><span data-s>Said plainly, in the first line.</span><strong>How we run ads {AR}</strong></a>
+   <a class="hxp hxn n1" href="/how-we-work/"><u></u><span><b>New enquiry</b><small>How it works {AR}</small></span></a>
+   <a class="hxp hxn n2" href="{BOOK}" target="_blank" rel="noopener"><u></u><span><b>Call booked</b><small>Book yours {AR}</small></span></a>
+   <a class="hxp hxn n3" href="/social-media/"><u></u><span><b>New follower</b><small>Our social {AR}</small></span></a>
+   <div class="cf" aria-hidden="true"></div>
+  </div>
+  <div class="hxpanel">
+   <h1>Type your business. <span class="hl">Watch it get found.</span></h1>
+   <form class="hxf" autocomplete="off"><input name="n" maxlength="30" placeholder="e.g. Jay's Barbers" aria-label="Your business name"><button class="btn y" type="submit">Build it {AR}</button></form>
+   <div class="hxbar"><i></i></div>
+   <p class="hxtip">Any business works. The scene changes to match yours.</p>
+   <div class="hxend"><p><b>That took 10 seconds.</b> The real one takes 10 working days. Tap anything that popped up to see how we do it.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Type your business again</button></div></div>
+   <small class="hxn0">A demo. Nothing you type is saved or sent.</small>
+  </div>
  </div>
-</div></section>'''
+</section>'''
+
 PREV = [
  ("Own proof", "Our own videos up top. Clairson shown as client number one.", HV1),
  ("Big type", "Cream paper, huge headline, one strong picture row.", HV2),
@@ -528,7 +534,7 @@ PREV = [
  ("Own proof, in green", "Version 1's layout in version 5's green and lime.", HV1),
  ("Play: build yours", "The visitor types their business and watches it get built. Game-like.", HV8),
  ("Play in 3D: the high street", "A real 3D night street. The visitor's own shop lights up as they play.", HV9),
- ("Play on a real street", "Real-looking footage of a high street at dusk behind the game. Made in ElevenLabs.", HV10),
+ ("Your business, your scene", "A small panel over a living scene. Type any business: the background changes to match it, and every pop-up is a link.", HV10),
 ]
 _NOI = '<meta name="robots" content="noindex,nofollow">'
 def _bar(i):

@@ -7,12 +7,10 @@
 // Adding to the list: any chat or task emails laura-call@clairson.co.uk from his Gmail with the subject
 // "TODO: <item>" (no call is made). "DONE: <words>" ticks off the first open item containing those words.
 import { placeCall, validTwilio } from "./calls.js";
+import { say, LANG } from "./voice.js";
 
-const VOICE = "alice";
-const LANG = "en-GB";
 const MAX_ITEMS = 5;
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
-const say = (t) => `<Say voice="${VOICE}" language="${LANG}">${esc(t)}</Say>`;
 const twiml = (inner) => new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`, { headers: { "content-type": "text/xml" } });
 
 // From the email handler. Returns true if the subject was a to-do command.

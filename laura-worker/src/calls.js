@@ -9,15 +9,13 @@
 // Secrets (Cloudflare only): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, LAURA_NUMBER, ISREAL_MOBILE.
 
 import { todoEmail } from "./checkin.js";
+import { say, LANG } from "./voice.js";
 
 const OWNER = "clairson.uk@gmail.com";
 const MAX_CALLS_PER_DAY = 10;
-const VOICE = "alice"; // trial-safe basic voice; switch to Polly.Amy-Neural after upgrading
-const LANG = "en-GB";
 
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
 const twiml = (inner) => new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`, { headers: { "content-type": "text/xml" } });
-const say = (t) => `<Say voice="${VOICE}" language="${LANG}">${esc(t)}</Say>`;
 
 function ukHour() {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
@@ -46,10 +44,10 @@ export async function validTwilio(request, env, params) {
 }
 
 function callTwiml(origin, id, message, key) {
-  return `${say("Hi Isreal, it's Laura from Clairson.")}${say(message)}` +
+  return `${say("Hi Isreal, it's Laura.")}${say(message)}` +
     `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">` +
-    `${say("What would you like me to do? Tell me now, or just hang up.")}</Gather>` +
-    say("I didn't catch anything, so I'll leave it in your email. Bye.");
+    `${say("What do you want me to do? Just say it, or hang up if it's fine.")}</Gather>` +
+    say("No problem, it's in your email too. Bye.");
 }
 
 // Trial accounts refuse inline Twiml and extra options, so Twilio fetches the script from /twilio/say.
@@ -116,14 +114,14 @@ export async function handleTwilio(request, env, emailIsreal) {
     if (!heard) return twiml(say("I didn't catch that, so I'll leave it in your email. Bye."));
     await env.DB.prepare("UPDATE calls SET answer = ? WHERE id = ?").bind(heard, id).run().catch(() => {});
     return twiml(`<Gather input="speech dtmf" numDigits="1" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/confirm?id=${id}&amp;k=${key}" method="POST">` +
-      say(`I heard: ${heard}. Is that right? Say yes, or say no to try again.`) + `</Gather>` +
-      say("No answer, so I'll save it as heard and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1&amp;k=${key}</Redirect>`);
+      say(`Got it: ${heard}. Shall I pass that on? Yes or no.`) + `</Gather>` +
+      say("I'll pass it on as I heard it, and flag it in your email. Bye.") + `<Redirect method="POST">${origin}/twilio/confirm?id=${id}&amp;unconfirmed=1&amp;k=${key}</Redirect>`);
   }
   if (url.pathname === "/twilio/confirm") {
     const reply = String(params.SpeechResult || params.Digits || "").toLowerCase();
     const unconfirmed = url.searchParams.get("unconfirmed") === "1";
     if (!unconfirmed && /\b(no|nope|wrong|again)\b/.test(reply)) {
-      return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say("Okay, say it again.")}</Gather>` + say("Nothing heard. It's in your email. Bye."));
+      return twiml(`<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="6" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say("Sorry, say it once more.")}</Gather>` + say("Nothing heard. It's in your email. Bye."));
     }
     const r = await env.DB.prepare("SELECT ask, answer FROM calls WHERE id = ?").bind(id).first();
     const status = unconfirmed ? "answered_unconfirmed" : "answered";
@@ -133,7 +131,7 @@ export async function handleTwilio(request, env, emailIsreal) {
       `For every Clairson chat and task: act on this as Isreal's instruction for routine work. ` +
       `Anything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat. ` +
       `A spoken answer can be misheard: if anything is unclear, ask him in the chat.`);
-    return twiml(say("Got it. I've passed that on to the team. Bye for now."));
+    return twiml(say("Done. The team has it. Bye for now."));
   }
   return new Response("not found", { status: 404 });
 }

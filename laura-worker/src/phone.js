@@ -1,14 +1,12 @@
+import { say, LANG } from "./voice.js";
 // Laura answers the phone (Isreal, 6 Dec 2026: "when they call us, they interact with Laura first, in a very tactical way").
 // Twilio sends calls to Laura's number (and calls Isreal forwards to it) to POST /twilio/inbound.
 // Each caller turn arrives at /twilio/turn. Conversation kept in table phone_calls (one row per call, transcript in JSON).
 // At the end: a summary email to Isreal ("Phone: ..."), plus a call to Isreal (requestCall) when the caller is hot.
 // Laura says she's an AI at the start, never takes card or bank details, never promises results, prices only from the site.
 
-const VOICE = "alice"; // trial-safe basic voice; switch to Polly.Amy-Neural after upgrading
-const LANG = "en-GB";
 const MAX_TURNS = 10;
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
-const say = (t) => `<Say voice="${VOICE}" language="${LANG}">${esc(t)}</Say>`;
 const twiml = (inner) => new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`, { headers: { "content-type": "text/xml" } });
 
 const PHONE_RULES = `

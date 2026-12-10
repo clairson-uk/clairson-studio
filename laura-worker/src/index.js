@@ -101,6 +101,10 @@ function clean(messages) {
 
 async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs }) {
   const body = { model: model || env.MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages };
+  // Claude Sonnet 5.5 thinks before it writes unless told otherwise, and that thinking is paid for out of max_tokens.
+  // It was eating the whole allowance and leaving stubs like "30-Day Content" (10 Dec 2026). "between_tools" is its
+  // lowest thinking setting: straight to the answer. If the API ever rejects the field, we retry once without it.
+  if (/sonnet-5-5/.test(body.model)) body.thinking = { type: "between_tools" };
   if (search) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 2, user_location: { type: "approximate", country: "GB", timezone: "Europe/London" } }];
   let convo = messages, data;
   for (let round = 0; round < 3; round++) {
@@ -111,6 +115,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
     });
     if (!r.ok) {
       const t = await r.text().catch(() => "");
+      if (r.status === 400 && body.thinking && /thinking/i.test(t)) { console.log("thinking field rejected, retrying without", t.slice(0, 160)); delete body.thinking; round--; continue; }
       if (/credit balance|billing|insufficient/i.test(t)) await alertOnce(env, "credit", "URGENT: Laura has run out of AI credit",
         "Laura's AI account says the credit balance is too low, so she can't answer visitors until it's topped up.\n\nTop up at platform.claude.com (Billing) on the \"Laura's Individual Org\" account. That's a payment, so it's your click.");
       throw Object.assign(new Error("upstream " + r.status), { status: r.status });
@@ -130,7 +135,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
     text += b.text;
     for (const c of b.citations || []) if (c.url && !sources.some((s) => s.url === c.url)) sources.push({ url: c.url, title: c.title || c.url });
   }
-  return { text: text.trim(), sources: sources.slice(0, 5) };
+  return { text: text.trim(), sources: sources.slice(0, 5), stop: data.stop_reason || "", kinds: (data.content || []).map((b) => b.type).join(","), outTok: (data.usage && data.usage.output_tokens) || 0 };
 }
 
 async function latestNotes(env) {

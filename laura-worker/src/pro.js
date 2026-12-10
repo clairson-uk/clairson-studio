@@ -403,8 +403,16 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") + `Job: ${tool.prompt}`;
     let text;
     try {
-      const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: ["plan", "seasonal", "campaign"].includes(b.tool) ? 3800 : ["posts", "trends", "repurpose"].includes(b.tool) ? 3000 : 2200, search: Boolean(tool.search) });
-      text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
+      // A finished job is never this short. If Laura comes back with a stub, ask once more before giving up.
+      const least = ["review", "enquiry", "ask", "caption", "winback"].includes(b.tool) ? 120 : 400;
+      const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
+      for (let go = 0; go < 2; go++) {
+        const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: ["plan", "seasonal", "campaign"].includes(b.tool) ? 3800 : ["posts", "trends", "repurpose"].includes(b.tool) ? 3000 : 2200, search: Boolean(tool.search) });
+        text = clean(r.text);
+        if (text.length >= least) break;
+        console.log("pro short answer", JSON.stringify({ tool: b.tool, go, len: text.length, stop: r.stop, kinds: r.kinds, outTok: r.outTok, head: text.slice(0, 80) }));
+        text = "";
+      }
     } catch (e) {
       console.log("pro make failed", String(e && e.message || e).slice(0, 120));
       return out({ error: "Laura couldn't finish that just now. Try again in a minute." }, 502);

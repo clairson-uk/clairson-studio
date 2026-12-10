@@ -49,24 +49,29 @@ export const FIELDS = [
   ["tone", "How you sound", "e.g. friendly and a bit cheeky, never pushy", 200],
   ["goal", "What you want most right now", "e.g. fill Tuesday and Wednesday afternoons", 300],
   ["avoid", "Anything to never say", "e.g. never mention discounts", 300],
+  ["voice", "Paste 2 or 3 posts or messages you wrote yourself (so Laura sounds like you)", "e.g. Fresh fades all day lads, walk-ins welcome till 8", 1200],
 ];
 
 // The tools. "need" is what the member types for that job; Laura uses the saved profile for the rest.
 const TODAY_PROMPT = "Give the owner today's single most useful marketing job, chosen for this business, this day of the week and this time of year. Format exactly: first line the job in under 12 words; then 2 to 4 short lines on how to do it in under 15 minutes; then, if it involves posting, the ready-to-use words. Under 120 words. No sign-off.";
-const REMIX = { shorter: "Make it about half as long, keeping the best parts.", warmer: "Make it warmer and more personal, like the owner talking to a regular.", fun: "Make it more fun and a bit cheeky, still professional.", pro: "Make it more polished and professional.", another: "Write a completely different version with fresh angles." };
+const REMIX = { shorter: "Make it about half as long, keeping the best parts.", warmer: "Make it warmer and more personal, like the owner talking to a regular.", fun: "Make it more fun and a bit cheeky, still professional.", pro: "Make it more polished and professional.", another: "Write a completely different version with fresh angles.", deeper: "Go more in depth: add the detail a marketing manager would add (the exact steps, the best day and time to use it, what to say if someone replies, and what to measure), without padding.", platforms: "Give one version for each platform in the profile, each shaped for how that platform works (length, first line, hashtags or none, button or link), and say in one line what changed for each." };
 export const TOOLS = {
   posts: { label: "5 social posts", need: "Anything happening this week? (optional)", prompt: "Write 5 social media posts for this week. For each: a scroll-stopping first line (the hook, under 12 words, in the owner's customer's words), 2 to 4 short lines of value, one clear next step (how to book or buy, from the profile), and 3 to 5 hashtags including the town. Use the five post types listed under <post_types_for_this_set>, one post each, in that order, and label each post with its type. Under each post add a \"Scene:\" block as described in your rules." },
   caption: { label: "Captions for a photo or video", need: "Describe the photo or video", prompt: "Write 3 caption options for the photo or video described. Option 1 short (one line), option 2 medium (3 lines), option 3 a mini story (5 lines). Each starts with a hook, mentions the town naturally once, ends with one clear next step, and has 3 to 5 hashtags." },
   ads: { label: "Ad copy", need: "What should the ad sell, and where will it run? (e.g. Tuesday cuts, Facebook and Instagram)", prompt: "Write 3 ad versions for the offer described. For each: Primary text (under 90 words, hook first, one benefit, one proof point only if it is in the profile, one call to action), Headline (under 40 characters), Button (one of Book now, Call now, Learn more, Get quote, Shop now), and \"Picture:\" what the image or first 3 seconds of video should show. Then one short block \"Who to show it to\": area radius, age range and interests that fit the profile, and a sensible starting daily budget range in pounds for a small local test, saying it is a starting point to adjust after 5 to 7 days. UK rules: no \"guaranteed\", \"best\", \"#1\" or \"cheapest\"; prices only as given in the profile; no fake urgency." },
-  review: { label: "Reply to a review", need: "Paste the review and its star rating", prompt: "Write a reply to this customer review, to post publicly under it. Thank them by first name if given, mention one specific thing they said, and keep it under 70 words. If it is 3 stars or fewer: stay calm, never argue or blame, apologise for how they felt without admitting fault on facts you don't know, and invite them to get in touch privately using the booking or contact method in the profile. Then give a second, shorter version. Finally one line \"Tip:\" on what the business could learn from this review." },
+  review: { label: "Reply to a review", need: "Paste the review and its star rating", prompt: "Write a reply to this customer review, to post publicly under it. Thank them by first name if given, mention one specific thing they said, and keep it under 70 words. If it is 3 stars or fewer: stay calm, never argue or blame, apologise for how they felt without admitting fault on facts you don't know, and invite them to get in touch privately using the booking or contact method in the profile. Give 3 options to choose from, each labelled: \"Warm\", \"Short\" (under 30 words) and \"Professional\". Then \"What to learn:\" one line on what the business could take from this review, and \"Do next:\" one line (for a good review, how to ask this customer to tell a friend without offering a reward; for a bad one, the private follow-up to send)." },
   plan: { label: "30-day content plan", need: "Anything coming up this month? (optional: events, offers, quiet days)", prompt: "Make a 30-day content plan starting today. Group it by week (Week 1 to Week 4, plus days 29 and 30). Aim for 4 posts a week across the platforms in the profile. For each post: Day and date, platform, format (photo, short video, carousel, story, Google post), the idea in one line, and the first line of the caption. Tie at least one post a week to the owner's main goal, and use real UK dates and seasons that fall in these 30 days. End with \"This month's one habit:\" a single small habit that keeps the plan going." },
   video: { label: "Short video script", need: "What should the video be about? (optional)", prompt: "Write a 15 to 25 second vertical video script the owner can film on their phone today. Structure: Hook (0 to 2 s, spoken and on-screen text), Reason (why it matters), Show (the thing itself), Ask (one next step). For each part give: what to film (shot), what to say (under 25 words), on-screen text (under 6 words). Then a caption and 3 to 5 hashtags. Keep it doable alone, no special kit." },
   google: { label: "Google Business post", need: "Anything to announce? (optional: offer, news, opening hours)", prompt: "Write 2 Google Business Profile updates (each under 1,000 characters, first 80 characters carry the point and the town). Each ends with which button to choose (Book, Call now, Learn more, Order online) and \"Picture:\" what photo to add. Add one line on why Google posts help people choose them on Maps." },
   offer: { label: "Offer ideas", need: "What do you want more of? (e.g. quiet Tuesdays, new customers, bigger orders)", prompt: "Give 5 offer ideas that would genuinely help this business get what the owner asked for, without cheapening the brand. For each: the offer in one line, why it works for their customers, what it costs them roughly (say it's an estimate), and the first line of a post announcing it. Then pick the one you'd try first and say why in two sentences. No fake scarcity; every offer must be something they can honour." },
-  enquiry: { label: "Reply to an enquiry", need: "Paste the message a customer sent you", prompt: "Write a reply to this customer enquiry that answers what they asked, sounds like the owner, and moves them to booking or buying using the method in the profile. Under 80 words, friendly, one clear next step, no pressure. If they asked a price that isn't in the profile, leave a gap like [your price]. Then a shorter text-message version, and one line \"Follow up:\" what to send if they haven't replied in 2 days." },
+  enquiry: { label: "Reply to an enquiry", need: "Paste the message a customer sent you", prompt: "Write a reply to this customer enquiry that answers what they asked, sounds like the owner, and moves them to booking or buying using the method in the profile. Under 80 words, friendly, one clear next step, no pressure. If they asked a price that isn't in the profile, leave a gap like [your price]. Then a shorter text-message version, the full \"Follow up:\" message to send if they haven't replied in 2 days, and \"If they say it's too dear:\" a calm two-line reply that explains the value without cutting the price." },
   winback: { label: "Win back old customers", need: "Who to message? (optional: e.g. not seen in 3 months)", prompt: "Write a short message to send to past customers who haven't been back for a while: one version for text or WhatsApp (under 45 words) and one for email (subject line plus under 110 words). Warm, personal, no guilt-tripping, with one easy reason to come back that is true for this business and one clear way to book. Add one line on UK rules: only message people who gave their details and haven't opted out, and include a simple way to opt out." },
   seasonal: { label: "Seasonal pack", need: "Which season or date? (optional, Laura picks the next big one)", prompt: "Make a ready-to-use pack for the next big UK date or season relevant to this business (or the one the owner named): 3 posts with Picture lines, 1 short video idea, 1 Google post, 1 ad headline and primary text, and a one-line opening-hours or availability message. Use real dates for this year. Tie everything to the owner's goal." },
   trends: { label: "This week's trends", need: "Anything you'd like to try? (optional)", prompt: "Pick the 3 trends from <this_weeks_trends> that best fit this business (skip any that don't suit the trade or the owner's tone, and say so in one line). For each: \"Trend:\" what it is in one plain line, \"Why it fits you:\" one line, \"Your version:\" the ready-to-use words (hook, what to say or caption, one next step), and a \"Scene:\" block. Then \"Do first:\" which one to film today and why. If <this_weeks_trends> is empty, say plainly that this week's trends aren't in yet and give 3 formats that are working for local businesses in general, clearly labelled as general formats, not this week's trends. Never name a song or sound; say \"a trending sound from the app's own library\"." },
+  campaign: { label: "Full campaign from one goal", need: "What's the goal? (e.g. fill January, launch a new service, sell 20 gift vouchers)", prompt: "Build a complete 2-week campaign for the goal the owner gave, all tied to one message. Sections: \"The one message\" (a single line everything repeats), \"Week 1\" and \"Week 2\" (3 posts each: day, platform, hook, the full words, and a Scene block), \"The ad\" (primary text, headline, button, who to show it to, a starting daily budget range that is clearly a starting point), \"Google Business post\", \"Message to past customers\" (text version, with an opt-out line), \"In the shop or on the van\" (one offline idea that costs little), and \"How you'll know it worked\" (2 numbers to watch and what good looks like for a business this size, said as a guide not a promise)." },
+  repurpose: { label: "Turn one thing into many", need: "Paste one thing you already have: a post, a review, a photo description, a customer question", prompt: "Take the one piece the owner pasted and turn it into 6 different pieces: a short video script with Scene, a photo post, a story (3 frames), a Google Business post, a message to past customers, and one ad headline with primary text. Each must stand on its own and open differently. If the piece is a customer review, never change the customer's words and remind the owner to ask before using their name." },
+  check: { label: "Check my draft", need: "Paste a post, ad or message you wrote", prompt: "Review the owner's own draft like a sharp, kind editor. Give: \"Score:\" out of 10 with one line why, \"Keep:\" what already works (1 or 2 points), \"Fix:\" up to 4 specific changes, most important first (hook, clarity, the next step, length, tone match with the profile, and any UK advertising rule it breaks, said plainly), then \"Your draft, improved:\" the rewritten version that still sounds like them, and a Scene block if it is for social media. Never invent facts to improve it; leave gaps like [add your price]." },
+  reviews: { label: "Get more reviews", need: "Where do you want reviews? (optional: Google, Facebook)", prompt: "Write a simple review-request kit: \"Ask in person\" (the exact two sentences to say at the till or at the end of a job), \"Text or WhatsApp\" (under 40 words, with a gap like [your review link]), \"Follow-up after 3 days\" (one gentle nudge, then stop), \"Card or sign\" (wording for a small counter card or van sticker), and \"When to ask\" (the best moment for this trade). UK rules, said plainly at the end: never offer money, discounts or gifts for reviews, never write your own, and ask every customer, not just the happy ones." },
   ask: { label: "Ask Laura anything", need: "Your question about your business", prompt: "Answer the owner's question as their own marketing manager who knows the business well. Be specific to their trade and town, practical, and honest about what you don't know. Under 250 words, with numbered steps where it helps. End with the single next action." },
   checkup: { label: "Business check-up", need: "Anything to look at in particular? (optional)", search: true, prompt: "Do a quick online check-up of this business using web search: look for their website and social links from the profile, and how they show up when someone searches their trade and town. Report: \"What's working\" (2 to 3 points), \"Fix first\" (the 3 changes that would win more customers, most important first, each with how to do it), and \"Quick win today\" (one 10-minute job). Only report what you actually found; if you couldn't find something, say so plainly. Under 320 words." },
   checkin: { label: "Weekly check-in", need: "How did last week go? (optional)", prompt: "Write this week's check-in for the owner, like a sharp marketing manager who knows the business. Sections: \"This week's 3 jobs\" (3 specific, doable tasks, each under 20 minutes, tied to the goal and the time of year), \"One post to do today\" (fully written, with the Picture line), \"One thing to check\" (Google Business Profile, reviews, bio, website or booking, whichever matters most for this business), and \"How you'll know it worked\" (one number to watch). Keep it under 280 words and encouraging." },
@@ -82,6 +87,9 @@ Rules:
 - UK advertising rules: no "guaranteed", "best", "#1" or "cheapest" claims; prices exactly as given; no fake urgency or fake scarcity; never suggest paying for or rewarding reviews.
 - Say "social media" for advice that applies to every app; name an app only when the profile says they use it or the job is for that app.
 - Words and picture together. Anything meant for social media, an ad or a video comes with a "Scene:" block of 3 to 5 short lines: Where (the exact spot in their shop, van or job), In shot (who and what is in frame, what they are doing), Camera (phone upright or sideways, angle, close or wide, still or moving, how many seconds), Light and look (window light, lamp, time of day, colours on show), On screen (any words to put on the picture, under 6 words). It must be doable alone on a phone with no special kit. Never tell them to show a customer's face without that person's yes.
+- In depth, not long-winded. Think like a marketing manager with ten years in this exact trade: be specific to the trade, the town and the customer in the profile, name the best day and time to use each piece when it matters, and say the one thing to watch for. Cut any line that would fit any business.
+- Pro tip, every time. End every job with one line starting "Pro tip:" that a seasoned owner in this trade would nod at: a specific, practical move for this business (timing, placement, a small detail in the shot, a follow-up, a way to reuse the piece). Never a generic tip like "be consistent" or "post regularly", never a made-up statistic, and never the same tip twice in <already_written>.
+- Their voice. If the profile has posts the owner wrote themselves, study them for rhythm, favourite words, length and how they sign off, and write so it could sit beside them unnoticed. Never copy their sentences back.
 - Always fresh. If <already_written> is given, treat every idea, hook, opening word, post type and scene in it as used up: write nothing like them. Vary sentence shapes and how posts open; never start two posts the same way.
 - Trends: if <this_weeks_trends> is given, use at most one trend where it fits this business naturally, adapted to their trade and town, and label it "Trend used:". Never force one in. Never name a copyrighted song, a brand's campaign or another creator.
 - Format: plain text with short headings on their own line and numbered or dashed lists. No tables, no markdown symbols like ** or #.
@@ -89,7 +97,7 @@ Rules:
 - Finish with one short line starting "Want us to do it for you?" saying in one sentence that the Clairson team can run this for them (Presence from £795 a month, Growth from £1,495 a month, see www.clairson.co.uk/pricing/). Only on the plan and the weekly check-in; never on the other jobs.`;
 
 function profileText(p) {
-  return FIELDS.map(([k, label]) => (p && p[k] ? `${label}: ${String(p[k]).slice(0, 600)}` : null)).filter(Boolean).join("\n");
+  return FIELDS.map(([k, label]) => (p && p[k] ? `${label}: ${String(p[k]).slice(0, 1200)}` : null)).filter(Boolean).join("\n");
 }
 
 async function all(env, sql, ...args) {
@@ -148,10 +156,10 @@ const confirmPage = (t) => shell({ main: `<div class="card"><h2>Sign in</h2><p>T
 <form method="post" action="/pro/in"><input type="hidden" name="t" value="${t.replace(/[^A-Za-z0-9_-]/g, "")}"><button type="submit">Open Laura Pro</button></form></div>` });
 
 const GROUPS = [
-  ["Post and create", ["posts", "trends", "video", "caption", "plan", "seasonal"]],
-  ["Win customers", ["ads", "google", "offer", "winback"]],
+  ["Post and create", ["posts", "trends", "video", "caption", "repurpose", "plan", "seasonal"]],
+  ["Win customers", ["campaign", "ads", "google", "offer", "winback", "reviews"]],
   ["Reply", ["enquiry", "review"]],
-  ["Grow", ["checkin", "checkup", "ask"]],
+  ["Grow", ["checkin", "checkup", "check", "ask"]],
 ];
 const APP = () => shell({
   top: `<form method="post" action="/pro/out"><button class="ghost" type="submit">Sign out</button></form>`,
@@ -160,7 +168,7 @@ const APP = () => shell({
 const FIELDS=${JSON.stringify(FIELDS.map(([k, l, ph]) => [k, l, ph]))};
 const TOOLS=${JSON.stringify(Object.fromEntries(Object.entries(TOOLS).map(([k, v]) => [k, { label: v.label, need: v.need }])))};
 const GROUPS=${JSON.stringify(GROUPS)};
-const REMIX=[['shorter','Shorter'],['warmer','Warmer'],['fun','More fun'],['pro','More polished'],['another','Another version']];
+const REMIX=[['shorter','Shorter'],['warmer','Warmer'],['fun','More fun'],['pro','More polished'],['another','Another version'],['deeper','More in depth'],['platforms','One per platform']];
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const when=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const api=(p,b)=>fetch(p,{method:b?'POST':'GET',credentials:'same-origin',headers:b?{'content-type':'application/json','x-pro':'1'}:{},body:b?JSON.stringify(b):undefined}).then(async r=>{if(r.status===401){location.reload();throw new Error('sign in')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j});
@@ -181,7 +189,7 @@ function profileCard(open){
   const src=draft||S.profile||{};
   c.appendChild($('p','mute',draft&&Object.keys(draft).length?"Laura filled these in. Check them, fix anything wrong and add what's missing. Only real facts: she never makes up prices or results.":'Laura uses this for everything she writes. Only real facts: she never makes up prices or results.'));
   const f=$('form');
-  for(const [k,l,ph] of FIELDS){f.appendChild($('label','',l));const big=['offer','customer','different','goal','avoid'].includes(k);const i=$(big?'textarea':'input');i.name=k;i.placeholder=ph;i.value=src[k]||'';f.appendChild(i)}
+  for(const [k,l,ph] of FIELDS){f.appendChild($('label','',l));const big=['offer','customer','different','goal','avoid','voice'].includes(k);const i=$(big?'textarea':'input');i.name=k;i.placeholder=ph;i.value=src[k]||'';f.appendChild(i)}
   const msg=$('p','mute');const b=$('button','','Save my business');b.type='submit';f.appendChild($('div','bar')).appendChild(b);f.appendChild(msg);
   f.onsubmit=e=>{e.preventDefault();const d={};for(const [k] of FIELDS)d[k]=f.elements[k].value.trim();if(!d.name||!d.trade){msg.className='err';msg.textContent='Add your business name and what you do.';return}
     b.disabled=true;api('/pro/profile',d).then(r=>{S.profile=r.profile;draft=null;todayText=null;render(false)}).catch(x=>{msg.className='err';msg.textContent=x.message;b.disabled=false})};
@@ -239,8 +247,8 @@ function pickTypes(lastBody) {
   while (picks.length < 5 && pool.length) picks.push(pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]);
   return picks;
 }
-const FRESH_KINDS = ["posts", "trends", "video", "caption", "google", "offer", "seasonal", "plan", "winback", "ads"];
-const TREND_KINDS = ["posts", "trends", "video", "plan", "seasonal", "checkin"];
+const FRESH_KINDS = ["posts", "trends", "video", "caption", "google", "offer", "seasonal", "plan", "winback", "ads", "campaign", "reviews"];
+const TREND_KINDS = ["posts", "trends", "video", "plan", "seasonal", "checkin", "campaign"];
 const TREND_DAYS = 3;
 
 async function latestTrends(env) { return one(env, "SELECT at, body FROM pro_trends ORDER BY id DESC LIMIT 1"); }
@@ -273,7 +281,7 @@ export async function improvePro(env, { claude, emailIsreal }) {
   if (rows.length < 5) return;
   const tools = {}, changes = {};
   for (const r of rows) {
-    const m = String(r.title).match(/ \((shorter|warmer|more fun|polished|new version)\)$/);
+    const m = String(r.title).match(/ \((shorter|warmer|more fun|polished|new version|in depth|per platform)\)$/);
     if (m) { const k = r.kind + " -> " + m[1]; changes[k] = (changes[k] || 0) + 1; } else tools[r.kind] = (tools[r.kind] || 0) + 1;
   }
   const fmt = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n}`).join("\n") || "(none)";
@@ -369,7 +377,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     const tool = b && TOOLS[b.tool];
     if (!tool) return out({ error: "Pick something for Laura to do." }, 400);
     const input = String(b.input || "").trim().slice(0, 2000);
-    if (["caption", "review", "ads", "enquiry", "ask"].includes(b.tool) && !input) return out({ error: "Laura needs a few words for this one: " + tool.need }, 400);
+    if (["caption", "review", "ads", "enquiry", "ask", "campaign", "repurpose", "check"].includes(b.tool) && !input) return out({ error: "Laura needs a few words for this one: " + tool.need }, 400);
     const used = await usedToday();
     if (used >= DAILY_LIMIT) return out({ error: `That's today's ${DAILY_LIMIT} jobs. Laura will be ready again tomorrow.` }, 429);
     const prof = await one(env, "SELECT data FROM pro_profiles WHERE member_id = ?", member.id);
@@ -395,7 +403,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") + `Job: ${tool.prompt}`;
     let text;
     try {
-      const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: ["plan", "seasonal"].includes(b.tool) ? 3400 : ["posts", "trends"].includes(b.tool) ? 2600 : 2000, search: Boolean(tool.search) });
+      const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: ["plan", "seasonal", "campaign"].includes(b.tool) ? 3800 : ["posts", "trends", "repurpose"].includes(b.tool) ? 3000 : 2200, search: Boolean(tool.search) });
       text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
     } catch (e) {
       console.log("pro make failed", String(e && e.message || e).slice(0, 120));
@@ -457,11 +465,11 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     if (used >= DAILY_LIMIT) return out({ error: `That's today's ${DAILY_LIMIT} jobs. Laura will be ready again tomorrow.` }, 429);
     const prof = await one(env, "SELECT data FROM pro_profiles WHERE member_id = ?", member.id);
     try {
-      const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: `<business_profile>\n${profileText(prof ? JSON.parse(prof.data) : {})}\n</business_profile>\n\n<your_last_version>\n${it.body.slice(0, 6000)}\n</your_last_version>\n\nJob: Rewrite your last version. ${how} Keep the same structure, the same facts and the same rules.` }], maxTokens: 2400, search: false });
+      const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: `<business_profile>\n${profileText(prof ? JSON.parse(prof.data) : {})}\n</business_profile>\n\n<your_last_version>\n${it.body.slice(0, 6000)}\n</your_last_version>\n\nJob: Rewrite your last version. ${how} Keep the same facts and the same rules, and keep the structure unless the change asks for a new one. End with a new Pro tip that fits this version.` }], maxTokens: 3000, search: false });
       const text = (r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       if (!text) return out({ error: "Laura came back empty. Try again." }, 502);
       await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(today(), "pro:" + member.id).run().catch(() => {});
-      const title = it.title.replace(/ \((shorter|warmer|more fun|polished|new version)\)$/, "") + " (" + { shorter: "shorter", warmer: "warmer", fun: "more fun", pro: "polished", another: "new version" }[b.how] + ")";
+      const title = it.title.replace(/ \((shorter|warmer|more fun|polished|new version|in depth|per platform)\)$/, "") + " (" + { shorter: "shorter", warmer: "warmer", fun: "more fun", pro: "polished", another: "new version", deeper: "in depth", platforms: "per platform" }[b.how] + ")";
       const at = new Date().toISOString();
       const ins = await env.DB.prepare("INSERT INTO pro_items (member_id, kind, title, body, at) VALUES (?, ?, ?, ?, ?)").bind(member.id, it.kind, title, text, at).run();
       return out({ item: { id: ins.meta && ins.meta.last_row_id, kind: it.kind, title, body: text, at }, used: used + 1 });

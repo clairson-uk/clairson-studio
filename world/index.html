@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clairson World</title>
+<meta name="claude:search" content="A 3D, rotatable game world: Clairson's AI team runs a floating British town in the middle, surrounded by 50 plots of land that businesses unlock when they become Clairson clients. Drag to spin it, tap a building to meet its AI agents, tap a plot to preview your own shop on it. Looks like a cosy low-poly town-builder or strategy game with a real day and night sky.">
+<style>
+/* VOICE: a cosy, classic British town-builder game; warm and trustworthy for local business owners
+   IDEA: Clairson's AI team runs the town centre; 50 plots around it are unlocked by becoming a client
+   PICTURE: full-screen 3D island world you can spin, real UK day or night sky, hills, clouds, job packets
+   COLOUR and TYPE: brick, slate, grass, Clairson cobalt #1F3CFF and yellow #FFD43B; Chakra Petch + Inter
+   LAYOUT: full-bleed scene, slim game HUD, side panel (bottom sheet on phones) */
+:root{color-scheme:dark;--ink:#f3f4ff;--mut:#b7bde0;--yel:#FFD43B;--blue:#1F3CFF;--card:rgba(12,16,46,.86);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1240;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;height:100dvh}
+h1,h2,h3,.chip b{font-family:"Chakra Petch",Inter,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<style>
+#scene{position:fixed;inset:0}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:3}
+.hud>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;backdrop-filter:blur(6px);text-decoration:none;color:inherit}
+.logo h1{margin:0;font-size:22px;line-height:1.05}
+.logo small{display:block;color:var(--mut);font-size:13px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap;backdrop-filter:blur(6px)}
+.chip b{color:var(--yel);font-size:16px}
+.chip.btn{min-height:44px}
+.chip.btn[aria-pressed=true]{background:var(--yel);color:#0a0d18}
+.cta{background:var(--yel);color:#0a0d18;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}
+.labels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.lab{position:absolute;transform:translate(-50%,-100%);background:rgba(10,14,40,.84);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font:700 14px "Chakra Petch",sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.hint{position:fixed;left:12px;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mut);max-width:min(440px,calc(100% - 24px));z-index:3}
+.hint strong{color:var(--ink)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px "Chakra Petch",sans-serif;color:var(--mut);z-index:1;text-align:center;padding:20px}
+</style>
+<div id="load">Building Clairson World…</div>
+<div id="scene" aria-label="3D map of Clairson World. Drag to rotate, scroll or pinch to zoom, tap a building or a plot to open it."></div>
+<div class="labels" id="labels"></div>
+<div class="hud">
+  <a class="logo" href="/" aria-label="Clairson home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#1F3CFF"/><path d="M15 15 L27 9 A13 13 0 1 0 27 21 Z" fill="#FFD43B"/></svg><div><h1>Clairson World</h1><small>Explore free. Clients own the land.</small></div></a>
+  <span class="chip">UK time <b id="clock">--:--</b></span>
+  <span class="chip"><b>50</b> plots · <b id="nFree">50</b> available</span>
+  <span class="chip" id="phase">Day shift</span>
+  <button class="chip btn" id="spin" type="button" aria-pressed="true">Auto-spin</button>
+  <button class="chip btn" id="tour" type="button" aria-pressed="false">Take the tour</button>
+</div>
+<div class="hint" id="hint"><strong>Drag to spin the world.</strong> The town in the middle is run by Clairson's AI team: tap a building to meet them. The 50 plots around it are for our clients: tap one to preview your own shop on it.</div>
+
+<style>
+.panel{position:fixed;top:84px;right:12px;bottom:12px;width:min(390px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-y:auto;transform:translateX(calc(100% + 24px));transition:transform .35s ease;backdrop-filter:blur(8px);z-index:4}
+.panel.open{transform:none}
+.panel h2{margin:0 0 4px;font-size:28px;line-height:1.05}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:10px;color:#0a0d18}
+.panel p{margin:6px 0 14px;color:var(--mut)}
+.ag{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.ag h3{margin:0;font-size:17px}
+.when{font-size:13px;color:var(--yel);white-space:nowrap;text-align:right}
+.what{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:22px}
+.perks{margin:0 0 14px;padding-left:20px;color:var(--mut)}
+.perks li{margin:4px 0}
+.prev{display:grid;gap:8px;margin:10px 0 16px}
+.prev label{font-size:14px;color:var(--mut)}
+.prev input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:8px 12px;font-size:16px}
+.prev button{min-height:44px;border-radius:12px;border:0;background:#1F3CFF;color:#fff;font-weight:700}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:600px){#phase,.hint{display:none}.logo h1{font-size:19px}.panel{top:auto;height:60dvh;transform:translateY(calc(100% + 24px))}.panel.open{transform:none}}
+</style>
+<aside class="panel" id="panel" aria-live="polite"><button class="x" id="close" type="button" aria-label="Close">×</button><div id="pbody"></div></aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const BOOK='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X';
+const T=[
+ {id:'hq',name:'HQ Town Hall',col:'#FFD43B',pos:[0,0],
+  blurb:'The boss of the town. Isreal talks to HQ; HQ splits the work out to the other buildings and pulls it back together.',
+  agents:[{n:'HQ',w:'Plans, decides, and builds the website and Laura.',s:'always'},
+   {n:'Clara, daily brief',w:'Reads every inbox, number and task, then picks the one thing that matters today.',s:'wd 14:41'},
+   {n:'Laptop watchdog',w:'Restarts the laptop jobs the moment the laptop comes back on.',s:'hourly :07'}]},
+ {id:'studio',name:'Studio',col:'#ff6fa8',pos:[-6.3,-4.5],
+  blurb:'Content and social media. Laura\'s videos, replies, comments and the daily lessons that make tomorrow\'s video better.',
+  agents:[{n:'Video maker',w:'Makes Laura videos and books them at 10:00, 12:00 and 18:00, after a watch and listen check.',s:'hourly :37 7-22'},
+   {n:'Reply desk',w:'Answers every real comment and message on TikTok, Instagram and Facebook.',s:'hourly :52 7-22'},
+   {n:'Engage and learn',w:'Comments on small-business posts and studies what\'s working.',s:'hourly :23 8-22'},
+   {n:'Improvement loop',w:'Ties views and comments back to how videos are made.',s:'daily 19:41'},
+   {n:'Content learning',w:'Researches hooks, pacing and video craft.',s:'01:08 Sun Mon Wed Fri'}]},
+ {id:'growth',name:'Growth Fields',col:'#5fe39a',pos:[6.3,-4.5],
+  blurb:'Strategy, ads and outreach. Finds businesses we can help, writes to them and tracks every reply.',
+  agents:[{n:'Prospect finder',w:'Finds UK businesses with a real gap we fix.',s:'wd 12:41'},
+   {n:'Outreach sender',w:'Researches each business again, then sends a short, checked email.',s:'wd 14:17'},
+   {n:'Email tracker',w:'Watches replies, bounces and opt-outs and keeps the scorecard.',s:'wd 17:43'},
+   {n:'Brand and local research',w:'Google profiles, reviews, websites that convert.',s:'Sun 15:29'}]},
+ {id:'clients',name:'Clients Harbour',col:'#5ec8ff',pos:[6.6,5],
+  blurb:'Where visitors land. Laura answers on the website and enquiries are handed to the right building.',
+  agents:[{n:'Laura, website chat',w:'Laura (AI) answers visitors on clairson.co.uk, day and night.',s:'always'},
+   {n:'Phone jobs to work',w:'Turns jobs given to Laura by phone into work for the right team.',s:'hourly :11 7-21'},
+   {n:'Laura Pro (in testing)',w:'The do-it-yourself version for business owners.',s:'test'}]},
+ {id:'tower',name:'Signal Tower',col:'#b892ff',pos:[-6.6,4.6],
+  blurb:'Laura\'s phone line. She rings with what needs a human, checks videos before they post, and takes jobs by voice.',
+  agents:[{n:'Check-in calls',w:'Morning plan, afternoon numbers, evening to-dos.',s:'hourly :47 9-20'},
+   {n:'Nudge calls',w:'Rings when something has waited over an hour.',s:'hourly :49 8-21'},
+   {n:'Pre-post video check',w:'Rings before each video goes live.',s:'hourly :19 7-20'},
+   {n:'Laura on the phone',w:'Live voice. Repeats on request.',s:'always'}]},
+ {id:'dream',name:'Dream Woods',col:'#3ff2e2',pos:[0,8.8],
+  blurb:'The night shift. While the town sleeps it runs simulations on our numbers, the market and competitors, dreams up new ideas and leaves a morning plan.',
+  agents:[{n:'Night shift',w:'10 simulations, 10 new ideas, one data fix, and the morning plan for every building.',s:'daily 02:13'}]}
+];
+const LINKS=[['hq','studio'],['hq','growth'],['hq','clients'],['hq','tower'],['clients','dream'],['tower','dream'],['studio','tower'],['growth','clients']];
+const $=s=>document.querySelector(s),byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function uk(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false}).formatToParts(new Date());const g=k=>p.find(x=>x.type===k).value;return{h:+g('hour')%24,m:+g('minute'),d:g('weekday')}}
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function nextRun(s,now){if(s==='always')return'Always on';if(s==='test')return'In testing';
+  const cur=now.h*60+now.m,di=DAYS.indexOf(now.d);
+  const fmt=(t,dd)=>(dd===0?'Today ':dd===1?'Tomorrow ':DAYS[(di+dd)%7]+' ')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');let m;
+  if((m=s.match(/^hourly :(\d+)(?: (\d+)-(\d+))?$/))){const mi=+m[1],a=m[2]?+m[2]:0,b=m[3]?+m[3]:23;for(let dd=0;dd<2;dd++)for(let h=a;h<=b;h++){const t=h*60+mi;if(dd>0||t>cur)return fmt(t,dd)}}
+  const days=s.startsWith('wd')?[1,2,3,4,5]:s.startsWith('daily')?[0,1,2,3,4,5,6]:DAYS.map((d,i)=>s.includes(d)?i:-1).filter(i=>i>=0);
+  if((m=s.match(/(\d\d):(\d\d)/))){const t=+m[1]*60+ +m[2];for(let dd=0;dd<8;dd++)if(days.includes((di+dd)%7)&&(dd>0||t>cur))return fmt(t,dd)}return s}
+
+// owned plots: filled in only when a real client gives their written yes
+const OWNED={};
+$('#nFree').textContent=50-Object.keys(OWNED).length;
+
+if(!window.THREE){$('#load').textContent='The 3D world could not load. Check your connection and refresh.'}
+else{
+const host=$('#scene'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;host.appendChild(R.domElement);$('#load').remove();
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,0.1,500);cam.position.set(40,34,44);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=0.5;ctl.minDistance=16;ctl.maxDistance=95;ctl.maxPolarAngle=1.33;ctl.target.set(0,1,0);ctl.enablePan=false;
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,flatShading:true},o));
+const add=(geo,mat,x=0,y=0,z=0,p=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+
+// sky, hills, clouds, stars
+const skyCv=document.createElement('canvas');skyCv.width=8;skyCv.height=256;const skyTx=new THREE.CanvasTexture(skyCv);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(240,24,16),new THREE.MeshBasicMaterial({map:skyTx,side:THREE.BackSide,fog:false})));
+function paintSky(night,dusk){const c=skyCv.getContext('2d'),g=c.createLinearGradient(0,0,0,256);
+  if(night){g.addColorStop(0,'#04061c');g.addColorStop(.5,'#0b1450');g.addColorStop(1,'#1a2470')}
+  else if(dusk){g.addColorStop(0,'#2b3a9c');g.addColorStop(.5,'#f39a5b');g.addColorStop(1,'#ffd9a0')}
+  else{g.addColorStop(0,'#3d62ff');g.addColorStop(.55,'#8fb2ff');g.addColorStop(1,'#e9f0ff')}c.fillStyle=g;c.fillRect(0,0,8,256);skyTx.needsUpdate=true}
+const hillMat=M('#2b5d4a');for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=175,h=10+((i*7)%5)*4;const hm=add(new THREE.ConeGeometry(30+(i%3)*8,h,6),hillMat,Math.cos(a)*r,-30+h/2,Math.sin(a)*r);hm.castShadow=false}
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:1200},(_,i)=>{const k=i%3,j=Math.floor(i/3),a=j*2.399,b=(j*0.618%1)*1.3;return k===0?Math.cos(a)*Math.cos(b)*210:k===1?Math.sin(b)*210+10:Math.sin(a)*Math.cos(b)*210}),3)),new THREE.PointsMaterial({color:'#fff',size:1,fog:false}));scene.add(stars);
+const clouds=new THREE.Group();scene.add(clouds);const cMat=M('#ffffff',{roughness:1});
+for(let i=0;i<10;i++){const g=new THREE.Group(),a=i/10*Math.PI*2,r=55+(i%3)*14;g.position.set(Math.cos(a)*r,22+(i%4)*3,Math.sin(a)*r);for(let k=0;k<4;k++)add(new THREE.IcosahedronGeometry(2.6+k%2,0),cMat,k*2.6-4,Math.sin(k)*.7,0,g).castShadow=false;clouds.add(g)}
+
+// lights
+const hemi=new THREE.HemisphereLight('#cfe0ff','#3a2a1a',.6);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#fff1d6',1.2);sun.position.set(30,45,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,far:140});scene.add(sun);
+
+// land: town centre + outer ring of plots
+add(new THREE.CylinderGeometry(34,32,2,64),M('#5cae5f'),0,-1,0);
+const rock=add(new THREE.ConeGeometry(32,22,18),M('#6b4f3a'),0,-13,0);rock.rotation.x=Math.PI;
+const canal=add(new THREE.TorusGeometry(15.6,.9,4,72),M('#3aa6e8',{roughness:.2}),0,.02,0);canal.rotation.x=Math.PI/2;
+const road=M('#565a66');
+add(new THREE.TorusGeometry(4.8,.7,4,48),road,0,.06,0).rotation.x=Math.PI/2;
+add(new THREE.TorusGeometry(25,.8,4,96),road,0,.06,0).rotation.x=Math.PI/2;
+T.slice(1).forEach(t=>{const[x,z]=t.pos,len=Math.hypot(x,z)-4.6,a=Math.atan2(z,x);const s=add(new THREE.BoxGeometry(len,.1,1.2),road,Math.cos(a)*(4.6+len/2),.07,Math.sin(a)*(4.6+len/2));s.rotation.y=-a});
+const bridgeMat=M('#c9b08a');[0,1,2,3].forEach(i=>{const a=i*Math.PI/2+Math.PI/4;const b=add(new THREE.BoxGeometry(11,.3,2),bridgeMat,Math.cos(a)*18.5,.2,Math.sin(a)*18.5);b.rotation.y=-a;const r=add(new THREE.BoxGeometry(11,.5,.15),M('#8a6a44'),Math.cos(a)*18.5,.6,Math.sin(a)*18.5);r.rotation.y=-a;
+  const s=add(new THREE.BoxGeometry(8,.1,1.2),road,Math.cos(a)*10.5,.07,Math.sin(a)*10.5);s.rotation.y=-a});
+
+// classic props
+const lampMat=M('#1d1f2a'),bulbMat=new THREE.MeshStandardMaterial({color:'#ffe9a8',emissive:'#ffcf5a',emissiveIntensity:0});const lampLights=[];
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.2,x=Math.cos(a)*6.6,z=Math.sin(a)*6.6;add(new THREE.CylinderGeometry(.08,.1,2.4,6),lampMat,x,1.2,z);add(new THREE.SphereGeometry(.22,8,6),bulbMat,x,2.5,z);if(i%2===0){const pl=new THREE.PointLight('#ffcf6a',0,9);pl.position.set(x,2.4,z);scene.add(pl);lampLights.push(pl)}}
+const pb=new THREE.Group();pb.position.set(3,0,-3.3);scene.add(pb);add(new THREE.BoxGeometry(.9,2.2,.9),M('#d8202a'),0,1.1,0,pb);add(new THREE.BoxGeometry(1,.2,1),M('#b51a22'),0,2.3,0,pb);add(new THREE.BoxGeometry(.6,.8,.92),M('#cde6ff',{emissive:'#334'}),0,1.4,0,pb);
+const treeLeaf=M('#2f8a4a'),trunk=M('#6e4b2e');
+function tree(x,z,s=1){add(new THREE.CylinderGeometry(.18*s,.22*s,1*s,6),trunk,x,.5*s,z);add(new THREE.ConeGeometry(1.1*s,2.4*s,7),treeLeaf,x,2*s,z)}
+[[-11,-1],[11,0],[-3,-11],[3,-11],[-11,9],[12,11],[-9,-9],[9,-9]].forEach(([x,z])=>tree(x,z));
+for(let i=0;i<20;i++){const a=i/20*Math.PI*2+.08;tree(Math.cos(a)*32,Math.sin(a)*32,.9)}
+
+// AI town buildings
+const picks=[],slate=M('#3b4052'),cream=M('#efe6d2'),brick=M('#b45a3c'),glass=M('#9fd2ff',{emissive:'#22324a',roughness:.3});
+function house(g,w,h,d,wall,roof){add(new THREE.BoxGeometry(w,h,d),wall,0,h/2,0,g);const r=add(new THREE.ConeGeometry(Math.hypot(w,d)/2*1.05,1.6,4),roof,0,h+.8,0,g);r.rotation.y=Math.PI/4;
+  for(let i=-1;i<=1;i+=2)add(new THREE.BoxGeometry(.6,.7,.05),glass,i*w/4,h*.55,d/2+.03,g)}
+const anim={},labs=[];
+function mkLab(text,col,fn,get){const el=document.createElement('div');el.className='lab';el.textContent=text;el.style.color=col;el.onclick=fn;$('#labels').appendChild(el);labs.push({el,get})}
+T.forEach(t=>{const g=new THREE.Group(),[x,z]=t.pos;g.position.set(x,0,z);if(t.id!=='hq'){g.lookAt(0,0,0);g.rotateY(Math.PI)}scene.add(g);
+  const accent=M(t.col,{roughness:.6});
+  if(t.id==='hq'){house(g,4.4,3,3.4,cream,slate);add(new THREE.BoxGeometry(1.4,3.4,1.4),cream,0,4.6,0,g);const face=add(new THREE.CylinderGeometry(.55,.55,.1,20),M('#fff8dc'),0,5.4,.75,g);face.rotation.x=Math.PI/2;
+    add(new THREE.ConeGeometry(1.1,1.6,4),slate,0,7.1,0,g).rotation.y=Math.PI/4;add(new THREE.CylinderGeometry(.05,.05,1.8,6),lampMat,0,8.6,0,g);anim.flag=add(new THREE.BoxGeometry(1,.6,.04),M('#FFD43B'),.5,9.1,0,g);
+    for(let i=-1;i<=1;i++)add(new THREE.CylinderGeometry(.18,.18,2.4,8),cream,i*1.3,1.2,2.05,g)}
+  if(t.id==='studio'){house(g,4,2.8,3,brick,slate);add(new THREE.BoxGeometry(4.2,.15,1.2),accent,0,2.2,2,g).rotation.x=.4;
+    const cg=new THREE.Group();cg.position.set(0,4.6,0);g.add(cg);add(new THREE.BoxGeometry(1.4,.9,.9),M('#16171f'),0,0,0,cg);add(new THREE.CylinderGeometry(.35,.4,.7,12),M('#2a2c38'),0,0,.7,cg).rotation.x=Math.PI/2;
+    anim.rec=add(new THREE.SphereGeometry(.16,8,6),new THREE.MeshStandardMaterial({color:'#ff3b3b',emissive:'#ff1e1e'}),.55,.55,0,cg);anim.cam=cg}
+  if(t.id==='growth'){for(let i=-1;i<=1;i++)add(new THREE.BoxGeometry(1.6,.3,4),M(['#d9f07a','#a6dd5e','#7fc94e'][i+1]),i*1.8,.15,0,g);
+    add(new THREE.CylinderGeometry(.7,1,4.5,8),cream,3.4,2.25,-1,g);add(new THREE.ConeGeometry(1,1.2,8),brick,3.4,5.1,-1,g);
+    const bl=new THREE.Group();bl.position.set(3.4,4.3,-.15);g.add(bl);for(let i=0;i<4;i++){const arm=new THREE.Group();add(new THREE.BoxGeometry(.35,3.2,.08),M('#f7f3e8'),0,1.6,0,arm);arm.rotation.z=i*Math.PI/2;bl.add(arm)}anim.blades=bl}
+  if(t.id==='clients'){house(g,3.6,2.6,3,M('#3a7fd0'),slate);add(new THREE.BoxGeometry(3.8,.15,1.1),accent,0,2,1.9,g).rotation.x=.4;
+    add(new THREE.CylinderGeometry(2.4,2.4,.15,20),M('#3aa6e8',{roughness:.2}),-2.6,.05,-2.6,g);const boat=new THREE.Group();boat.position.set(-2.6,.3,-2.6);g.add(boat);add(new THREE.BoxGeometry(1.8,.4,.8),M('#ffffff'),0,0,0,boat);add(new THREE.ConeGeometry(.6,1.6,3),M('#FFD43B'),0,1,0,boat);anim.boat=boat}
+  if(t.id==='tower'){add(new THREE.BoxGeometry(2.6,1.6,2.6),brick,0,.8,0,g);add(new THREE.CylinderGeometry(.25,.55,7,6),accent,0,5,0,g);
+    anim.rings=[0,1,2].map(()=>{const r=add(new THREE.TorusGeometry(1,.06,6,30),new THREE.MeshBasicMaterial({color:t.col,transparent:true}),0,8.6,0,g);r.rotation.x=Math.PI/2;r.castShadow=false;return r})}
+  if(t.id==='dream'){anim.glow=[];for(let i=0;i<7;i++){const a=i/7*Math.PI*2,x2=Math.cos(a)*2.2,z2=Math.sin(a)*1.6;add(new THREE.CylinderGeometry(.15,.2,.8,6),trunk,x2,.4,z2,g);
+    const m=new THREE.MeshStandardMaterial({color:'#1f6f6a',emissive:t.col,emissiveIntensity:.2,flatShading:true});anim.glow.push(m);add(new THREE.ConeGeometry(.8,2.6,6),m,x2,2,z2,g)}
+    anim.dreamLight=new THREE.PointLight(t.col,0,14);anim.dreamLight.position.set(0,3,0);g.add(anim.dreamLight)}
+  g.traverse(o=>{if(o.isMesh){o.userData.id=t.id;picks.push(o)}});t.g=g;
+  mkLab(t.name,t.col,()=>openT(t.id),()=>[x,t.id==='hq'||t.id==='tower'?10.2:6,z])});
+
+// 50 plots on the outer land: 22 inside the ring road, 28 outside it
+const plots=[],hedge=M('#2f7a3e'),plotGrass=M('#7cc46d'),post=M('#8a6a44'),signM=M('#FFD43B');
+function plotAt(n,r,a){const g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.rotation.y=-a+Math.PI/2;scene.add(g);
+  const base=add(new THREE.BoxGeometry(3,.12,3),plotGrass,0,.07,0,g);
+  [[0,1.45,3,.15],[0,-1.45,3,.15],[1.45,0,.15,3],[-1.45,0,.15,3]].forEach(([x,z,w,d])=>add(new THREE.BoxGeometry(w,.4,d),hedge,x,.25,z,g));
+  add(new THREE.CylinderGeometry(.06,.06,1.4,6),post,-.9,.7,.9,g);const sg=add(new THREE.BoxGeometry(.9,.55,.06),signM,-.9,1.35,.9,g);
+  const p={n,g,base,sg,ghost:null};g.traverse(o=>{if(o.isMesh){o.userData.plot=n;picks.push(o)}});plots.push(p)}
+for(let i=0;i<22;i++)plotAt(i+1,21.2,i/22*Math.PI*2+.07);
+for(let i=0;i<28;i++)plotAt(i+23,28.8,i/28*Math.PI*2+.05);
+
+// signboard texture for previews
+function signTex(text,col){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,512,128);x.fillStyle='#0a0d18';
+  let f=64;x.font='700 '+f+'px "Chakra Petch",sans-serif';while(x.measureText(text).width>470&&f>22){f-=4;x.font='700 '+f+'px "Chakra Petch",sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const KINDS=[[/barber|hair|salon|beauty|nail/i,'#e04f8c'],[/caf|coffee|bakery|food|restaurant|takeaway/i,'#c8813a'],[/plumb|electric|build|roof|trade|garage|clean/i,'#3a7fd0'],[/dog|pet|groom/i,'#7a5ac8'],[/cloth|fashion|shop|boutique|gift|florist/i,'#2f9e6b']];
+function preview(p,name){if(p.ghost){scene.remove(p.ghost);p.ghost=null}if(!name)return;const col=(KINDS.find(k=>k[0].test(name))||[0,'#1F3CFF'])[1];
+  const g=new THREE.Group();p.g.add(g);g.position.y=.1;const wall=M(col,{transparent:true,opacity:.92});house(g,2.2,1.8,1.8,wall,slate);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:signTex(name.slice(0,28),'#FFD43B')}));s.position.set(0,1.45,.92);g.add(s);
+  const pv=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.32),new THREE.MeshBasicMaterial({map:signTex('PREVIEW','#ffffff'),transparent:true}));pv.position.set(0,2.9,0);g.add(pv);anim.pv=pv;p.ghost=g;p.sg.visible=false}
+
+// bots and job packets
+const bots=[];T.forEach(t=>t.agents.forEach((a,i)=>{const g=new THREE.Group();add(new THREE.CapsuleGeometry(.22,.4,4,8),M(t.col,{roughness:.5}),0,.5,0,g);add(new THREE.SphereGeometry(.24,10,8),M('#ffffff',{roughness:.4}),0,1.05,0,g);scene.add(g);bots.push({g,t,a,ph:i*1.3+Math.random(),r:2.4+(i%3)*.5,sp:.25+Math.random()*.2})}));
+const packets=[],pGeo=new THREE.BoxGeometry(.35,.35,.35);
+function spawn(){const l=LINKS[Math.floor(Math.random()*LINKS.length)],[a,b]=Math.random()<.5?l:[l[1],l[0]];const m=add(pGeo,new THREE.MeshBasicMaterial({color:byId[a].col}));m.castShadow=false;packets.push({m,a:byId[a],b:byId[b],p:0})}
+
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(!openId&&!openP)cam.position.setLength(w<600?80:56)}addEventListener('resize',size);
+
+// picking
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);
+  const hit=ray.intersectObjects(picks,false)[0];if(!hit)return closeP();const u=hit.object.userData;u.plot?openPlot(u.plot):openT(u.id)});
+
+let openId=null,openP=null,last=-1,night=false;const tgt=new THREE.Vector3(0,1,0);
+function focus(x,z,dist){tgt.set(x,1,z);const dir=cam.position.clone().sub(ctl.target).setY(0).normalize();cam.position.set(x+dir.x*dist,dist*.75,z+dir.z*dist)}
+function openT(id){openId=id;openP=null;const t=byId[id],now=uk();
+  $('#pbody').innerHTML='<span class="tag" style="background:'+t.col+'">Clairson AI team</span><h2>'+esc(t.name)+'</h2><p>'+esc(t.blurb)+'</p>'+t.agents.map(a=>'<div class="ag"><h3>'+esc(a.n)+'</h3><span class="when">'+esc(nextRun(a.s,now))+'</span><span class="what">'+esc(a.w)+'</span></div>').join('');
+  $('#panel').classList.add('open');focus(t.pos[0],t.pos[1],22)}
+function openPlot(n){openP=n;openId=null;const p=plots[n-1],owner=OWNED[n];
+  $('#pbody').innerHTML='<span class="tag" style="background:#FFD43B">Plot '+n+'</span><h2>'+(owner?esc(owner):'Available')+'</h2>'+
+   '<p>Every Clairson client gets a plot in this world: their own shop, their name on the sign, and a link to their website, seen by everyone who explores.</p>'+
+   '<ul class="perks"><li>Your shop on the map, built in your colours</li><li>Your name and a link to your website</li><li>The AI team in the middle works on your business</li></ul>'+
+   '<form class="prev" id="pf"><label for="pn">Preview your shop on plot '+n+'</label><input id="pn" maxlength="28" placeholder="Your business name" autocomplete="organization"><button type="submit">Build my preview</button></form>'+
+   '<a class="cta" href="'+BOOK+'" target="_blank" rel="noopener">Claim a plot: book a free 15-minute call</a><p class="small">A preview is just for you and isn\'t saved. Plots are claimed by becoming a Clairson client.</p>';
+  $('#pf').addEventListener('submit',e=>{e.preventDefault();preview(p,$('#pn').value.trim())});
+  $('#panel').classList.add('open');focus(p.g.position.x,p.g.position.z,14)}
+function closeP(){openId=openP=null;$('#panel').classList.remove('open');tgt.set(0,1,0)}
+$('#close').onclick=closeP;addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+$('#spin').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;$('#spin').setAttribute('aria-pressed',ctl.autoRotate)};
+let tour=null,ti=-1;$('#tour').onclick=()=>{if(tour){clearInterval(tour);tour=null;$('#tour').setAttribute('aria-pressed','false');$('#tour').textContent='Take the tour';return}
+  $('#tour').setAttribute('aria-pressed','true');$('#tour').textContent='Stop the tour';const step=()=>{ti=(ti+1)%(T.length+1);ti<T.length?openT(T[ti].id):openPlot(1+Math.floor(Math.random()*50))};step();tour=setInterval(step,6500)};
+
+function setTime(){const now=uk();$('#clock').textContent=String(now.h).padStart(2,'0')+':'+String(now.m).padStart(2,'0');
+  night=now.h>=21||now.h<7;const dusk=!night&&(now.h>=17||now.h<8);$('#phase').textContent=night?'Night shift: Dream Woods awake':'Day shift: the town is open';
+  if(last===now.m)return;last=now.m;paintSky(night,dusk);sun.intensity=night?.28:dusk?.9:1.25;sun.color.set(night?'#9fb0ff':dusk?'#ffb877':'#fff1d6');hemi.intensity=night?.32:.65;
+  stars.visible=night;clouds.visible=!night;scene.fog=new THREE.Fog(night?'#0b1450':dusk?'#f6b98a':'#b9ccff',90,220);
+  lampLights.forEach(l=>l.intensity=night||dusk?1:0);bulbMat.emissiveIntensity=night||dusk?1.4:0}
+size();setTime();setInterval(setTime,15000);setInterval(()=>{if(packets.length<9&&!reduce)spawn()},900);
+
+const clock=new THREE.Clock(),v=new THREE.Vector3();
+(function loop(){const t=clock.getElapsedTime();
+  if(anim.blades)anim.blades.rotation.z=t*1.2;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.3;if(anim.rec)anim.rec.visible=Math.floor(t*2)%2===0;if(anim.cam)anim.cam.rotation.y=Math.sin(t*.6)*.5;
+  if(anim.boat)anim.boat.position.y=.3+Math.sin(t*1.5)*.08;if(anim.pv)anim.pv.quaternion.copy(cam.quaternion);
+  if(anim.rings)anim.rings.forEach((r,i)=>{const p=(t*.5+i/3)%1;r.scale.setScalar(.5+p*2.5);r.material.opacity=1-p});
+  if(anim.glow)anim.glow.forEach((m,i)=>m.emissiveIntensity=(night?.9:.2)+Math.sin(t*2+i)*.25);if(anim.dreamLight)anim.dreamLight.intensity=night?2.2:0;
+  clouds.rotation.y=t*.008;
+  bots.forEach(b=>{const[x,z]=b.t.pos,k=t*b.sp+b.ph;b.g.position.set(x*.8+Math.cos(k)*b.r,Math.abs(Math.sin(t*6+b.ph))*.06,z*.8+Math.sin(k)*b.r*.7);b.g.rotation.y=-k;
+    const awake=b.t.id==='dream'?night:(!night||b.a.s==='always');b.g.visible=awake||Math.floor(t)%4===0});
+  for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.p+=.005;if(p.p>=1){scene.remove(p.m);packets.splice(i,1);continue}const[x1,z1]=p.a.pos,[x2,z2]=p.b.pos;p.m.position.set(x1+(x2-x1)*p.p,2+Math.sin(p.p*Math.PI)*4,z1+(z2-z1)*p.p);p.m.rotation.y=t*3}
+  ctl.target.lerp(tgt,.06);ctl.update();R.render(scene,cam);
+  const w=innerWidth,h=innerHeight;labs.forEach(l=>{v.set(...l.get()).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;l.el.style.display=vis?'block':'none';if(vis){l.el.style.left=((v.x+1)/2*w)+'px';l.el.style.top=((1-v.y)/2*h)+'px'}});
+  requestAnimationFrame(loop)})();
+}
+}
+</script>
+</body>
+</html>

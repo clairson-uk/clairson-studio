@@ -1,7 +1,7 @@
 // Laura rings Isreal (Twilio). Added 6 Dec 2026.
 // How a call starts: any Clairson chat or task emails laura-call@clairson.co.uk FROM clairson.uk@gmail.com
 // (Cloudflare Email Routing sends that address to this Worker). Subject = what Laura says (max 300 characters).
-// Only mail from Isreal's own Gmail that passes Gmail's DKIM check can start a call. Max 10 calls a day.
+// Only mail from Isreal's own Gmail that passes Gmail's DKIM check can start a call. Max 20 calls a day (was 10 until 10 Dec 2026).
 // No quiet hours (Isreal, 9 Dec 2026, 22:50: "remove" them, Laura can ring any time). Was 21:30 to 07:30 UK.
 // On the call Laura reads the message, asks what to do, listens, reads his answer back and asks "yes or no".
 // A confirmed answer is saved (table calls) and emailed to Isreal ("Laura calls: ..."), where every chat reads it.
@@ -12,7 +12,7 @@ import { todoEmail } from "./checkin.js";
 import { say, LANG, wantsRepeat } from "./voice.js";
 
 const OWNER = "clairson.uk@gmail.com";
-const MAX_CALLS_PER_DAY = 10;
+const MAX_CALLS_PER_DAY = 20; // Isreal, 10 Dec 2026 16:45: "increase it to 20"
 
 const esc = (s) => String(s || "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
 const twiml = (inner) => new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`, { headers: { "content-type": "text/xml" } });

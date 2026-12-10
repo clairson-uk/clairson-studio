@@ -52,6 +52,7 @@ button{cursor:pointer}
   <span class="chip" id="phase">Day shift</span>
   <button class="chip btn" id="spin" type="button" aria-pressed="true">Auto-spin</button>
   <button class="chip btn" id="tour" type="button" aria-pressed="false">Take the tour</button>
+  <button class="chip btn" id="snd" type="button" aria-pressed="false">Sound off</button>
 </div>
 <div class="hint" id="hint"><strong>Drag to spin the world.</strong> The town in the middle is run by Clairson's AI team: tap a building to meet them. The 50 plots around it are for our clients: tap one to preview your own shop on it.</div>
 
@@ -138,6 +139,23 @@ function nextRun(s,now){if(s==='always')return'Always on';if(s==='test')return'I
   const days=s.startsWith('wd')?[1,2,3,4,5]:s.startsWith('daily')?[0,1,2,3,4,5,6]:DAYS.map((d,i)=>s.includes(d)?i:-1).filter(i=>i>=0);
   if((m=s.match(/(\d\d):(\d\d)/))){const t=+m[1]*60+ +m[2];for(let dd=0;dd<8;dd++)if(days.includes((di+dd)%7)&&(dd>0||t>cur))return fmt(t,dd)}return s}
 
+// city sound, made live in the browser (rain, synth pad, arpeggio, passing cars); off until tapped
+let AC=null,master=null,arpT=null,carT=null;
+function soundOn(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;AC=new A();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b=(b+.02*w)/1.02;d[i]=b*3.5+w*.06}
+  const rn=AC.createBufferSource();rn.buffer=buf;rn.loop=true;const rf=AC.createBiquadFilter();rf.type='highpass';rf.frequency.value=900;const rg=AC.createGain();rg.gain.value=.22;rn.connect(rf).connect(rg).connect(master);rn.start();
+  const pad=AC.createBiquadFilter();pad.type='lowpass';pad.frequency.value=700;pad.Q.value=4;const pg=AC.createGain();pg.gain.value=.05;pad.connect(pg).connect(master);
+  [55,55.4,82.4,110.2].forEach(f=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(pad);o.start()});
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=450;lfo.connect(lg).connect(pad.frequency);lfo.start();
+  const notes=[220,261.6,293.7,329.6,392,440,523.3];let k=0;
+  arpT=setInterval(()=>{if(!AC||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='square';o.frequency.value=notes[[0,2,4,6,4,2,1,3][k++%8]];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);
+    const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+.4)},360);
+  carT=setInterval(()=>{if(!AC||AC.state!=='running'||Math.random()<.4)return;const s2=AC.createBufferSource();s2.buffer=buf;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=2;const g=AC.createGain(),t=AC.currentTime;
+    f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(1400,t+1.1);f.frequency.exponentialRampToValueAtTime(250,t+2.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+1.1);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+    s2.connect(f).connect(g).connect(master);s2.start(t);s2.stop(t+2.5)},4000)}
+  AC.resume();master.gain.setTargetAtTime(.8,AC.currentTime,.6);return true}
+function soundOff(){if(AC&&master)master.gain.setTargetAtTime(0,AC.currentTime,.3)}
+$('#snd').onclick=()=>{const on=$('#snd').getAttribute('aria-pressed')!=='true';try{if(on?soundOn():(soundOff(),true)){$('#snd').setAttribute('aria-pressed',on);$('#snd').textContent=on?'Sound on':'Sound off'}}catch(e){$('#snd').textContent='Sound unavailable'}};
 // owned plots: filled in only when a real client gives their written yes
 const OWNED={};
 $('#nFree').textContent=50-Object.keys(OWNED).length;

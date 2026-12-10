@@ -121,6 +121,7 @@ button:disabled{opacity:.55;cursor:wait}
 .tool{background:var(--mist);border:2px solid transparent;border-radius:14px;padding:14px;text-align:left;color:var(--ink);font-weight:700}
 .tool.on{border-color:var(--blue);background:#fff}
 .out{white-space:pre-wrap;background:var(--mist);border-radius:12px;padding:14px;font-size:15px}
+.own{background:#FFF6D1;border-left:4px solid var(--yellow);border-radius:8px;padding:9px 12px;font-size:14px;margin:10px 0 0}
 .row{border-top:1px solid var(--line);padding:12px 0}.row:first-of-type{border-top:0}
 .row small,.mute{color:var(--mute)}.row details summary{cursor:pointer;font-weight:600}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -190,7 +191,7 @@ function makeCard(){
   for(const [g,ks] of GROUPS){c.appendChild($('p','grp',g));const row=$('div','tools');for(const k of ks){const t=$('button','tool'+(k===tool?' on':''),TOOLS[k].label);t.type='button';t.onclick=()=>{tool=k;render(false);document.getElementById('need').scrollIntoView({behavior:'smooth',block:'center'})};row.appendChild(t)}c.appendChild(row)}
   const lab=$('label','',TOOLS[tool].need);lab.id='need';c.appendChild(lab);const i=$('textarea');c.appendChild(i);
   const bar=$('div','bar');const b=$('button','','Ask Laura');bar.appendChild(b);c.appendChild(bar);
-  const note=$('p','mute');note.id='use';c.appendChild(note);
+  const note=$('p','mute');note.id='use';c.appendChild(note);const own=$('p','own');own.textContent='Make it yours. Laura writes a first draft: put it in your own words before you post or film it, and check the prices and facts.';c.appendChild(own);
   const res=$('div');c.appendChild(res);
   b.onclick=()=>{b.disabled=true;res.textContent='';res.appendChild($('p','mute','Laura is writing... about 20 seconds.'));
     api('/pro/make',{tool,input:i.value.trim()}).then(r=>{S.items.unshift(r.item);S.used=r.used;usage();res.textContent='';res.appendChild(itemView(r.item,res));b.disabled=false;renderLib()})

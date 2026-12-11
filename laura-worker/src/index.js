@@ -158,7 +158,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
       if (r.status === 400 && body.thinking && /thinking/i.test(t)) { console.log("thinking field rejected, retrying without", t.slice(0, 160)); delete body.thinking; round--; continue; }
       if (/credit balance|billing|insufficient/i.test(t)) await alertOnce(env, "credit", "URGENT: Laura has run out of AI credit",
         "Laura's AI account says the credit balance is too low, so she can't answer visitors until it's topped up.\n\nTop up at platform.claude.com (Billing) on the \"Laura's Individual Org\" account. That's a payment, so it's your click.");
-      throw Object.assign(new Error("upstream " + r.status), { status: r.status });
+      { let t = ""; try { t = (await r.text()).slice(0, 160); } catch (e) { } throw Object.assign(new Error("upstream " + r.status + " " + t), { status: r.status }); }
     }
     data = onStep ? await streamed(r, onStep) : await r.json();
     const u = data.usage || {};

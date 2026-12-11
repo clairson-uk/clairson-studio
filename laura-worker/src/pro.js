@@ -322,6 +322,15 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
   if (!key || !env.DB) return html(loginPage("Laura Pro isn't set up on this Worker yet."), 503);
 
   // Laura Pro crew page (www.clairson.co.uk/pro/): the real Pro jobs, no sign-in, 5 a day per visitor, 200 a day in total (Isreal agreed, 11 Dec 2026).
+  if (request.method === "POST" && p === "/pro/owner-pass") {
+    const day = today();
+    const sent = ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = 'ownerpass'", day)) || {}).n || 0;
+    if (sent < 3) {
+      await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, 'ownerpass', 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day).run().catch(() => {});
+      await emailIsreal(env, "Laura Pro: your owner pass (no daily limit for you)", `Open this link once on each device you test Laura Pro on (laptop, phone). After that, the 5-jobs-a-day visitor limit no longer applies on that device.\n\nhttps://www.clairson.co.uk/pro/?pass=${await hmac(key, "owner-pass-v1")}\n\nKeep this link to yourself: anyone who has it can use Laura Pro without the limit. There is still a cap of 150 jobs a day on it, to protect the AI credit.`).catch(() => {});
+    }
+    return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
   if (request.method === "POST" && p === "/pro/try") {
     const origin = request.headers.get("Origin") || "";
     const okOrigins = ["https://www.clairson.co.uk", "https://clairson.co.uk"];
@@ -360,10 +369,14 @@ Never name a song or a creator.` },
     if (!tool) return reply({ error: "That job isn't ready yet." }, 400);
     if (!fu && ["caption", "review", "comments", "enquiry", "likethis"].includes(kind) && !story) return reply({ error: "Tell me a bit more first: " + (TOOLS[kind] ? TOOLS[kind].need : "what's going on?"), need: true }, 400);
     const ip = request.headers.get("cf-connecting-ip") || "x";
-    const who = "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
+    // Owner pass (Isreal, 11 Dec 2026: "I'm the one testing it. That limitation should not apply to me"): a private
+    // link emailed to the Clairson inbox lifts the 5-a-day visitor limit on his devices. A separate cap protects the AI credit.
+    const owner = typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1"));
+    const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
-    if ((await n(who)) >= 5) return reply({ error: "That's your 5 free jobs for today. Come back tomorrow, or book a call and we'll do it for you.", limit: true }, 429);
-    if ((await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
+    if (owner) { if ((await n(who)) >= 150) return reply({ error: "That's 150 owner test jobs today, the cap that protects Laura's AI credit. It resets at midnight.", limit: true }, 429); }
+    else if ((await n(who)) >= 5) return reply({ error: "That's your 5 free jobs for today. Come back tomorrow, or book a call and we'll do it for you.", limit: true }, 429);
+    if (!owner && (await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
     const wantsTrends = kind === "trendcards" || kind === "videos";
     const trends = wantsTrends ? (await refreshTrends(env, { claude }).catch(() => null)) || (await latestTrends(env).catch(() => null)) : null;
@@ -406,7 +419,7 @@ Never name a song or a creator.` },
       (data.competitors || []).forEach((c) => { if (!ok(c.link)) c.link = ""; });
       (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; });
     } else if (data) { (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => v.example && (v.example.link = "")); }
-    for (const w of [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
+    for (const w of owner ? [who, "try:" + kind] : [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
     return reply({ kind, data, body: text || null, left: Math.max(0, 5 - (await n(who))) });
   }
 

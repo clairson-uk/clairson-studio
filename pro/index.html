@@ -82,6 +82,7 @@ body.big #bub,body.big #panel,body.big #dock,body.big .top,body.big #plain{zoom:
 {
 const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=innerWidth<640;
+try{const _u=new URL(location.href),_p=_u.searchParams.get('pass');if(_p){localStorage.setItem('lp-pass',JSON.stringify(_p));_u.searchParams.delete('pass');history.replaceState(null,'',_u.pathname+(_u.search||''))}}catch(e){}
 const store={get(k){try{return JSON.parse(localStorage.getItem('lp-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('lp-'+k,JSON.stringify(v))}catch(e){}}};
 
 // ---------- the crew (looks unchanged) and their jobs ----------
@@ -255,7 +256,7 @@ function lauraHi(){walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);say(
 function run(id,tool,story,followup,parent){const c=byId[id];hush();if(!biz)return onboard();busy[id]=1;dockBusy();
   const job=parent||{id:Date.now(),crew:id,tool,label:(c.jobs.find(j=>j[0]===tool)||[0,c.n])[1],thread:[],t0:performance.now(),loading:1};if(!parent)results.unshift(job);else job.thread.push({me:followup.ask},{ai:null});
   openPanel(job);walkTo([c.p.g.position.x-2.6,0,c.p.g.position.z],0,()=>{me.g.rotation.y=Math.PI/2;play(c.p,'Yes')});
-  fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:id,tool,profile:biz,story:story||'',followup})})
+  fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:id,tool,profile:biz,story:story||'',followup,pass:store.get('pass')||undefined})})
    .then(r=>r.json()).then(j=>{busy[id]=0;dockBusy();job.left=j.left!=null?j.left:job.left;
      if(j.error){if(parent)job.thread[job.thread.length-1].ai='<p>'+esc(j.error)+'</p>';else{job.loading=0;job.error=j.error}play(c.p,'No',true);if(shown===job)openPanel(job);return}
      play(c.p,'ThumbsUp',true);if(parent)job.thread[job.thread.length-1].ai=md(j.body||'');else{job.loading=0;job.kind=j.kind;job.data=j.data;job.body=j.body;job.secs=((performance.now()-job.t0)/1000).toFixed(0)}if(shown===job||!parent)openPanel(job)})

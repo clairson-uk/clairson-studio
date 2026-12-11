@@ -11,7 +11,7 @@
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
-import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber, isrealInbound } from "./calls.js";
+import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber, isrealInbound, wireInbound } from "./calls.js";
 import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
@@ -415,6 +415,7 @@ export default {
     if (event.cron === "13 6 * * 1") ctx.waitUntil(improvePro(env, { claude, emailIsreal }).catch((e) => console.log("pro improve failed", String(e && e.message || e).slice(0, 120))));
     // Laura Pro's trend list: looked up fresh whenever it is more than 3 days old.
     if (event.cron === "7 7 * * *") ctx.waitUntil(proNightlyTest(env, { claude, emailIsreal }).catch((e) => console.log("pro nightly test failed", String(e && e.message || e).slice(0, 120))));
+    if (event.cron === "7 7 * * *") ctx.waitUntil(wireInbound(env).then((r) => console.log("laura number", r)).catch(() => {}));
     if (event.cron === "7 7 * * *") ctx.waitUntil(refreshTrends(env, { claude }).catch((e) => console.log("pro trends failed", String(e && e.message || e).slice(0, 120))));
     const job = event.cron === "13 6 * * 1" ? learn : daily;
     ctx.waitUntil(job(env).catch((e) => console.log("learn failed", String(e && e.message || e).slice(0, 120))));

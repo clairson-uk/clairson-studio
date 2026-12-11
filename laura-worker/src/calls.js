@@ -59,6 +59,7 @@ export async function placeCall(env, origin, id, path = "/twilio/say") {
     body: form,
   });
   const out = await res.json().catch(() => ({}));
+  if (res.ok) await wireInbound(env).catch(() => {}); // keep Laura's number answering callers (safe to repeat)
   return { ok: res.ok, sid: out.sid || "", error: res.ok ? "" : String(out.message || res.status).slice(0, 160) };
 }
 
@@ -230,6 +231,20 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
 
 // One-off set-up (6 Dec 2026): point Laura's Twilio number at /twilio/inbound so she answers callers.
 // Protected by LAURA_HOOK_KEY. Safe to run again.
+// Point Laura's own Twilio number at /twilio/inbound. Idempotent; runs after every call Laura places and on the daily cron.
+export async function wireInbound(env) {
+  if (!env.TWILIO_ACCOUNT_SID || !env.TWILIO_AUTH_TOKEN || !env.LAURA_NUMBER || !env.LAURA_HOOK_KEY) return "not configured";
+  const auth = "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`);
+  const api = `https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/IncomingPhoneNumbers`;
+  const list = await (await fetch(`${api}.json?PhoneNumber=${encodeURIComponent(env.LAURA_NUMBER)}`, { headers: { authorization: auth } })).json();
+  const num = (list.incoming_phone_numbers || [])[0];
+  if (!num) return "not a Twilio number";
+  const origin = env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev", want = `${origin}/twilio/inbound?k=${env.LAURA_HOOK_KEY}`;
+  if (num.voice_url === want) return "already connected";
+  const res = await fetch(`${api}/${num.sid}.json`, { method: "POST", headers: { authorization: auth, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ VoiceUrl: want, VoiceMethod: "POST" }) });
+  return res.ok ? "connected" : "failed " + res.status;
+}
+
 export async function connectNumber(request, env) {
   const k = new URL(request.url).searchParams.get("k") || "";
   if (!env.LAURA_HOOK_KEY || k !== env.LAURA_HOOK_KEY) return new Response("forbidden", { status: 403 });

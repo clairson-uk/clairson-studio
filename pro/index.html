@@ -296,7 +296,7 @@ function shopKit(w,h,fz,gw){while(kitG.children.length)kitG.remove(kitG.children
   if(k==='studio'){const on=tex(256,80,(x,W,H)=>{x.fillStyle='#120814';x.fillRect(0,0,W,H);x.strokeStyle='#ff2e88';x.lineWidth=6;x.strokeRect(6,6,W-12,H-12);x.fillStyle='#ff6aa0';x.font='800 46px Inter';x.textAlign='center';x.textBaseline='middle';x.fillText('ON AIR',W/2,H/2+2)});
     add(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({map:on,toneMapped:false}),w/2-1.4,2.6,fz+.12,kitG);const rl=add(new THREE.TorusGeometry(.45,.06,8,28),new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff',emissiveIntensity:1.2}),-w/2+1,1.9,fz+1.2,kitG);add(new THREE.CylinderGeometry(.03,.03,1.5,6),dk,-w/2+1,.75,fz+1.2,kitG)}
   // a "Go inside" sign over the door so people know they can walk in
-  const gi=tex(256,64,(x,W,H)=>{x.fillStyle=K.c;x.beginPath();x.roundRect?x.roundRect(4,4,W-8,H-8,28):x.rect(4,4,W-8,H-8);x.fill();x.fillStyle='#111';x.font='800 30px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Tap to go inside',W/2,H/2+1)});
+  const gi=tex(256,64,(x,W,H)=>{x.fillStyle=K.c;x.beginPath();x.roundRect?x.roundRect(4,4,W-8,H-8,28):x.rect(4,4,W-8,H-8);x.fill();x.fillStyle='#111';x.font='800 30px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Your work inside',W/2,H/2+1)});
   const gs=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.42),new THREE.MeshBasicMaterial({map:gi,toneMapped:false,transparent:true}));gs.position.set(w/2-1.2,3.05,fz+.14);kitG.add(gs);anim.gi=gs;
   kitG.traverse(o=>{if(o.isMesh)o.castShadow=false})}
 
@@ -308,7 +308,7 @@ function rr(x,a,b,w,h,r){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect
 function wrapT(x,t,cx,y,mw,lh,max){const ws=String(t||'').split(' ');let line='',n=0;for(const w of ws){const tl=line?line+' '+w:w;if(x.measureText(tl).width>mw&&line){x.fillText(line,cx,y+n*lh);line=w;n++;if(n>=max-1){line=line+'…';break}}else line=tl}x.fillText(line,cx,y+n*lh)}
 const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 function paintWork(P){const x=P.x,W=P.W,H=P.H,L=results.filter(r=>!r.loading&&!r.error&&(r.data||r.body)).slice(0,6);P.hits=[];const cols=P.port?2:3,rows=3-(cols-2);
-  x.fillStyle='#efe6d6';x.fillRect(0,0,W,H);x.fillStyle='#3a2a20';x.font='800 44px Inter,sans-serif';x.textAlign='left';x.fillText('Our wall of work',40,62);x.fillStyle='#7a6a5a';x.font='500 24px Inter,sans-serif';x.fillText(L.length?'Tap a frame to open it':'Your crew\'s work goes up here. Start a job outside.',40,98);
+  x.fillStyle='#efe6d6';x.fillRect(0,0,W,H);x.fillStyle='#3a2a20';x.font='800 44px Inter,sans-serif';x.textAlign='left';x.fillText('Your work',40,62);x.fillStyle='#7a6a5a';x.font='500 24px Inter,sans-serif';x.fillText(L.length?'Tap a frame to open it':'Everything your crew makes is kept here. Start a job outside.',40,98);
   const cw=(W-80-(cols-1)*30)/cols,ch=(H-150-(rows-1)*30)/rows;L.forEach((j,i)=>{const c=byId[j.crew]||{col:'#FFD43B',n:''},cx=40+(i%cols)*(cw+30),cy=125+Math.floor(i/cols)*(ch+30);
     x.fillStyle='#2b2018';rr(x,cx,cy,cw,ch,10);x.fill();x.fillStyle='#fbf7ef';rr(x,cx+12,cy+12,cw-24,ch-24,6);x.fill();x.fillStyle=c.col;x.fillRect(cx+12,cy+12,cw-24,10);
     x.font='64px '+EMO;x.textAlign='center';x.fillText(CREWE[j.crew]||'⭐',cx+cw/2,cy+105);x.fillStyle='#1d1a16';x.font='700 25px Inter,sans-serif';wrapT(x,j.label||'',cx+cw/2,cy+150,cw-50,30,2);
@@ -329,8 +329,8 @@ function paintCal(P){const x=P.x,W=P.W,H=P.H,j=lastJob(r=>r.kind==='plan'&&r.dat
   const cw=(W-40)/7;D.forEach((d,i)=>{const cx=20+i*cw;x.fillStyle=on[i]?'#ffe0ee':'#f4f4f6';rr(x,cx+4,100,cw-8,H-130,10);x.fill();x.fillStyle='#555';x.font='700 20px Inter,sans-serif';x.fillText(d,cx+cw/2,130);
     if(on[i]){x.font='40px '+EMO;x.fillText(/video|reel|tiktok/i.test(on[i].format||'')?'🎬':'📸',cx+cw/2,195)}});
   if(!j){x.fillStyle='#ff2e88';x.font='700 24px Inter,sans-serif';x.fillText('Tap to plan your month',W/2,H-60)}P.t.needsUpdate=true}
-function paintCounter(P){const x=P.x,W=P.W,H=P.H,n=(biz&&biz.wins||[]).length;P.hits=[[0,0,1,1,()=>winsCard()]];x.fillStyle='#2b2018';x.fillRect(0,0,W,H);x.fillStyle='#fbf7ef';x.textAlign='center';x.font='800 30px Inter,sans-serif';x.fillText('📈 HOW DID IT DO?',W/2,52);
-  x.font='600 22px Inter,sans-serif';x.fillStyle='#d9cbb5';x.fillText(n?`${n} result${n>1?'s':''} logged. Tap to add one.`:'Posted something? Tap to tell Laura.',W/2,92);P.t.needsUpdate=true}
+function paintCounter(P){const x=P.x,W=P.W,H=P.H,n=(biz&&biz.wins||[]).length;P.hits=[[0,0,1,1,()=>winsCard()]];x.fillStyle='#2b2018';x.fillRect(0,0,W,H);x.fillStyle='#fbf7ef';x.textAlign='center';x.font='800 30px Inter,sans-serif';x.fillText('📈 YOUR RESULTS',W/2,52);
+  x.font='600 22px Inter,sans-serif';x.fillStyle='#d9cbb5';x.fillText(n?`${n} result${n>1?'s':''} logged. Tap to add how a post did.`:'Posted something? Tap to add how it did.',W/2,92);P.t.needsUpdate=true}
 function buildRoom(){if(ROOM.g){scene.remove(ROOM.g);ROOM.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});ROOM.g=null;ROOM.picks=[];ROOM.P={}}const g=new THREE.Group();g.position.set(0,0,-600);scene.add(g);ROOM.g=g;const K=KITS[kitOf(biz)],acc=M(K.c,{roughness:.6});
   const fl=tex(256,256,(x,W,H)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#a8784e':'#9a6c44';x.fillRect(0,i*32,W,32);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(0,i*32,W,2)}},[3,3]);
   add(new THREE.BoxGeometry(12,.2,10),new THREE.MeshStandardMaterial({map:fl,roughness:.8}),0,-.1,0,g);add(new THREE.BoxGeometry(12,6,.2),M('#f3ece0'),0,3,-5,g);[-6,6].forEach(xx=>add(new THREE.BoxGeometry(.2,6,10),M('#ede4d4'),xx,3,0,g));
@@ -339,7 +339,7 @@ function buildRoom(){if(ROOM.g){scene.remove(ROOM.g);ROOM.g.traverse(o=>{if(o.ge
   const hem=new THREE.HemisphereLight('#fff6e8','#5a4030',.75);g.add(hem);
   // counter with a coin jar
   add(new THREE.BoxGeometry(3.4,1.1,1),M('#6b4428'),0,.55,1.2,g);add(new THREE.BoxGeometry(3.6,.1,1.2),acc,0,1.15,1.2,g);
-  const jar=add(new THREE.CylinderGeometry(.22,.22,.5,16),new THREE.MeshStandardMaterial({color:'#cfe8ff',transparent:true,opacity:.35,roughness:.05}),.9,1.45,1.2,g);const n=Math.min(12,(biz&&biz.wins||[]).length);for(let i=0;i<n;i++)add(new THREE.CylinderGeometry(.09,.09,.03,12),M('#e8b43a',{metalness:.8,roughness:.3}),.9+(Math.random()-.5)*.15,1.24+i*.035,1.2+(Math.random()-.5)*.15,g);
+  add(new THREE.BoxGeometry(.9,.06,.6),M('#1c1e24',{metalness:.5,roughness:.3}),.95,1.23,1.1,g);add(new THREE.BoxGeometry(.86,.5,.04),M('#1c1e24',{metalness:.5,roughness:.3}),.95,1.5,.82,g);
   // panels: wall of work, Found board, deals board, calendar, counter card
   const P=ROOM.P,port=innerWidth<innerHeight;P.work=port?rmPanel(4.2,4.6,820,900):rmPanel(9,3.2,1400,500);P.work.port=port;P.work.m.position.set(0,port?3:3.2,-4.88);P.found=rmPanel(2.6,3,520,600);P.found.m.position.set(-5.88,2.8,-1.6);P.found.m.rotation.y=Math.PI/2;
   P.deals=rmPanel(2.6,3,520,600);P.deals.m.position.set(5.88,2.8,-1.6);P.deals.m.rotation.y=-Math.PI/2;P.cal=rmPanel(2.6,1.4,700,380);P.cal.m.position.set(5.88,2.6,1.9);P.cal.m.rotation.y=-Math.PI/2;
@@ -347,7 +347,7 @@ function buildRoom(){if(ROOM.g){scene.remove(ROOM.g);ROOM.g.traverse(o=>{if(o.ge
   // Laura in the corner, and the crew member who did the last job
 }
 function paintRoom(){const P=ROOM.P;paintWork(P.work);paintFound(P.found);paintDeals(P.deals);paintCal(P.cal);paintCounter(P.counter)}
-const STOPS=[['work','Wall of work','Tap a frame to open that job'],['found','Found score','Tap to see your next fix'],['deals','Deals for you','Tap to open your deals'],['cal','This week','Tap to open your plan'],['counter','How did it do?','Tap to log a result']];
+const STOPS=[['work','Your work','Tap one to open it'],['found','Found score','Tap to see your next fix'],['deals','Deals for you','Tap to open your deals'],['cal','This week','Tap to open your plan'],['counter','Your results','Tap to add how a post did']];
 function goStop(i,snap){if(!ROOM.g)return;i=(i+STOPS.length)%STOPS.length;ROOM.stop=i;const st=STOPS[i],P=ROOM.P[st[0]],m=P.m;m.updateMatrixWorld(true);const pw=m.geometry.parameters.width*(st[0]==='counter'?1.45:1),ph=m.geometry.parameters.height*(st[0]==='counter'?2.4:1),
    vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect),d=Math.max(pw/2/Math.tan(hf),ph/2/Math.tan(vf))*1.14,n=new THREE.Vector3(0,0,1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())),c=m.getWorldPosition(new THREE.Vector3());
   if(st[0]==='counter')c.y+=.5;const to=c.clone().addScaledVector(n,d);to.y=Math.max(to.y,c.y+(st[0]==='counter'?1.4:.15));ROOM.tw={fp:cam.position.clone(),ft:ctl.target.clone(),tp:to,tt:c,k:snap?1:0};if(snap){cam.position.copy(to);ctl.target.copy(c);cam.lookAt(c)}
@@ -1309,7 +1309,7 @@ let lampT=0,skipN=0;const panelEl=$('#panel');
     if(D<9||bubAt===p){if(p._go){p._go=null;play(p,'Idle')}p.g.rotation.y=turnTo(p.g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-6*dt));if(D<5&&!p._hi&&bubAt!==p){p._hi=1;play(p,'Wave',true)}}
     else{p._hi=0;p._t-=dt;if(p._t<0&&!p._go){p._t=8+Math.random()*10;p._go={x:p._hx+(Math.random()-.5)*2.2,z:p._hz+(Math.random()-.5)*2.6}}
       if(p._go){const gx=p._go.x-q.x,gz=p._go.z-q.z,G=Math.hypot(gx,gz);if(G<.08){p._go=null;play(p,'Idle')}else{const st=Math.min(1.5*dt,G);q.x+=gx/G*st;q.z+=gz/G*st;p.g.rotation.y=turnTo(p.g.rotation.y,Math.atan2(gx,gz),1-Math.exp(-8*dt));play(p,'Walking')}}
-      else p.g.rotation.y=turnTo(p.g.rotation.y,p._home,1-Math.exp(-3*dt))}});halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(anim.pole)anim.pole.material.map.offset.y=(t*.4)%1;if(anim.gi)anim.gi.position.y=3.05+Math.sin(t*3)*.05;if(ROOM.on)roomTick(dt,t);if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
+      else p.g.rotation.y=turnTo(p.g.rotation.y,p._home,1-Math.exp(-3*dt))}});halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(anim.pole)anim.pole.material.map.offset.y=(t*.4)%1;if(ROOM.on)roomTick(dt,t);if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
   lauraLife(dt);walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
   if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
   sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));

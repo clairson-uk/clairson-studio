@@ -13,6 +13,10 @@ button{font-family:inherit}
 .top{position:fixed;left:10px;top:10px;right:10px;z-index:10;display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none}
 .brand,.chip{pointer-events:auto;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:7px 11px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .brand b{display:block;font-size:16px}.brand span{font-size:12px;opacity:.75}
+body.big #bub,body.big #panel,body.big #dock,body.big .top,body.big #plain{zoom:1.22}
+#plain{position:fixed;inset:0;z-index:40;background:#0b0f24;overflow:auto;padding:18px 18px 40px;font-size:17px}#plain h2{margin:10px 0 2px;font-size:26px}#plain h3{margin:22px 0 4px;font-size:19px}#plain p{margin:0 0 8px;color:#c9cff0}
+#plain .j{display:block;width:100%;max-width:560px;text-align:left;margin:8px 0;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#151a3a;color:#fff;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}#plain .j:focus-visible,#plx:focus-visible{outline:3px solid #FFD43B}
+#plx{background:#FFD43B;color:#111;border:0;border-radius:999px;padding:10px 16px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .chip{font:600 12.5px Inter,system-ui,sans-serif;border-radius:999px;color:#eef;text-decoration:none;cursor:pointer}.chip.y{background:#FFD43B;color:#111;border-color:#FFD43B}.chip[aria-pressed=true]{border-color:#FFD43B;color:#FFD43B}
 .views{display:flex;gap:0;padding:3px;pointer-events:auto;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:999px}.views button{background:none;border:0;color:#cfd3f0;font:600 12px Inter,system-ui,sans-serif;padding:5px 10px;border-radius:999px;cursor:pointer}.views button.on{background:#FFD43B;color:#111}
 #dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:5px;background:rgba(10,12,30,.8);border:1px solid rgba(255,255,255,.14);border-radius:18px;backdrop-filter:blur(8px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
@@ -48,17 +52,20 @@ button{font-family:inherit}
 .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#FFD43B;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes d{50%{opacity:.2}}
 .work{display:flex;gap:10px;align-items:center;padding:14px;border-radius:14px;background:rgba(255,255,255,.04)}
 #grow{position:fixed;left:10px;bottom:96px;z-index:24;width:min(300px,calc(100vw - 20px));background:rgba(9,11,28,.95);border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:12px 14px;display:none}#grow.open{display:block}#grow input{width:100%}
-@media(max-width:640px){#panel{top:auto;bottom:88px;height:62vh;right:6px;width:calc(100vw - 12px)}.brand span{display:none}.top{gap:4px}.chip{padding:6px 9px}}
+@media(max-width:640px){.top{flex-wrap:wrap;row-gap:4px}#panel{top:auto;bottom:88px;height:62vh;right:6px;width:calc(100vw - 12px)}.brand span{display:none}.top{gap:4px}.chip{padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="plain" hidden role="dialog" aria-label="Your crew as a simple list"><button type="button" id="plx" aria-label="Close the list">Back to the street</button><h2>Your crew</h2><p>Pick a job and the crew gets on with it.</p><div id="pll"></div></div>
 <div id="scene" aria-label="Your high street with your AI crew. Tap the street to walk, tap a crew member to put them to work."></div>
 <div class="top">
   <div class="brand"><b>Laura Pro</b><span>Your AI marketing crew</span></div>
   <div class="views" role="group" aria-label="Camera"><button type="button" data-v="first">First</button><button type="button" data-v="third" class="on">Third</button><button type="button" data-v="top">Top</button></div>
   <button class="chip" id="wx" type="button" title="Change the weather">Weather</button>
   <button class="chip" id="mus" type="button" aria-pressed="false" title="Music">Music off</button>
+  <button class="chip" id="big" type="button" aria-pressed="false" title="Make the words bigger">Bigger text</button>
+  <button class="chip" id="lst" type="button" title="See everything as a simple list">Simple list</button>
   <button class="chip" id="shopc" type="button" title="Your shop grows the longer you're with us">Your shop</button>
   <a class="chip y" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X" target="_blank" rel="noopener">Want it done for you?</a>
 </div>
@@ -353,6 +360,9 @@ const music=(()=>{let ac,master,on=false,style=0,timer,next=0,step=0,rainN=null,
   function rain(r){if(!ac)return;if(r&&!rainN){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;rainN=ac.createBufferSource();rainN.buffer=b;rainN.loop=true;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=.4;const g=ac.createGain();g.gain.value=.08;rainN.connect(fl).connect(g).connect(master);rainN.start()}if(!r&&rainN){rainN.stop();rainN=null}}
   style=Math.floor(Math.random()*STY.length);
   return{get on(){return on},rain,wake(){if(!woke&&!reduce&&store.get('music')!==false){woke=true;start()}},shift(i){if(!on)return;const nx=i==null?(style+1)%STY.length:((i%STY.length)+STY.length)%STY.length;if(nx===style)return;style=nx;step=0;$('#mus').textContent='♪ '+STY[style].n},toggle(){woke=true;if(!on){start();store.set('music',true)}else{const nx=style+1;if(nx>=STY.length){style=0;stop();store.set('music',false)}else{style=nx;step=0;$('#mus').textContent='♪ '+STY[style].n}}}}})();
+$('#big').onclick=()=>{const on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('#big').setAttribute('aria-pressed',String(on));store.set('big',on)};if(store.get('big')){document.body.classList.add('big');$('#big').setAttribute('aria-pressed','true')}
+$('#lst').onclick=()=>{const box=$('#pll');box.innerHTML='';CREW.forEach(c=>{const h=document.createElement('h3');h.textContent=c.n;h.style.color=c.col;box.appendChild(h);const w=document.createElement('p');w.textContent=c.w;box.appendChild(w);c.jobs.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='j';b.textContent=l;b.onclick=()=>{$('#plain').hidden=true;music.wake();if((c.ask&&c.ask[k])||c.id==='reviews')meet(c.id);else run(c.id,k)};box.appendChild(b)})});$('#plain').hidden=false;$('#plx').focus()};
+$('#plx').onclick=()=>{$('#plain').hidden=true};
 $('#mus').onclick=()=>music.toggle();setInterval(()=>{if(!document.hidden)music.shift()},120000);
 $('#wx').onclick=()=>setWx(PK[(PK.indexOf(wx)+1)%PK.length]);
 
@@ -372,10 +382,16 @@ CREW.forEach(c=>{const b=document.createElement('button');b.type='button';b.data
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 buildShop(realWeeks);setWx(wx);setView('third');
 const clock=new THREE.Clock(),v=new THREE.Vector3(),sunOff=new THREE.Vector3();
-let fN=0,fT=0,fLow=0;
+let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
 (function loop(){const raw=clock.getDelta(),dt=Math.min(.05,raw),t=clock.elapsedTime;
   // slow device? quietly lower the sharpness, then the shadows, until it runs smoothly
-  if(!document.hidden&&raw<.5){fN++;fT+=raw;if(fN>=90){const fps=fN/fT;fN=0;fT=0;if(fps<38&&fLow<4){fLow++;if(PR>.8){PR=Math.max(.75,PR-.25);R.setPixelRatio(PR);size()}else if(sun.castShadow){sun.castShadow=false;R.shadowMap.autoUpdate=false}}}}mixers.forEach(m=>m.update(dt));stepMe(dt);halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
+  if(!document.hidden&&raw<.5){fN++;fT+=raw;if(fN>=90){const fps=fN/fT;fN=0;fT=0;if(fps<38&&fLow<4){fLow++;if(PR>.8){PR=Math.max(.75,PR-.25);R.setPixelRatio(PR);size()}else if(sun.castShadow){sun.castShadow=false;R.shadowMap.autoUpdate=false}}}}mixers.forEach(m=>m.update(dt));stepMe(dt);
+  live.forEach((p,i)=>{if(!p||!p.g)return;const q=p.g.position,dx=me.g.position.x-q.x,dz=me.g.position.z-q.z,D=Math.hypot(dx,dz);
+    if(p._home===undefined){p._home=p.g.rotation.y;p._hx=q.x;p._hz=q.z;p._t=4+i*2.7}
+    if(D<9||bubAt===p){if(p._go){p._go=null;play(p,'Idle')}p.g.rotation.y=turnTo(p.g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-6*dt));if(D<5&&!p._hi&&bubAt!==p){p._hi=1;play(p,'Wave',true)}}
+    else{p._hi=0;p._t-=dt;if(p._t<0&&!p._go){p._t=8+Math.random()*10;p._go={x:p._hx+(Math.random()-.5)*2.2,z:p._hz+(Math.random()-.5)*2.6}}
+      if(p._go){const gx=p._go.x-q.x,gz=p._go.z-q.z,G=Math.hypot(gx,gz);if(G<.08){p._go=null;play(p,'Idle')}else{const st=Math.min(1.5*dt,G);q.x+=gx/G*st;q.z+=gz/G*st;p.g.rotation.y=turnTo(p.g.rotation.y,Math.atan2(gx,gz),1-Math.exp(-8*dt));play(p,'Walking')}}
+      else p.g.rotation.y=turnTo(p.g.rotation.y,p._home,1-Math.exp(-3*dt))}});halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
   walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
   if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
   sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));

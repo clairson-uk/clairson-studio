@@ -72,7 +72,7 @@
       const s = Math.sin, k = mode === 'Walking' ? 7 : 0;
       let lx = 0, rx = 0, al = 0, ar = 0, alz = .12, arz = -.12, by = 0, hy = 0, hr = 0, br = 0;
       if (mode === 'Walking') { lx = s(t * k) * .55; rx = -lx; al = -lx * .7; ar = lx * .7; by = Math.abs(s(t * k)) * .05; }
-      else if (mode === 'Wave') { arz = -2.6 + s(t * 10) * .35; ar = 0; hr = s(t * 2) * .1; by = s(t * 3) * .02; }
+      else if (mode === 'Wave') { arz = 2.5 + s(t * 10) * .35; ar = 0; hr = s(t * 2) * .1; by = s(t * 3) * .02; }
       else if (mode === 'Dance') { by = Math.abs(s(t * 8)) * .12; alz = 1.2 + s(t * 8) * .5; arz = -1.2 + s(t * 8 + 1) * .5; br = s(t * 4) * .25; hr = s(t * 4 + .5) * .15; lx = s(t * 8) * .2; rx = -lx; }
       else if (mode === 'Jump') { const p = Math.min(1, t / once); by = s(p * Math.PI) * .6; alz = .6; arz = -.6; lx = -.3; rx = -.3; }
       else if (mode === 'ThumbsUp' || mode === 'Yes') { ar = -1.3; arz = -.3; hy = s(t * 6) * .12; by = s(t * 2) * .02; }

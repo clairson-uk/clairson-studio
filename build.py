@@ -105,7 +105,7 @@ def page(path, title, desc, body, cur="", robots=""):
 def cta(h="Let's get you found.", p="Pick a time that suits you for a free 15-minute video call. No obligation, no app needed.", need=""):
     q = f"?need={need}" if need else ""
     return f'''<section class="band"><div class="wrap"><div class="cta rv"><div><h2>{h}</h2><p class="lede">{p}</p></div>
-<div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a><a class="btn o" href="/pricing/">See prices</a><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>'''
+<div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a><a class="btn o" href="/pro/">Try Laura Pro free</a></div></div></div></section>'''
 
 def faq_html(items):
     return "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
@@ -224,9 +224,14 @@ home = f'''<section class="hero band"><div class="wrap">
  <div class="rv d1"><b><span class="cu" data-to="4">4</span></b><small>services, joined up by one plan</small></div>
  <div class="rv d2"><b><span class="cu" data-to="15">15</span> min</b><small>free first call, no obligation</small></div>
  <div class="rv d3"><b>£<span class="cu" data-to="0">0</span></b><small>of your ad budget passes through us</small></div>
+ <a class="rv d4 lpfact" href="/laura/"><span class="lptag">Laura Pro · AI agents</span><b>£<span class="cu" data-to="39">39</span></b><small>a month to do it yourself. 5 free jobs, no card.</small><span class="lptick" aria-hidden="true"><i>Finding your competitors</i><i>Hunting deals near you</i><i>Planning this week's videos</i><i>Writing your posts</i><i>Coaching your filming</i></span></a>
 </div></section>
-<section class="band tight"><div class="wrap"><div class="cta rv" style="background:var(--night);color:#fff"><div><span class="eyebrow">New · free · 2 minutes</span><h2>Where is your business losing customers?</h2><p class="lede" style="color:#d5d9ee">Take the free Business Check. Answer 14 quick questions and get your score, what missed enquiries may be costing you, and a plan for this week.</p></div>
-<div class="row"><a class="btn y" href="/check/">Take the free check {AR}</a></div></div></div></section>
+<section class="band tight"><div class="wrap"><div class="cta chk rv" style="background:var(--night);color:#fff"><div><span class="eyebrow">Free · 2 minutes · no sign-up</span><h2>Where is your business losing customers?</h2><p class="lede" style="color:#d5d9ee">14 quick questions. Your score out of 100, where enquiries slip away, and the three fixes to make this week.</p>
+ <ul class="chkf"><li><b>Your score</b><span>Google, reviews, website, social, replies</span></li><li><b>What it costs</b><span>Missed enquiries, in plain numbers</span></li><li><b>This week's plan</b><span>The 3 fixes that matter most</span></li></ul>
+ <div class="row" style="justify-content:flex-start;margin-top:22px"><a class="btn y" href="/check/">Check my business {AR}</a></div></div>
+ <div class="chkcard" aria-hidden="true"><span class="ex">Example</span><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle class="arc" cx="60" cy="60" r="50" fill="none" stroke="#FFD43B" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/></svg><b><span class="cu" data-to="62">62</span></b><small>out of 100</small></div>
+  <div class="rows"><div><i class="g"></i>Google profile<em>Good</em></div><div><i class="a"></i>Reviews last 30 days<em>Needs work</em></div><div><i class="r"></i>Replies within an hour<em>Missing</em></div><div><i class="a"></i>Website booking button<em>Needs work</em></div></div></div>
+</div></div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">What we do</span><h2>Four services. One team. One plan.</h2></div><p class="lede rv d1">Most businesses don't need more marketing. They need the right pieces, built properly and pulling the same way. Start with one, or hand us all four.</p></div>

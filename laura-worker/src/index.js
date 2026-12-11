@@ -117,7 +117,7 @@ async function streamed(r, onStep) {
       if (ev.type === "message_start") msg.usage = (ev.message && ev.message.usage) || {};
       else if (ev.type === "content_block_start") {
         const b = { ...ev.content_block };
-        if (b.type === "text") { b.text = b.text || ""; if (!b.citations) delete b.citations; if (!msg._w) { msg._w = 1; tell("write", ""); } }
+        if (b.type === "text") { b.text = b.text || ""; if (!b.citations) delete b.citations; if (msg._s && !msg._w) { msg._w = 1; tell("write", ""); } }
         if (b.type === "thinking") b.thinking = b.thinking || "";
         if (b.type === "server_tool_use" || b.type === "tool_use") b._json = "";
         if (b.type === "web_search_tool_result" && Array.isArray(b.content)) tell("found", b.content.slice(0, 4).map((x) => ({ t: String(x.title || "").slice(0, 80), u: x.url || "" })));
@@ -131,12 +131,12 @@ async function streamed(r, onStep) {
         else if (d.type === "signature_delta") b.signature = d.signature;
       } else if (ev.type === "content_block_stop") {
         const b = blocks[ev.index];
-        if (b && b._json !== undefined) { if (b._json) { try { b.input = JSON.parse(b._json); } catch (e) { } } delete b._json; if (b.name === "web_search" && b.input && b.input.query) tell("search", String(b.input.query).slice(0, 120)); }
+        if (b && b._json !== undefined) { if (b._json) { try { b.input = JSON.parse(b._json); } catch (e) { } } delete b._json; if (b.name === "web_search" && b.input && b.input.query) { msg._s = 1; msg._w = 0; tell("search", String(b.input.query).slice(0, 120)); } }
       } else if (ev.type === "message_delta") { msg.stop_reason = (ev.delta && ev.delta.stop_reason) || msg.stop_reason; msg.usage = { ...msg.usage, ...(ev.usage || {}) }; }
       else if (ev.type === "error") throw Object.assign(new Error("stream " + ((ev.error && ev.error.type) || "error")), { status: 529 });
     }
   }
-  delete msg._w; msg.content = blocks.filter(Boolean); return msg;
+  delete msg._w; delete msg._s; msg.content = blocks.filter(Boolean); return msg;
 }
 
 async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2, onStep }) {

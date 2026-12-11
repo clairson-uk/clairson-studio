@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laura Pro preview: your AI crew · Clairson</title>
+<meta name="description" content="Laura Pro preview. Your own AI crew for your business: tap a character and they make your next video plan, find trends, check competitors, write review replies or plan an ad.">
+<link rel="stylesheet" href="/css/laura.css?v=6371ac5e">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f24;color:#eef;font:15px/1.45 Inter,system-ui,sans-serif}
+#scene{position:fixed;inset:0}
+.top{position:fixed;left:12px;top:12px;right:12px;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.brand,.chip{pointer-events:auto;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(8px)}
+.brand b{display:block;font-size:17px}.brand span{font-size:12px;opacity:.75}.chip{font-size:13px;border-radius:999px;color:#eef;text-decoration:none}.chip.y{background:#FFD43B;color:#111;font-weight:700;border-color:#FFD43B}
+#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;padding:6px;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:18px;backdrop-filter:blur(8px);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+#dock button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:70px;padding:7px 6px 6px;border:1px solid transparent;border-radius:13px;background:transparent;color:#dfe3ff;font:600 11px Inter,system-ui,sans-serif;cursor:pointer}
+#dock button:hover,#dock button.on{background:rgba(255,255,255,.08);border-color:var(--c)}#dock svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c))}
+.bub{position:fixed;z-index:30;transform:translate(-50%,-100%) translateY(-14px);width:min(300px,84vw);background:rgba(10,12,30,.94);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:11px 13px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:rgba(10,12,30,.94);border-bottom:0}
+.bub b{display:block;font-size:15px;margin-bottom:3px}.bub em{display:block;font-style:normal;opacity:.7;font-size:12px;margin-top:6px}
+.btn{margin-top:9px;background:#FFD43B;color:#111;border:0;border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.btn.ghost{background:transparent;color:#eef;border:1px solid rgba(255,255,255,.3)}
+.bub input{width:100%;margin-top:6px;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:#11162e;color:#fff;font:14px Inter,system-ui,sans-serif}
+#card{position:fixed;right:12px;top:76px;bottom:96px;width:min(440px,calc(100vw - 24px));z-index:25;background:rgba(10,12,30,.95);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px 18px;overflow:auto;display:none}
+#card.open{display:block}#card h2{margin:0 0 2px;font-size:18px}#card .who{font-size:12px;opacity:.7;margin-bottom:10px}#card .body p{margin:.5em 0}#card .body li{margin:.25em 0}#card .note{margin-top:12px;font-size:12px;opacity:.75;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+#card .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#FFD43B;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes d{50%{opacity:.2}}
+@media(max-width:600px){#card{top:auto;bottom:92px;height:58vh}.brand span{display:none}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="top"><div class="brand"><b>Laura Pro preview</b><span>Your AI crew. Tap one and they do the job.</span></div><a class="chip" href="/world/">Clairson World</a><a class="chip y" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X" target="_blank" rel="noopener">Want it done for you? Book a call</a></div>
+<nav id="dock" aria-label="Your crew"></nav>
+<div class="bub" id="bub" hidden></div>
+<aside id="card" aria-live="polite"><button class="x" id="cx" type="button" aria-label="Close">×</button><div id="cbody"></div></aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Water.js"></script>
+<script>
+{
+const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the crew: each one does a real job for the owner's business
+const CREW=[
+ {id:'content',n:'Content maker',col:'#ff2e88',w:'Plans your next video: hook, scenes, caption and what to search for examples.',icon:'M3 7h12l5-3v14l-5-3H3z',
+  ask:b=>`I run ${b} Make me one short video plan for TikTok or Instagram this week. Give me: the hook for the first 2 seconds, 4 scenes with what to film and what to say, the on-screen text, a caption whose first line has the words people search for, what to search on TikTok to see examples I can make my own version of, and one pro tip.`},
+ {id:'trends',n:'Trend spotter',col:'#2ef2ff',w:'Finds what is working on social right now and how you can use it.',icon:'M3 17l6-6 4 4 8-8M15 7h6v6',
+  ask:b=>`I run ${b} What kinds of videos and posts are working on TikTok and Instagram for a business like mine right now? Pick 2 I could use this week. For each: what it is, how I would make my own version, and what to search to see examples.`},
+ {id:'rivals',n:'Competitor scout',col:'#b892ff',w:'Shows you how to find your top competitors and turn their best post into yours.',icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
+  ask:b=>`I run ${b} How do I find my top 5 competitors on social media near me, what should I look at on their pages, and give me a simple "make one like this" plan to turn their best post into my own version without copying it.`},
+ {id:'reviews',n:'Reviews helper',col:'#7ee36a',w:'Writes your review request and your replies to good and bad reviews.',icon:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  ask:b=>`I run ${b} Write me a short friendly message to ask customers for a Google review, a reply I can post to a 5-star review, and a calm reply to a 2-star review.`},
+ {id:'ads',n:'Ads planner',col:'#ffb36b',w:'Plans a small, safe Facebook and Instagram ad and how to tell if it worked.',icon:'M4 15V9h4l6-4v14l-6-4H4zM18 9a4 4 0 0 1 0 6',
+  ask:b=>`I run ${b} Plan me one simple Facebook and Instagram ad at 5 pounds a day for 7 days: who to show it to, the offer, the ad text, what the picture or video should show, and the one number that tells me if it worked.`}];
+let biz=null; // asked only when the owner first asks for a job; kept in this tab only
+
+const host=$('#scene'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;host.appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.5,3000);cam.position.set(0,24,52);scene.fog=new THREE.FogExp2('#a9bfdc',.0022);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.target.set(0,5,0);ctl.minDistance=8;ctl.maxDistance=220;ctl.maxPolarAngle=1.45;ctl.autoRotate=false;
+let fly=null;ctl.addEventListener('start',()=>{fly=null;ctl.autoRotate=false});
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o)),add=(g,m,x=0,y=0,z=0,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o},glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+function hash(x,y){const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y){let s=0,a=.5,f=1;for(let i=0;i<5;i++){s+=a*vn(x*f,y*f);f*=2;a*=.5}return s}
+// sky, light, sea
+const sky=document.createElement('canvas');sky.width=4;sky.height=256;{const c=sky.getContext('2d'),g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,'#3a6fd0');g.addColorStop(.48,'#a9c8f0');g.addColorStop(.55,'#ffd9a8');g.addColorStop(1,'#2a3a5a');c.fillStyle=g;c.fillRect(0,0,4,256)}
+const st=new THREE.CanvasTexture(sky);st.encoding=THREE.sRGBEncoding;scene.add(new THREE.Mesh(new THREE.SphereGeometry(1200,24,12),new THREE.MeshBasicMaterial({map:st,side:THREE.BackSide,fog:false})));
+scene.add(new THREE.HemisphereLight('#cfe0ff','#3a3020',.45));const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.position.set(-60,90,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90});scene.add(sun);
+let water=null;if(THREE.Water){const wn=new THREE.TextureLoader().load('/world/assets/waternormals.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping});water=new THREE.Water(new THREE.PlaneGeometry(3000,3000),{textureWidth:512,textureHeight:512,waterNormals:wn,sunDirection:sun.position.clone().normalize(),sunColor:0xffffff,waterColor:0x0d5a7a,distortionScale:2.4,fog:true});water.rotation.x=-Math.PI/2;water.position.y=-.4;scene.add(water)}
+// the owner's land
+const Hh=(x,z)=>{const d=Math.hypot(x,z)/70+(fbm(x*.03+4,z*.03)-.5)*.35;if(d>1)return -6;let h=(1-d)*10-1.2+fbm(x*.05,z*.05)*5*(1-d);const f=Math.hypot(x,z)/24;if(f<1.3){const w=f<1?1:1-(f-1)/.3;h=h*(1-w)+2*w}return h};
+{const g=new THREE.PlaneGeometry(170,170,170,170);g.rotateX(-Math.PI/2);const p=g.attributes.position,cols=[],c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=Hh(x,z);p.setY(i,h);
+  c.set(h<.6?'#e6d6a6':h<2.4?'#5e9a44':h<6?'#4f8a3c':'#6d7a5a');if(h>=.6&&h<6){const f=hash(Math.floor((x+3)/9),Math.floor(z/8));if(f<.25)c.set('#8fa64a')}c.offsetHSL(0,0,(fbm(x*.3,z*.3)-.5)*.1);cols.push(c.r,c.g,c.b)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));m.receiveShadow=true;scene.add(m)}
+// the owner's shop with their name on the sign
+const shop=new THREE.Group();shop.position.set(0,2,-6);scene.add(shop);add(new THREE.BoxGeometry(10,5,7),M('#efe6d6'),0,2.5,0,shop);add(new THREE.BoxGeometry(11,.6,8),M('#2a2f45'),0,5.3,0,shop);add(new THREE.BoxGeometry(3,3.4,.2),M('#3a2a1e'),0,1.7,3.55,shop);
+add(new THREE.BoxGeometry(2.4,1.8,.15),M('#9fd0ff',{emissive:'#4a7aa0',emissiveIntensity:.3}),-3.2,2.6,3.55,shop);add(new THREE.BoxGeometry(2.4,1.8,.15),M('#9fd0ff',{emissive:'#4a7aa0',emissiveIntensity:.3}),3.2,2.6,3.55,shop);
+const signC=document.createElement('canvas');signC.width=1024;signC.height=192;const signT=new THREE.CanvasTexture(signC);signT.encoding=THREE.sRGBEncoding;const sign=new THREE.Mesh(new THREE.PlaneGeometry(9.6,1.8),new THREE.MeshBasicMaterial({map:signT,toneMapped:false}));sign.position.set(0,6.6,3.6);shop.add(sign);
+function paintSign(t){const x=signC.getContext('2d');x.fillStyle='#111528';x.fillRect(0,0,1024,192);x.strokeStyle='#FFD43B';x.lineWidth=8;x.strokeRect(6,6,1012,180);x.fillStyle='#FFD43B';let f=96;x.font='800 '+f+'px Inter,system-ui,sans-serif';while(x.measureText(t).width>940&&f>30){f-=6;x.font='800 '+f+'px Inter,system-ui,sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(t,512,100);signT.needsUpdate=true}paintSign('Your business');
+// trees, flowers, birds, clouds: a living place
+{const pts=[];for(let i=0;i<900;i++){const x=(hash(i,1)-.5)*140,z=(hash(i,2)-.5)*140,h=Hh(x,z);if(h<.9||Math.hypot(x,z)<26)continue;pts.push([x,h,z,.7+hash(i,3)*.7,hash(i,4)])}
+  const crowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2,1),new THREE.MeshStandardMaterial({roughness:.85,flatShading:true}),pts.length),trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.35,1,6),M('#5a4030'),pts.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();
+  pts.forEach(([x,h,z,s,k],i)=>{m4.compose(new THREE.Vector3(x,h+2.6*s,z),q,new THREE.Vector3(s,s*(k<.4?1.5:1),s));crowns.setMatrixAt(i,m4);c.set(k<.4?'#2d5a36':k<.75?'#4d8a3a':'#3f7a34');crowns.setColorAt(i,c);m4.compose(new THREE.Vector3(x,h+1.1*s,z),q,new THREE.Vector3(s,2.2*s,s));trunks.setMatrixAt(i,m4)});
+  crowns.castShadow=trunks.castShadow=true;scene.add(crowns,trunks)}
+const flowerCols=['#ff6a8a','#ffd43b','#ffffff','#b892ff'];for(let i=0;i<70;i++){const a=hash(i,9)*6.28,r=20+hash(i,8)*8,x=Math.cos(a)*r,z=Math.sin(a)*r,y=Hh(x,z);add(new THREE.CylinderGeometry(.03,.03,.5,4),M('#3f7a34'),x,y+.25,z);add(new THREE.SphereGeometry(.13,6,4),M(flowerCols[i%4]),x,y+.52,z)}
+{const plaza=new THREE.Mesh(new THREE.CircleGeometry(19,48),M('#9a9488',{roughness:.9}));plaza.rotation.x=-Math.PI/2;plaza.position.y=2.03;plaza.receiveShadow=true;scene.add(plaza);const edge=new THREE.Mesh(new THREE.RingGeometry(19,19.8,48),M('#8a8478'));edge.rotation.x=-Math.PI/2;edge.position.y=2.05;scene.add(edge);for(let i=0;i<8;i++){const a=i/8*6.28+.2,x=Math.cos(a)*21,z=Math.sin(a)*21;add(new THREE.CylinderGeometry(.1,.12,4,6),M('#2a2f45'),x,Hh(x,z)+2,z);add(new THREE.SphereGeometry(.35,8,6),glow('#ffe2a0'),x,Hh(x,z)+4.2,z)}}
+const birds=[];for(let i=0;i<8;i++){const g=new THREE.Group();const wm=M('#2a2a30',{side:THREE.DoubleSide});const w1=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.4),wm),w2=w1.clone();w1.position.x=.6;w2.position.x=-.6;w1.rotation.x=w2.rotation.x=-Math.PI/2;g.add(w1,w2);scene.add(g);birds.push({g,w:[w1,w2],r:30+i*4,h:26+i%3*3,ph:i*.8})}
+const cloudM=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,opacity:.92}),clouds=[];for(let k=0;k<6;k++){const g=new THREE.Group();for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),cloudM);b.scale.set(5+hash(i,k)*4,2.5+hash(i,k+1)*2,4+hash(i,k+2)*3);b.position.set((i-2)*5,hash(i,k+3)*1.5,hash(i,k+4)*4-2);b.castShadow=true;g.add(b)}g.position.set((hash(k,1)-.5)*300,55+hash(k,2)*15,(hash(k,3)-.5)*200);scene.add(g);clouds.push(g)}
+// characters: CC0 robot (credits in /world/assets/CREDITS.txt)
+const people=[],mixers=[],picks=[];let gl=null;
+function bot(col,x,z,face){const g=new THREE.Group();g.position.set(x,Hh(x,z),z);g.rotation.y=face;scene.add(g);const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=2.5;g.add(hit);picks.push(hit);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.9,28),glow(col));ring.rotation.x=-Math.PI/2;ring.position.y=.15;g.add(ring);const p={g,hit,col,acts:null,cur:null};people.push(p);return p}
+function dress(p){if(!gl)return;const r=THREE.SkeletonUtils.clone(gl.scene);r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();if(o.material.name==='Main'){o.material.color.set(p.col).convertSRGBToLinear();o.material.metalness=.3;o.material.roughness=.4}if(o.material.name==='Grey')o.material.color.set('#2c3148')}});
+  const b=new THREE.Box3().setFromObject(r);r.scale.setScalar(4.4/(b.max.y-b.min.y||4.5));p.g.add(r);const mx=new THREE.AnimationMixer(r);mixers.push(mx);p.acts={};gl.animations.forEach(a=>p.acts[a.name]=mx.clipAction(a));play(p,'Idle')}
+function play(p,n){if(!p.acts||p.cur===n||!p.acts[n])return;const a=p.acts[n];a.reset().fadeIn(.3).play();if(p.curA)p.curA.fadeOut(.3);p.cur=n;p.curA=a}
+CREW.forEach((c,i)=>{const x=(i-2)*7.5,z=4-Math.abs(i-2)*2.2;c.p=bot(c.col,x,z,-x*.03);c.p.hit.userData.crew=i});
+const laura=bot('#FFD43B',-13,13,.5);laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.6,.07,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=5;laura.g.add(halo);
+new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb',g=>{gl=g;people.forEach(dress)});
+// talking
+const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false}function hush(){bub.hidden=true;bubAt=null}
+function flyTo(p,d=16){const t=p.g.position.clone().add(new THREE.Vector3(0,3,0)),ry=p.g.rotation.y,dir=new THREE.Vector3(Math.sin(ry)+.25,0,Math.cos(ry)).normalize();fly={t0:performance.now(),dur:1300,sT:ctl.target.clone(),sC:cam.position.clone(),eT:t,eC:t.clone().add(dir.multiplyScalar(d)).add(new THREE.Vector3(0,d*.5,0))};ctl.autoRotate=false}
+function meet(i){const c=CREW[i];document.querySelectorAll('#dock button').forEach((b,k)=>b.classList.toggle('on',k===i));play(c.p,'Wave');setTimeout(()=>{if(c.p.cur==='Wave')play(c.p,'Idle')},2600);flyTo(c.p);
+  say(c.p,'<b style="color:'+c.col+'">'+esc(c.n)+'</b>'+esc(c.w)+'<br><button class="btn" id="go" type="button">Do it for my business</button>');$('#go').onclick=()=>job(i)}
+function lauraHi(){flyTo(laura);play(laura,'Wave');say(laura,'<b style="color:#FFD43B">Laura (AI guide)</b>I run this crew. Tap anyone to put them to work, or ask me anything.<br><button class="btn" id="lc" type="button">Chat with Laura</button><em>Laura is an AI and can make mistakes.</em>');$('#lc').onclick=()=>{if(window.lauraOpen)window.lauraOpen()}}
+function job(i){if(!biz){const c=CREW[i];say(c.p,'<b style="color:'+c.col+'">'+esc(c.n)+'</b>Tell me about your business so I can make it fit.<input id="bn" maxlength="60" placeholder="Business name" autocomplete="organization"><input id="bt" maxlength="60" placeholder="What you do, e.g. barber, cafe, cleaner"><input id="bw" maxlength="40" placeholder="Town" autocomplete="address-level2"><button class="btn" id="bs" type="button">Start</button><em>Only used for this request. Nothing is saved.</em>');
+    $('#bn').focus();$('#bs').onclick=()=>{const n=$('#bn').value.trim(),t=$('#bt').value.trim(),w=$('#bw').value.trim();if(!n||!t){$('#bn').focus();return}biz={n,t,w};paintSign(n);job(i)};return}
+  const c=CREW[i],who=`${biz.n}, a ${biz.t}${biz.w?' in '+biz.w:''}.`;hush();play(c.p,'Yes');openCard(c,'<div class="dots"><i></i><i></i><i></i></div><p>'+esc(c.n)+' is working on it…</p>');
+  const t0=performance.now();fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:c.ask(who)}],convo:'pro-'+c.id+'-'+Date.now()})})
+   .then(r=>r.json()).then(j=>{if(!j.reply)throw 0;const secs=((performance.now()-t0)/1000).toFixed(0);play(c.p,'ThumbsUp');setTimeout(()=>play(c.p,'Idle'),2500);
+     openCard(c,'<div class="body">'+md(j.reply)+'</div><button class="btn" id="cp" type="button">Copy</button> <button class="btn ghost" id="again" type="button">Try another</button><div class="note">Put it in your own words before you post. Made by '+esc(c.n)+' with Laura (AI) in '+secs+'s. AI can make mistakes.</div>');
+     $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(j.reply);$('#cp').textContent='Copied'};$('#again').onclick=()=>job(i);try{fetch(API+'/event',{method:'POST',body:'pro-'+c.id,keepalive:true})}catch(e){}})
+   .catch(()=>{play(c.p,'No');openCard(c,'<p>I couldn\'t reach Laura just now. Try again in a minute.</p><button class="btn" id="again" type="button">Try again</button>');$('#again').onclick=()=>job(i)})}
+function openCard(c,html){$('#cbody').innerHTML='<h2 style="color:'+c.col+'">'+esc(c.n)+'</h2><div class="who">For '+esc(biz?biz.n:'your business')+'</div>'+html;$('#card').classList.add('open')}
+$('#cx').onclick=()=>$('#card').classList.remove('open');
+function md(t){const L=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let out='',ul=false;L.forEach(l=>{const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+m[1]+'</li>'}else{if(ul){out+='</ul>';ul=false}if(l.trim())out+='<p>'+l.replace(/^#+\s*/,'')+'</p>'}});return out+(ul?'</ul>':'')}
+// dock
+CREW.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',c.col);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+c.icon+'"/></svg>'+esc(c.n);b.onclick=()=>meet(i);$('#dock').appendChild(b)});
+{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#FFD43B');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Laura (AI)';b.onclick=lauraHi;$('#dock').appendChild(b)}
+// tap characters in the scene
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null;R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(picks,false)[0];if(!h){hush();return}const u=h.object.userData;if(u.laura)return lauraHi();if(u.crew!=null)meet(u.crew)});
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+const clock=new THREE.Clock(),v=new THREE.Vector3();
+(function loop(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;mixers.forEach(m=>m.update(dt));if(water)water.material.uniforms.time.value=t*.5;halo.position.y=5+Math.sin(t*2)*.08;
+  birds.forEach(b=>{const a=t*.3+b.ph;b.g.position.set(Math.cos(a)*b.r,b.h,Math.sin(a)*b.r);b.g.rotation.y=-a;const f=Math.sin(t*9+b.ph)*.6;b.w[0].rotation.z=f;b.w[1].rotation.z=-f});clouds.forEach((c,i)=>{c.position.x+=dt*(2+i%3);if(c.position.x>200)c.position.x=-200});
+  if(fly){const k=Math.min(1,(performance.now()-fly.t0)/fly.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;ctl.target.lerpVectors(fly.sT,fly.eT,e);cam.position.lerpVectors(fly.sC,fly.eC,e);if(k>=1)fly=null}
+  ctl.update();R.render(scene,cam);
+  if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=5.6;p.project(cam);bub.style.left=((p.x+1)/2*innerWidth)+'px';bub.style.top=Math.max(bub.offsetHeight+70,(1-p.y)/2*innerHeight)+'px'}
+  requestAnimationFrame(loop)})();
+setTimeout(lauraHi,1500);
+window.proTest={job,CREW,setBiz:b=>{biz=b;paintSign(b.n)}};
+}
+</script>
+<script src="/js/laura.js?v=6371ac5e" defer></script>
+</body>
+</html>

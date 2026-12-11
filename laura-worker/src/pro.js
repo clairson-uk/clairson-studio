@@ -317,6 +317,47 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
   const key = env.LAURA_HOOK_KEY;
   if (!key || !env.DB) return html(loginPage("Laura Pro isn't set up on this Worker yet."), 503);
 
+  // Free taster from the Laura Pro crew page (www.clairson.co.uk/pro/): the real Pro jobs, no sign-in, a few a day per visitor.
+  if (request.method === "POST" && p === "/pro/try") {
+    const origin = request.headers.get("Origin") || "";
+    const okOrigins = ["https://www.clairson.co.uk", "https://clairson.co.uk"];
+    const ch = { "content-type": "application/json", "cache-control": "no-store", "Access-Control-Allow-Origin": okOrigins.includes(origin) ? origin : okOrigins[0], Vary: "Origin" };
+    const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: ch });
+    const CREW_TOOLS = { content: "video", trends: "trends", rivals: "leaders", reviews: "reviews", ads: "ads" };
+    const b = await request.json().catch(() => null);
+    const kind = b && CREW_TOOLS[b.crew];
+    if (!kind) return reply({ error: "Pick someone from the crew." }, 400);
+    const clip = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+    const profile = { name: clip(b.name, 80), trade: clip(b.trade, 160), town: clip(b.town, 120) };
+    if (!profile.name || !profile.trade) return reply({ error: "Tell the crew your business name and what you do." }, 400);
+    const ip = request.headers.get("cf-connecting-ip") || "x";
+    const who = "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
+    const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
+    if ((await n(who)) >= 5) return reply({ error: "That's your 5 free jobs for today. Come back tomorrow, or book a call and we'll do it for you." }, 429);
+    if ((await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow." }, 429);
+    const tool = TOOLS[kind];
+    const input = kind === "ads" ? "A simple offer to bring in new local customers, on Facebook and Instagram" : "";
+    const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+    const trends = kind === "trends" ? await latestTrends(env).catch(() => null) : null;
+    const notes = await latestProNotes(env).catch(() => "");
+    const userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}\n</business_profile>\n\n` +
+      (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trends" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
+      (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") +
+      `Job: ${tool.prompt}\n\nThe profile only has the name, trade and town. Where a detail is missing (prices, how to book), leave a clear gap like [your price] or [your booking link].`;
+    let text = "";
+    try {
+      const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
+      for (let go = 0; go < 2 && text.length < 300; go++) {
+        const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: kind === "trends" ? 3000 : 2200, search: Boolean(tool.search), searches: tool.searches || 2 });
+        text = clean(r.text);
+        if (text && r.sources && r.sources.length) text += "\n\nWhere Laura looked:\n" + r.sources.map((x) => "- " + x.url).join("\n");
+      }
+    } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute." }, 502); }
+    if (!text) return reply({ error: "The crew came back empty. Try again." }, 502);
+    for (const w of [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
+    return reply({ body: text, left: Math.max(0, 5 - (await n(who))) });
+  }
+
   if (request.method === "GET" && p === "/pro") return (await memberFromCookie(request, env)) ? html(APP()) : html(loginPage());
 
   if (request.method === "POST" && p === "/pro/login") {

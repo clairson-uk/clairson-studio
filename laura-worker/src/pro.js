@@ -265,6 +265,7 @@ function pickTypes(lastBody) {
   while (picks.length < 5 && pool.length) picks.push(pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]);
   return picks;
 }
+const VISITOR_LIMIT = 0; // 0 = off while Isreal is the only one testing. Set to 5 when Laura Pro goes live.
 const FRESH_KINDS = ["posts", "trends", "video", "caption", "google", "offer", "seasonal", "plan", "winback", "ads", "campaign", "reviews", "hooks", "carousel", "strategy", "creative", "school"];
 const TREND_KINDS = ["posts", "trends", "video", "plan", "seasonal", "checkin", "campaign"];
 const TREND_DAYS = 3;
@@ -375,7 +376,9 @@ Never name a song or a creator.` },
     const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
     if (owner) { if ((await n(who)) >= 150) return reply({ error: "That's 150 owner test jobs today, the cap that protects Laura's AI credit. It resets at midnight.", limit: true }, 429); }
-    else if ((await n(who)) >= 5) return reply({ error: "That's your 5 free jobs for today. Come back tomorrow, or book a call and we'll do it for you.", limit: true }, 429);
+    // Per-visitor limit is OFF until launch (Isreal, 11 Dec 2026, 01:26: "don't even put that setting there yet until we make it live").
+    // At launch set VISITOR_LIMIT back to 5. The 200-a-day total below stays on as the safety net for the AI credit.
+    else if (VISITOR_LIMIT && (await n(who)) >= VISITOR_LIMIT) return reply({ error: `That's your ${VISITOR_LIMIT} free jobs for today. Come back tomorrow, or book a call and we'll do it for you.`, limit: true }, 429);
     if (!owner && (await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
     const wantsTrends = kind === "trendcards" || kind === "videos";

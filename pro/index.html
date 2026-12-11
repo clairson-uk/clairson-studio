@@ -95,7 +95,7 @@ const byId={};CREW.forEach(c=>byId[c.id]=c);
 let biz=store.get('biz'),results=[],busy={};
 
 // ---------- renderer, scene, camera ----------
-const host=$('#scene'),R=new THREE.WebGLRenderer({antialias:!phone,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(R.domElement);
+const host=$('#scene'),R=new THREE.WebGLRenderer({antialias:!phone,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio,1.5);R.setPixelRatio(PR);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,900);
 const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.minDistance=4;ctl.maxDistance=60;ctl.maxPolarAngle=1.42;
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o)),glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
@@ -108,7 +108,7 @@ const anim={},picks=[];
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.encoding=THREE.sRGBEncoding;
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(600,24,12),new THREE.MeshBasicMaterial({map:skyT,side:THREE.BackSide,fog:false,toneMapped:false})));
 const hemi=new THREE.HemisphereLight('#cfe0ff','#5a5040',.55);scene.add(hemi);
-const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.castShadow=true;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:300});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:300});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
 
 // ---------- the high street (after the home page street) ----------
 const LEN=150,HALF=8;
@@ -218,7 +218,7 @@ const walkers=[];['#9cc2c4','#d9a62e','#c94fd8','#e8384f'].forEach((c,i)=>{const
 new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb',g=>{gl=g;people.forEach(dress)});
 
 // ---------- talking ----------
-const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false}function hush(){bub.hidden=true;bubAt=null}
+const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false;bub._h=0}function hush(){bub.hidden=true;bubAt=null}
 const opts=arr=>'<div class="opts">'+arr.map(([k,l])=>`<button type="button" data-k="${esc(k)}">${esc(l)}</button>`).join('')+'</div>';
 const pickOne=(box,fn)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)});
 
@@ -315,11 +315,17 @@ R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-dow
   if(u.ground){hush();const x=Math.max(-HALF+.8,Math.min(HALF-.8,h.point.x)),z=Math.max(-LEN/2+3,Math.min(LEN/2-3,h.point.z));target={x,z};arrive=null;mk.position.set(x,.04,z);mk.visible=true}});
 const mk=new THREE.Mesh(new THREE.RingGeometry(.3,.5,24),glow('#FFD43B'));mk.rotation.x=-Math.PI/2;mk.visible=false;scene.add(mk);
 const keys={};addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys[k]=1;if(k!=='shift')target=null;e.preventDefault()}if(k==='1')setView('first');if(k==='2')setView('third');if(k==='3')setView('top');if(k==='escape'){hush();$('#panel').classList.remove('open')}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-function stepMe(dt){let mv=null,run2=false;
-  if(keys.w||keys.s||keys.a||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3(-f.z,0,f.x),d=new THREE.Vector3();if(keys.w||keys.arrowup)d.add(f);if(keys.s||keys.arrowdown)d.sub(f);if(keys.d||keys.arrowright)d.add(r);if(keys.a||keys.arrowleft)d.sub(r);run2=!!keys.shift;if(d.lengthSq())mv=d.normalize().multiplyScalar((run2?9:5)*dt)}
-  else if(target){const dx=target.x-me.g.position.x,dz=target.z-me.g.position.z,D=Math.hypot(dx,dz);run2=D>12;if(D<.2){target=null;mk.visible=false;if(arrive){const f=arrive;arrive=null;f()}}else{const s=(run2?9:5)*dt;mv=new THREE.Vector3(dx/D*Math.min(s,D),0,dz/D*Math.min(s,D))}}
-  if(mv){const old=me.g.position.clone();me.g.position.x=Math.max(-HALF+.6,Math.min(HALF-.6,me.g.position.x+mv.x));me.g.position.z=Math.max(-LEN/2+2,Math.min(LEN/2-2,me.g.position.z+mv.z));me.g.rotation.y=Math.atan2(mv.x,mv.z);if(view==='first')yaw=me.g.rotation.y;
-    play(me,run2?'Running':'Walking');if(view!=='first'){const d=me.g.position.clone().sub(old);ctl.target.add(d);cam.position.add(d)}}else play(me,'Idle')}
+const _f=new THREE.Vector3(),_r=new THREE.Vector3(),_d=new THREE.Vector3();let spd=0,face=Math.PI;
+const turnTo=(cur,want,k)=>{let d=((want-cur+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return cur+d*k};
+function stepMe(dt){let dirX=0,dirZ=0,want=0,run2=false,D=1e9;
+  if(keys.w||keys.s||keys.a||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright){cam.getWorldDirection(_f);_f.y=0;_f.normalize();_r.set(-_f.z,0,_f.x);_d.set(0,0,0);if(keys.w||keys.arrowup)_d.add(_f);if(keys.s||keys.arrowdown)_d.sub(_f);if(keys.d||keys.arrowright)_d.add(_r);if(keys.a||keys.arrowleft)_d.sub(_r);run2=!!keys.shift;if(_d.lengthSq()){_d.normalize();dirX=_d.x;dirZ=_d.z;want=run2?11:6}}
+  else if(target){const dx=target.x-me.g.position.x,dz=target.z-me.g.position.z;D=Math.hypot(dx,dz);run2=D>10;if(D<.2){target=null;mk.visible=false;if(arrive){const f=arrive;arrive=null;f()}}else{dirX=dx/D;dirZ=dz/D;want=Math.min(run2?11:6,2.5+D*3)}}
+  // ease the speed up and down so starts and stops feel like a person, not a switch
+  spd+=(want-spd)*(1-Math.exp(-(want>spd?9:14)*dt));if(spd<.05)spd=0;
+  if(want>0&&spd>0){const ox=me.g.position.x,oz=me.g.position.z,st=Math.min(spd*dt,D);me.g.position.x=Math.max(-HALF+.6,Math.min(HALF-.6,ox+dirX*st));me.g.position.z=Math.max(-LEN/2+2,Math.min(LEN/2-2,oz+dirZ*st));
+    face=Math.atan2(dirX,dirZ);me.g.rotation.y=turnTo(me.g.rotation.y,face,1-Math.exp(-14*dt));if(view==='first')yaw=me.g.rotation.y;
+    play(me,spd>8?'Running':'Walking');if(view!=='first'){const mx=me.g.position.x-ox,mz=me.g.position.z-oz;ctl.target.x+=mx;ctl.target.z+=mz;cam.position.x+=mx;cam.position.z+=mz}}
+  else{spd=0;play(me,'Idle')}}
 
 // ---------- music: made live in the browser, a different mood each visit ----------
 const music=(()=>{let ac,master,on=false,style=0,timer,next=0,step=0,rainN=null,woke=false;const STY=[
@@ -346,8 +352,8 @@ const music=(()=>{let ac,master,on=false,style=0,timer,next=0,step=0,rainN=null,
   function stop(){on=false;clearInterval(timer);if(rainN){rainN.stop();rainN=null}if(ac)ac.suspend();$('#mus').textContent='Music off';$('#mus').setAttribute('aria-pressed','false')}
   function rain(r){if(!ac)return;if(r&&!rainN){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;rainN=ac.createBufferSource();rainN.buffer=b;rainN.loop=true;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=.4;const g=ac.createGain();g.gain.value=.08;rainN.connect(fl).connect(g).connect(master);rainN.start()}if(!r&&rainN){rainN.stop();rainN=null}}
   style=Math.floor(Math.random()*STY.length);
-  return{get on(){return on},rain,wake(){if(!woke&&!reduce&&store.get('music')!==false){woke=true;start()}},toggle(){woke=true;if(!on){start();store.set('music',true)}else{const nx=style+1;if(nx>=STY.length){style=0;stop();store.set('music',false)}else{style=nx;step=0;$('#mus').textContent='♪ '+STY[style].n}}}}})();
-$('#mus').onclick=()=>music.toggle();
+  return{get on(){return on},rain,wake(){if(!woke&&!reduce&&store.get('music')!==false){woke=true;start()}},shift(i){if(!on)return;const nx=i==null?(style+1)%STY.length:((i%STY.length)+STY.length)%STY.length;if(nx===style)return;style=nx;step=0;$('#mus').textContent='♪ '+STY[style].n},toggle(){woke=true;if(!on){start();store.set('music',true)}else{const nx=style+1;if(nx>=STY.length){style=0;stop();store.set('music',false)}else{style=nx;step=0;$('#mus').textContent='♪ '+STY[style].n}}}}})();
+$('#mus').onclick=()=>music.toggle();setInterval(()=>{if(!document.hidden)music.shift()},120000);
 $('#wx').onclick=()=>setWx(PK[(PK.indexOf(wx)+1)%PK.length]);
 
 // ---------- your shop grows ----------
@@ -359,20 +365,23 @@ $('#gr').oninput=e=>{buildShop(+e.target.value);$('#grl').textContent=growLabel(
 function flyShop(){if(view==='first')setView('third');ctl.target.set(HALF,5,0);cam.position.set(-5,10,-12)}
 
 // ---------- dock ----------
-CREW.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.style.setProperty('--c',c.col);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.icon}"/></svg>${esc(c.n)}`;b.onclick=()=>{music.wake();meet(c.id)};$('#dock').appendChild(b)});
+CREW.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.style.setProperty('--c',c.col);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.icon}"/></svg>${esc(c.n)}`;b.onclick=()=>{music.wake();music.shift(CREW.findIndex(x=>x.id===c.id));meet(c.id)};$('#dock').appendChild(b)});
 {const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#FFD43B');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Laura (AI)';b.onclick=()=>{music.wake();lauraHi()};$('#dock').appendChild(b)}
 
 // ---------- loop ----------
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 buildShop(realWeeks);setWx(wx);setView('third');
 const clock=new THREE.Clock(),v=new THREE.Vector3(),sunOff=new THREE.Vector3();
-(function loop(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;mixers.forEach(m=>m.update(dt));stepMe(dt);halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
+let fN=0,fT=0,fLow=0;
+(function loop(){const raw=clock.getDelta(),dt=Math.min(.05,raw),t=clock.elapsedTime;
+  // slow device? quietly lower the sharpness, then the shadows, until it runs smoothly
+  if(!document.hidden&&raw<.5){fN++;fT+=raw;if(fN>=90){const fps=fN/fT;fN=0;fT=0;if(fps<38&&fLow<4){fLow++;if(PR>.8){PR=Math.max(.75,PR-.25);R.setPixelRatio(PR);size()}else if(sun.castShadow){sun.castShadow=false;R.shadowMap.autoUpdate=false}}}}mixers.forEach(m=>m.update(dt));stepMe(dt);halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
   walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
   if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
   sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));
   if(view==='first'){cam.position.copy(me.g.position).add(v.set(0,3.3,0));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw+Math.PI,0)}else{ctl.update();if(cam.position.y<16){const lim=HALF+1.5;if(Math.abs(cam.position.x)>lim)cam.position.x=Math.sign(cam.position.x)*lim}if(cam.position.y<1.2)cam.position.y=1.2}
   R.render(scene,cam);
-  if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max(bub.offsetHeight+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}
+  if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max((bub._h||(bub._h=bub.offsetHeight))+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
 setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Welcome back, ${esc(biz.name)}. Tap anyone in your crew to put them to work.`)}else onboard()},1200);

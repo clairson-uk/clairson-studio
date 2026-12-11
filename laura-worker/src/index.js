@@ -378,6 +378,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
     if (url.pathname === "/hq" || url.pathname.startsWith("/hq/")) return handleHq(request, env, emailIsreal);
+    if (url.pathname === "/pro/voice") return request.method === "OPTIONS" ? new Response(null, { headers: { "access-control-allow-origin": request.headers.get("origin") || "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } }) : coachVoice(request, env);
     if (url.pathname === "/pro" || url.pathname.startsWith("/pro/")) return handlePro(request, env, { claude, emailIsreal });
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && url.pathname === "/twilio/inbound") {
@@ -387,7 +388,6 @@ export default {
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
     if (request.method === "GET" && url.pathname.startsWith("/twilio/audio/")) return serveAudio(env, url.pathname);
-    if (url.pathname === "/pro/voice") return request.method === "OPTIONS" ? new Response(null, { headers: { "access-control-allow-origin": request.headers.get("origin") || "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } }) : coachVoice(request, env);
     if (request.method === "POST" && url.pathname.startsWith("/twilio/checkin")) return lauraVoice(env, url.origin, await handleCheckin(request, env, { emailIsreal, claude }));
     if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return lauraVoice(env, url.origin, await handleTwilio(request, env, emailIsreal, claude, ctx));
     if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);

@@ -237,11 +237,22 @@ function onboard(){$('#panel').classList.remove('open');walkTo(laura.g.position,
   say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Hi, I'm Laura. Tell me about your business and your crew gets to work straight away.
    <input id="ob-n" maxlength="60" placeholder="Business name" autocomplete="organization"><div class="lbl">What you do</div>${opts(TRADES)}<input id="ob-t" maxlength="80" placeholder="Type it, e.g. dog groomer" hidden>
    <input id="ob-w" maxlength="40" placeholder="Town, e.g. Wolverton" autocomplete="address-level2"><div class="lbl">What you want most</div>${opts(GOALS)}
-   <button class="btn" id="ob-go" type="button">Find my competitors</button><em>Saved on this device only. Laura is an AI and can make mistakes.</em>`);
+   <button class="btn" id="ob-go" type="button">Find my business</button><em>Saved on this device only. Laura is an AI and can make mistakes.</em>`);
   const [tb,gb]=bub.querySelectorAll('.opts');pickOne(tb,k=>{d.trade=k;$('#ob-t').hidden=k!=='other';if(k==='other')$('#ob-t').focus()});pickOne(gb,k=>d.goal=k);
   $('#ob-go').onclick=()=>{const name=$('#ob-n').value.trim(),trade=d.trade&&d.trade!=='other'?d.trade:$('#ob-t').value.trim(),town=$('#ob-w').value.trim();
     if(!name){$('#ob-n').focus();return}if(!trade){$('#ob-t').hidden=false;$('#ob-t').focus();return}if(!town){$('#ob-w').focus();return}
-    biz={name,trade,town,goal:d.goal};store.set('biz',biz);paintSign(name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(()=>run('rivals','scout'),700)}})}
+    confirmBiz({name,trade,town,goal:d.goal})}})}
+// before the crew works, the owner agrees which real business is theirs (or tells us it's new)
+function confirmBiz(b){say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Let me find ${esc(b.name)} online so the crew works on the real thing.<div class="work" style="margin-top:8px"><div class="dots"><i></i><i></i><i></i></div><span style="font-size:13px">Searching listings, websites and social pages</span></div>`);play(laura,'Yes');
+  fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:'find',name:b.name,trade:b.trade,town:b.town})}).then(r=>r.json()).then(j=>{
+    const m=(j.data&&j.data.matches)||[];
+    say(laura,`<b style="color:#FFD43B">Is this you?</b>${m.length?'':'I couldn\'t find '+esc(b.name)+' online. That\'s fine if it\'s new.'}${m.map((x,i)=>`<div class="card" style="margin:7px 0;padding:9px 10px"><b style="font-size:14px">${esc(x.name)}</b><div style="font-size:12px;opacity:.75">${esc([x.trade,x.address,x.source].filter(Boolean).join(' · '))}</div><div style="font-size:12.5px;margin-top:3px">${esc(x.about||'')}</div>${safe(x.link)?`<a href="${safe(x.link)}" target="_blank" rel="noopener nofollow" style="font-size:12px;color:#9fd0ff">Check it</a>`:''}<br><button class="btn" type="button" data-m="${i}" style="margin-top:6px">Yes, that's mine</button></div>`).join('')}
+      <div class="opts"><button type="button" id="cb-new">${m.length?'None of these. It\'s new or not online':'It\'s new, let me describe it'}</button><button type="button" id="cb-back">Change what I typed</button></div>${j.data&&j.data.note?`<em>${esc(j.data.note)}</em>`:''}`);
+    bub.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{const x=m[+el.dataset.m];go(Object.assign(b,{name:x.name||b.name,trade:x.trade||b.trade,address:x.address||'',link:x.link||'',found:x.about||''}))});
+    $('#cb-new').onclick=()=>describe(b);$('#cb-back').onclick=()=>onboard()}).catch(()=>describe(b))}
+function describe(b){say(laura,`<b style="color:#FFD43B">Tell me about it</b>So the crew can do proper work, two quick ones.<div class="lbl">What do you sell, and roughly for how much?</div><textarea id="ds-o" placeholder="e.g. full English £9.50, coffee £2.80, open 7am to 2pm"></textarea><div class="lbl">Who are your best customers?</div><input id="ds-c" placeholder="e.g. builders before work, mums after school run"><button class="btn" id="ds-go" type="button">That's it, start the crew</button>`);$('#ds-o').focus();
+  $('#ds-go').onclick=()=>{const o=$('#ds-o').value.trim();if(o.length<8){$('#ds-o').focus();return}go(Object.assign(b,{offer:o,customer:$('#ds-c').value.trim()}))}}
+function go(b){biz=b;store.set('biz',biz);paintSign(biz.name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(()=>run('rivals','scout'),700)}
 
 function meet(id){const c=byId[id];document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));if(!biz)return onboard();
   walkTo(c.p.g.position,2.8,()=>{play(c.p,'Wave',true);const story=id==='reviews';
@@ -259,7 +270,7 @@ function run(id,tool,story,followup,parent){const c=byId[id];hush();if(!biz)retu
   fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:id,tool,profile:biz,story:story||'',followup,pass:store.get('pass')||undefined})})
    .then(r=>r.json()).then(j=>{busy[id]=0;dockBusy();job.left=j.left!=null?j.left:job.left;
      if(j.error){if(parent)job.thread[job.thread.length-1].ai='<p>'+esc(j.error)+'</p>';else{job.loading=0;job.error=j.error}play(c.p,'No',true);if(shown===job)openPanel(job);return}
-     play(c.p,'ThumbsUp',true);if(parent)job.thread[job.thread.length-1].ai=md(j.body||'');else{job.loading=0;job.kind=j.kind;job.data=j.data;job.body=j.body;job.secs=((performance.now()-job.t0)/1000).toFixed(0)}if(shown===job||!parent)openPanel(job)})
+     if(j.kind==='scout'&&j.data&&(j.data.competitors||[]).length){biz.rivals=j.data.competitors.slice(0,6).map(x=>`${x.name} (${x.where}): ${x.doing} Gap: ${x.gap||''}`).join('\n').slice(0,1500);store.set('biz',biz)}play(c.p,'ThumbsUp',true);if(parent)job.thread[job.thread.length-1].ai=md(j.body||'');else{job.loading=0;job.kind=j.kind;job.data=j.data;job.body=j.body;job.secs=((performance.now()-job.t0)/1000).toFixed(0)}if(shown===job||!parent)openPanel(job)})
    .catch(()=>{busy[id]=0;dockBusy();if(parent)job.thread[job.thread.length-1].ai='<p>I couldn\'t reach the crew. Try again.</p>';else{job.loading=0;job.error='I couldn\'t reach the crew just now. Try again in a minute.'}openPanel(job)})}
 function dockBusy(){document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('busy',!!busy[b.dataset.id]))}
 let shown=null;
@@ -293,7 +304,7 @@ const searchTags=a=>(a||[]).length?'<div class="tags">'+a.map(q=>`<a href="${tk(
 const safe=u=>/^https?:\/\//.test(u||'')?esc(u):'';
 function viewScout(d){let h=d.note?`<p style="opacity:.8">${esc(d.note)}</p>`:'';
   (d.competitors||[]).forEach(c=>{h+=`<div class="card"><span class="k ${esc(c.kind)}">${esc(c.kind==='uk'?'UK':c.kind==='similar'?'Similar':'Local')}</span>${c.platform?`<span class="k">${esc(c.platform)}</span>`:''}<h3>${esc(c.name)}</h3><div style="font-size:12.5px;opacity:.75">${esc(c.where||'')}${c.numbers?' · '+esc(c.numbers):''}</div>
-   <p>${esc(c.doing||'')}</p><div class="row"><b>Borrow</b><span>${esc(c.steal||'')}</span></div><div class="row"><b>Your version</b><span>${esc(c.adapt||'')}</span></div>${safe(c.link)?`<a class="go" href="${safe(c.link)}" target="_blank" rel="noopener nofollow">Open their page</a>`:''}</div>`});
+   <p>${esc(c.doing||'')}</p>${c.prices?`<div class="row"><b>Prices</b><span>${esc(c.prices)}</span></div>`:''}${c.posting?`<div class="row"><b>Posting</b><span>${esc(c.posting)}</span></div>`:''}${c.reviews?`<div class="row"><b>Reviews</b><span>${esc(c.reviews)}</span></div>`:''}${c.gap?`<div class="row"><b>You win on</b><span>${esc(c.gap)}</span></div>`:''}<div class="row"><b>Borrow</b><span>${esc(c.steal||'')}</span></div><div class="row"><b>Your version</b><span>${esc(c.adapt||'')}</span></div>${safe(c.link)?`<a class="go" href="${safe(c.link)}" target="_blank" rel="noopener nofollow">Open their page</a>`:''}</div>`});
   if(!(d.competitors||[]).length)h+='<div class="card">I couldn\'t find clear competitors online this time. Try "Find more competitors" below.</div>';
   if(d.pattern)h+=`<div class="card hi"><h3>What the strongest ones do</h3><p>${esc(d.pattern)}</p></div>`;
   if(d.move)h+=`<div class="card hi"><h3>Your move this week</h3><p>${esc(d.move)}</p><button class="btn" type="button" data-run="content|videos|${esc('Start with this move from the competitor scan: '+d.move)}">Plan it with the Content maker</button></div>`;

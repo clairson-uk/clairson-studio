@@ -347,9 +347,9 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       ads: ["ads", "offer", "campaign", "google"],
     };
     const CARD_JOBS = {
-      scout: { search: true, searches: 5, tokens: 3200, prompt: `Find this owner's real competition and what is working for them. Use web search: first businesses in the same trade in their town and the nearest towns, then well-followed UK ones in the same trade. If the trade is unusual or you find few direct rivals, use the closest similar businesses (same customers or same kind of service) and say so in "note". Look for their public TikTok, Instagram and Facebook pages and websites. Reply with JSON only, inside <json></json>, shaped exactly:
-{"note": "one line on who you looked at, or empty", "competitors": [{"name": "", "where": "town or UK", "kind": "local" or "uk" or "similar", "link": "a full link that came back from your searches", "platform": "Instagram, TikTok, Facebook or Website", "doing": "what their posts or page show, one or two lines", "numbers": "followers or likes only if the page or result states them, with date if shown, else empty", "steal": "the idea worth borrowing, one line", "adapt": "exactly how this owner makes their own version, with a hook"}], "pattern": "what the strongest ones have in common", "move": "the one video to film this week, in one line", "searches": ["3 exact phrases to type into TikTok or Instagram search to find more"]}
-Up to 6 competitors, only ones you actually found, links only from your searches. Never guess a number. Never run a business down.` },
+      scout: { search: true, searches: 5, tokens: 3200, prompt: `Find this owner's real competition: businesses selling the same thing to the same customers near them. Match the exact trade in the profile and the confirmed listing, not a broad category. Use what the owner's own listing says to judge who really competes. Use web search: first businesses in the same trade in their town and the nearest towns, then well-followed UK ones in the same trade. If the trade is unusual or you find few direct rivals, use the closest similar businesses (same customers or same kind of service) and say so in "note". Look for their public TikTok, Instagram and Facebook pages and websites. Reply with JSON only, inside <json></json>, shaped exactly:
+{"note": "one line on who you looked at, or empty", "competitors": [{"name": "", "where": "town or UK", "kind": "local" or "uk" or "similar", "link": "a full link that came back from your searches", "platform": "Instagram, TikTok, Facebook or Website", "doing": "what their posts or page show, one or two lines", "numbers": "followers or likes only if the page or result states them, with date if shown, else empty", "prices": "their prices or price range if shown, else empty", "posting": "how often they post and what does best, if visible, else empty", "reviews": "rating and number of reviews if shown, and what reviewers praise or complain about, else empty", "gap": "what they do badly or miss that this owner can win on", "steal": "the idea worth borrowing, one line", "adapt": "exactly how this owner makes their own version, with a hook"}], "pattern": "what the strongest ones have in common", "move": "the one video to film this week, in one line", "searches": ["3 exact phrases to type into TikTok or Instagram search to find more"]}
+Up to 6 competitors, nearest and most direct first, only ones you actually found, links only from your searches. Never guess a number. Never run a business down.` },
       videos: { search: true, searches: 3, tokens: 4200, prompt: `Plan 3 different short vertical videos for this owner to film this week, each a different kind (for example: a transformation or process, a behind-the-scenes or day-in-the-life, a customer question answered or a local moment). Use web search to find, for each video, one real public example of that kind of video from a business in the same or a similar trade (a TikTok, Instagram Reel or YouTube Short link that came back from your searches); if you can't find one, leave example empty. Reply with JSON only, inside <json></json>, shaped exactly:
 {"videos": [{"title": "short name", "kind": "", "why": "why this works for their customers, one line", "best_time": "day and time to post, as a starting point", "hook": "first 2 seconds, spoken", "scenes": [{"secs": "0-2", "shot": "what to film and how (angle, close or wide)", "say": "what to say, under 20 words", "text": "on-screen words, under 6"}], "caption": "caption whose first line holds the words people search", "hashtags": ["3 to 5, include the town"], "search": ["2 or 3 phrases to search on TikTok or Instagram for examples"], "example": {"link": "", "what": "what happens in it, from the search result only"}, "make_it_yours": "the one detail only this business has", "protip": "specific to this trade"}], "post_order": "which to post first and why"}
 4 or 5 scenes per video, 15 to 30 seconds each video, doable alone on a phone. Never show a customer's face without their yes.` },
@@ -358,12 +358,36 @@ Up to 6 competitors, only ones you actually found, links only from your searches
 Never name a song or a creator.` },
     };
     const b = await request.json().catch(() => null);
+    if (b && b.crew === "find") {
+      const clip0 = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+      const q = { name: clip0(b.name, 80), trade: clip0(b.trade, 120), town: clip0(b.town, 80) };
+      if (!q.name || !q.town) return reply({ error: "Tell me your business name and town." }, 400);
+      const ip0 = request.headers.get("cf-connecting-ip") || "x", who0 = "find:" + (await hmac(key, ip0)).slice(0, 16), d0 = today();
+      const n0 = ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", d0, who0)) || {}).n || 0;
+      if (n0 >= 8) return reply({ error: "That's enough searching for today. Pick 'It's new' and describe it instead." }, 429);
+      const sys0 = "You find real UK businesses online for Laura Pro, Clairson's AI marketing tool. You are an AI. Report only what your web searches returned. British English, no em or en dashes.";
+      const msg0 = `Find this business online: name "${q.name}", in or near ${q.town}${q.trade ? `, the owner says it is a ${q.trade}` : ""}. Search Google listings, its website, Facebook, Instagram, TikTok and directories. Reply with JSON only, inside <json></json>:
+{"matches": [{"name": "exact name as listed", "trade": "what it actually is", "address": "street and town if shown", "link": "a full link that came back from your searches", "source": "Google, website, Facebook, Instagram, TikTok or a directory", "about": "what it sells or does, prices or opening hours if shown, rating and review count if shown, in two lines"}], "note": "one line, e.g. if the name is common or nothing matched"}
+Up to 4 matches, best first, only businesses you actually found, never guess. If nothing matches, return an empty list.`;
+      let found0 = null, urls0 = [];
+      try {
+        const r = await claude(env, { system: sys0, messages: [{ role: "user", content: msg0 }], maxTokens: 1600, search: true, searches: 3 });
+        urls0 = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || [])])];
+        const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);
+        found0 = JSON.parse(m ? m[1] : "{}");
+      } catch (e) { found0 = { matches: [], note: "I couldn't search just now." }; }
+      const ok0 = (u) => typeof u === "string" && urls0.some((x) => x.split("?")[0].replace(/\/$/, "") === u.split("?")[0].replace(/\/$/, "") || u.startsWith(x) || x.startsWith(u));
+      (found0.matches || []).forEach((x) => { if (!ok0(x.link)) x.link = ""; });
+      await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(d0, who0).run().catch(() => {});
+      return reply({ kind: "find", data: { matches: (found0.matches || []).slice(0, 4), note: found0.note || "" } });
+    }
     const jobs = b && CREW[b.crew];
     if (!jobs) return reply({ error: "Pick someone from the crew." }, 400);
     const kind = jobs.includes(b.tool) ? b.tool : jobs[0];
     const clip = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
     const pr = b.profile || b;
-    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120) };
+    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120), offer: clip(pr.offer, 600), customer: clip(pr.customer, 400), website: clip(pr.link, 300) };
+    const facts = { found: clip(pr.found, 500), address: clip(pr.address, 200), rivals: clip(pr.rivals, 1500) };
     if (!profile.name || !profile.trade) return reply({ error: "Tell the crew your business name and what you do." }, 400);
     const story = String(b.story || "").trim().slice(0, 2000);
     const fu = b.followup && typeof b.followup === "object" ? { prev: String(b.followup.prev || "").slice(0, 4000), ask: String(b.followup.ask || "").trim().slice(0, 800) } : null;
@@ -387,7 +411,7 @@ Never name a song or a creator.` },
     const notes = await latestProNotes(env).catch(() => "");
     const input = story || (kind === "ads" ? "A simple offer to bring in new local customers, on Facebook and Instagram" : "");
     const card = Boolean(CARD_JOBS[kind]) && !fu;
-    let userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}\n</business_profile>\n\n` +
+    let userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}${facts.address ? "\nAddress: " + facts.address : ""}${facts.found ? "\nWhat their own listing says (confirmed by the owner): " + facts.found : ""}\n</business_profile>\n\n` + (facts.rivals ? `<competitors_found_earlier>\n${facts.rivals}\n</competitors_found_earlier>\nBuild on these competitors where it helps: what is working for them and how this owner beats it.\n\n` : "") +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trendcards" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input && !fu ? `<owner_note>\n${input}\n</owner_note>\n\n` : "");
     // What Clairson already knows about who is doing well in this trade (the shared library).

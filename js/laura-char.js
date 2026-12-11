@@ -36,6 +36,10 @@
     [-1, 1].forEach(sx => { const lap = mesh(new THREE.BoxGeometry(.09, .5, .05), black, sx * .13, .85, .31, body); lap.rotation.z = sx * .35; });
     const chain = mesh(new THREE.TorusGeometry(.14, .012, 6, 24, Math.PI), gold, 0, .98, .29, body); chain.rotation.z = Math.PI;
     const chain2 = mesh(new THREE.TorusGeometry(.19, .012, 6, 24, Math.PI), gold, 0, .95, .27, body); chain2.rotation.z = Math.PI;
+    // glass-and-light core (Isreal, 11 Dec 2026: "specialist pros" look): a soft gold light inside a glass shell on her chest
+    if (opt.core) { const glow = new THREE.MeshStandardMaterial({ color: '#ffd76a', emissive: '#ffb800', emissiveIntensity: 1.4, roughness: .2 }); const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .05, metalness: 0, transmission: .9, transparent: true, opacity: .45, clearcoat: 1 });
+      const core = mesh(new THREE.SphereGeometry(.075, 18, 14), glow, 0, .74, .36, body); core.castShadow = false; const shell = mesh(new THREE.SphereGeometry(.12, 22, 16), glass, 0, .74, .36, body); shell.castShadow = false;
+      const ring = mesh(new THREE.TorusGeometry(.13, .012, 8, 32), gold, 0, .74, .35, body); ring.castShadow = false; const lt = new THREE.PointLight('#ffc84a', .8, 2.2); lt.position.set(0, .74, .5); body.add(lt); g.userData.core = core; }
     // arms on shoulder pivots
     const armL = pivot(-.43, 1.05, 0, body), armR = pivot(.43, 1.05, 0, body);
     [armL, armR].forEach(p => { mesh(new THREE.CylinderGeometry(.1, .09, .78, 10), black, 0, -.39, 0, p); mesh(new THREE.SphereGeometry(.085, 10, 8), skin, 0, -.82, 0, p); });

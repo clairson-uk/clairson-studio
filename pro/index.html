@@ -125,7 +125,7 @@ button{-webkit-tap-highlight-color:transparent}.opts button,.btn,#dock button,.c
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="/js/laura-char.js?v=1"></script>
+<script src="/js/laura-char.js?v=2"></script>
 <script>
 {
 const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -263,7 +263,7 @@ const PRESETS={
  snow:{n:'Light snow',sky:['#7d8798','#b9c2cf','#e4e8ee'],sun:['#eef2ff',.7,[-20,50,20]],hemi:.75,fog:['#d9dee6',.016],lamps:.5,win:.4,exp:1,snow:1},
  dusk:{n:'Dusk',sky:['#141c4a','#4a4a9a','#f0907a'],sun:['#9aa6ff',.5,[-40,10,-30]],hemi:.4,fog:['#3a3a6a',.012],lamps:1,win:.9,exp:1.1},
  night:{n:'Night',sky:['#05071a','#0d1240','#1d2050'],sun:['#a8b8ff',.35,[30,60,-20]],hemi:.28,fog:['#0d1030',.014],lamps:1.4,win:1.2,exp:1.25,stars:1}};
-const PK=Object.keys(PRESETS);let wx=PK[Math.floor(Math.random()*PK.length)];
+const PK=Object.keys(PRESETS);let wx=['golden','dusk'][Math.floor(Math.random()*2)];
 const RN=phone?1400:3000,rainG=new THREE.BufferGeometry(),rp=new Float32Array(RN*3);for(let i=0;i<RN;i++){rp[i*3]=(Math.random()-.5)*40;rp[i*3+1]=Math.random()*25;rp[i*3+2]=(Math.random()-.5)*60}rainG.setAttribute('position',new THREE.BufferAttribute(rp,3));
 const rainP=new THREE.Points(rainG,new THREE.PointsMaterial({color:'#c8d4e6',size:.07,transparent:true,opacity:.75,depthWrite:false}));scene.add(rainP);
 const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:1800},(_,i)=>{const k=i%3,j=Math.floor(i/3),a=j*2.399,b=.2+(j*.618%1)*1.2;return k===0?Math.cos(a)*Math.cos(b)*550:k===1?Math.sin(b)*550:Math.sin(a)*Math.cos(b)*550}),3)),new THREE.PointsMaterial({color:'#fff',size:1.6,sizeAttenuation:false,fog:false}));scene.add(stars);
@@ -279,7 +279,7 @@ function bot(col,x,z,face,o={}){const g=new THREE.Group();g.position.set(x,0,z);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,28),glow(col));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);const p={g,hit,ring,col,acts:null,cur:null,trim:o.trim,h:o.h||3.6};people.push(p);return p}
 // "Specialist pros" look (Isreal, 11 Dec 2026, 10:37): slimmer, matte charcoal, one accent colour, a glowing visor
 // instead of cartoon eyes, a tool for each job, a name plate, calm moves. Shown with ?look=pro until Isreal approves the mock-up.
-const PRO_LOOK=(()=>{try{const q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('proLook',q);return (q||localStorage.getItem('proLook'))==='pro'}catch(e){return false}})(),VISORS=[],FOLLOW=[];
+const PRO_LOOK=(()=>{try{const q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('proLook',q);return (q||localStorage.getItem('proLook'))!=='old'}catch(e){return true}})(),VISORS=[],FOLLOW=[];
 function proLook(p,r){const ac=new THREE.Color(p.col);
   r.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.name==='Main'){m.color.set('#3b404b').convertSRGBToLinear();m.metalness=.5;m.roughness=.45}if(m.name==='Grey'){m.color.copy(ac).multiplyScalar(.55);m.emissive=ac.clone().multiplyScalar(.18);m.metalness=.6;m.roughness=.35}if(m.name==='Black'){m.color.set('#0c0d12');m.roughness=.3;m.metalness=.4}});
   r.scale.x*=.82;r.scale.z*=.82;let head=null;r.traverse(o=>{if(!head&&o.name==='Head'&&!o.isBone)head=o});p.g.updateMatrixWorld(true);
@@ -297,12 +297,12 @@ function proLook(p,r){const ac=new THREE.Color(p.col);
     else if(k==='trends'){const ph=new THREE.Mesh(new THREE.BoxGeometry(.2,.36,.025),dark);const sc=new THREE.Mesh(new THREE.PlaneGeometry(.17,.31),emi(1.2));sc.position.z=.014;g.add(ph,sc)}
     else if(k==='reviews'){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,rr=i%2?.08:.19;i?sh.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):sh.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}const st=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false}),gold);g.add(st)}
     else if(k==='ads'){[.2,.13,.06].forEach((rr,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(rr,.025,8,28),i===1?emi(1.4):dark);g.add(t)})}
-    if(g.children.length){g.scale.setScalar(U*1.5);at(hand,g,0,.1,.3);window.__tools=(window.__tools||0)+1}}
+    if(g.children.length){g.scale.setScalar(U*2.1);at(hand,g,0,.12,.34);window.__tools=(window.__tools||0)+1}}
   if(crew.n){const c=document.createElement('canvas');c.width=512;c.height=112;const x=c.getContext('2d');x.fillStyle='rgba(12,14,24,.82)';x.beginPath();x.roundRect(4,8,504,96,48);x.fill();x.strokeStyle=p.col;x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.font='600 44px Inter,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(crew.n,256,58);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.set(2.2*U,.48*U,1);sp.position.y=p.h+.55;p.g.add(sp);p.plate=sp}
   if(p.ring)p.ring.material=p.ring.material.clone(),p.ring.material.opacity=.35}
-function dress(p){if(p.model)return;if(p.isLaura&&window.makeLaura){const L=makeLaura(THREE,{scale:.95});p.char=L;p.model=L.group;L.group.traverse(o=>{if(o.isMesh)o.castShadow=true});p.g.add(L.group);p.acts={};return}if(!gl)return;const r=THREE.SkeletonUtils.clone(gl.scene);r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();if(o.material.name==='Main'){o.material.color.set(p.col).convertSRGBToLinear();o.material.metalness=.3;o.material.roughness=.4}if(o.material.name==='Grey')o.material.color.set(p.trim||'#2c3148')}});
-  const b=new THREE.Box3().setFromObject(r);r.scale.setScalar(p.h/(b.max.y-b.min.y||4.5));p.g.add(r);p.model=r;if(PRO_LOOK&&p!==me&&!p.isLaura)proLook(p,r);if(p===me&&view==='first')r.visible=false;const mx=new THREE.AnimationMixer(r);mixers.push(mx);p.acts={};gl.animations.forEach(a=>p.acts[a.name]=mx.clipAction(a));play(p,'Idle')}
+function dress(p){if(p.model)return;if(p.isLaura&&window.makeLaura){const L=makeLaura(THREE,{scale:.95,core:PRO_LOOK});if(L.group.userData.core){L.group.userData.core.userData.k=1.3;VISORS.push(L.group.userData.core)}p.char=L;p.model=L.group;L.group.traverse(o=>{if(o.isMesh)o.castShadow=true});p.g.add(L.group);p.acts={};return}if(!gl)return;const r=THREE.SkeletonUtils.clone(gl.scene);r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();if(o.material.name==='Main'){o.material.color.set(p.col).convertSRGBToLinear();o.material.metalness=.3;o.material.roughness=.4}if(o.material.name==='Grey')o.material.color.set(p.trim||'#2c3148')}});
+  const b=new THREE.Box3().setFromObject(r);r.scale.setScalar(p.h/(b.max.y-b.min.y||4.5));p.g.add(r);p.model=r;if(PRO_LOOK&&!p.isLaura)proLook(p,r);if(p===me&&view==='first')r.visible=false;const mx=new THREE.AnimationMixer(r);mixers.push(mx);p.acts={};gl.animations.forEach(a=>p.acts[a.name]=mx.clipAction(a));play(p,'Idle')}
 function play(p,n,once){if(PRO_LOOK&&p&&!p.isLaura&&p!==me&&(n==='Jump'||n==='Dance'||n==='WalkJump'))n='Yes';if(p&&p.char){if(p.cur===n&&!once)return;p.char.set(n,once);p.cur=n;return}if(!p||!p.acts||!p.acts[n])return;if(p.cur===n&&!once)return;const a=p.acts[n];a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat);a.fadeIn(.25).play();if(p.curA&&p.curA!==a)p.curA.fadeOut(.25);p.cur=n;p.curA=a;if(once)setTimeout(()=>{if(p.cur===n)play(p,'Idle')},1800)}
 // the crew stand in front of the owner's shop, facing the street
 CREW.forEach((c,i)=>{const z=-7+i*3.5,x=4.4-Math.abs(i-2)*.45;c.p=bot(c.col,x,z,-Math.PI/2+(i-2)*.12);c.p.hit.userData.crew=c.id});
@@ -331,7 +331,9 @@ const walkers=[];['#9cc2c4','#d9a62e','#c94fd8','#e8384f'].forEach((c,i)=>{const
 new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb',g=>{gl=g;people.forEach(dress);drawShots()});
 
 // ---------- talking ----------
-const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false;bub._h=0}function hush(){bub.hidden=true;bubAt=null}
+const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false;bub._h=0}// Tap the same crew button again to close its box and get back to the street (Isreal, 11 Dec 2026, 11:11)
+function dockClose(b){const P=$('#panel'),open=P&&P.classList.contains('open');if(!b.classList.contains('on')||(!open&&bub.hidden))return false;if(open)$('#px').click();hush();b.classList.remove('on');return true}
+function hush(){bub.hidden=true;bubAt=null}
 const opts=arr=>'<div class="opts">'+arr.map(([k,l])=>`<button type="button" data-k="${esc(k)}">${esc(l)}</button>`).join('')+'</div>';
 // Back goes one step back, not out of Laura Pro (Isreal, 11 Dec 2026: "when someone click back, it should not take them all the way back")
 {const L=[['#more',e=>!e.hidden,e=>{e.hidden=true;const b=$('#morec');b&&b.setAttribute('aria-expanded','false')}],['#start',e=>e.classList.contains('open'),e=>e.classList.remove('open')],['#grow',e=>e.classList.contains('open'),e=>e.classList.remove('open')],['#panel',e=>e.classList.contains('open'),e=>e.classList.remove('open')]];
@@ -876,8 +878,8 @@ $('#gr').oninput=e=>{buildShop(+e.target.value);$('#grl').textContent=growLabel(
 function flyShop(){if(view==='first')setView('third');ctl.target.set(HALF,5,0);cam.position.set(-5,10,-12)}
 
 // ---------- dock ----------
-applyKind();CREW.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.style.setProperty('--c',c.col);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.icon}"/></svg>${esc(c.n)}`;b.onclick=()=>{music.wake();music.shift(CREW.findIndex(x=>x.id===c.id));meet(c.id)};$('#dock').appendChild(b)});
-{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#FFD43B');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Laura';b.onclick=()=>{music.wake();lauraHi()};$('#dock').appendChild(b)}
+applyKind();CREW.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.style.setProperty('--c',c.col);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.icon}"/></svg>${esc(c.n)}`;b.onclick=()=>{music.wake();if(dockClose(b))return;music.shift(CREW.findIndex(x=>x.id===c.id));meet(c.id)};$('#dock').appendChild(b)});
+{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#FFD43B');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Laura';b.dataset.id='laura';b.onclick=()=>{music.wake();if(dockClose(b))return;document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b));lauraHi()};$('#dock').appendChild(b)}
 
 // ---------- loop ----------
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
@@ -886,7 +888,7 @@ const clock=new THREE.Clock(),v=new THREE.Vector3(),sunOff=new THREE.Vector3();
 let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
 (function loop(){const raw=clock.getDelta(),dt=Math.min(.05,raw),t=clock.elapsedTime;
   // slow device? quietly lower the sharpness, then the shadows, until it runs smoothly
-  if(!document.hidden&&raw<.5){fN++;fT+=raw;if(fN>=90){const fps=fN/fT;fN=0;fT=0;if(fps<38&&fLow<4){fLow++;if(sun.castShadow){sun.castShadow=false;R.shadowMap.autoUpdate=false}else if(PR>PRmin){PR=Math.max(PRmin,PR-.25);R.setPixelRatio(PR);size()}}}}mixers.forEach(m=>m.update(dt));if(FOLLOW.length){const w=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);FOLLOW.forEach(f=>{f.bone.getWorldPosition(w);f.mesh.position.copy(f.off).applyAxisAngle(Y,f.p.g.rotation.y).add(w);f.mesh.quaternion.setFromAxisAngle(Y,f.p.g.rotation.y);f.mesh.visible=f.p.g.visible!==false})}if(VISORS.length){const t=performance.now()/1000;VISORS.forEach((v,i)=>v.material.emissiveIntensity=.5+.22*Math.sin(t*2+i))}stepMe(dt);
+  if(!document.hidden&&raw<.5){fN++;fT+=raw;if(fN>=90){const fps=fN/fT;fN=0;fT=0;if(fps<38&&fLow<4){fLow++;if(sun.castShadow){sun.castShadow=false;R.shadowMap.autoUpdate=false}else if(PR>PRmin){PR=Math.max(PRmin,PR-.25);R.setPixelRatio(PR);size()}}}}mixers.forEach(m=>m.update(dt));if(FOLLOW.length){const w=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);FOLLOW.forEach(f=>{f.bone.getWorldPosition(w);f.mesh.position.copy(f.off).applyAxisAngle(Y,f.p.g.rotation.y).add(w);f.mesh.quaternion.setFromAxisAngle(Y,f.p.g.rotation.y);f.mesh.visible=f.p.g.visible!==false})}if(VISORS.length){const t=performance.now()/1000;VISORS.forEach((v,i)=>v.material.emissiveIntensity=(v.userData.k||.4)+.18*Math.sin(t*2+i))}stepMe(dt);
   live.forEach((p,i)=>{if(!p||!p.g)return;const q=p.g.position,dx=me.g.position.x-q.x,dz=me.g.position.z-q.z,D=Math.hypot(dx,dz);
     if(p._home===undefined){p._home=p.g.rotation.y;p._hx=q.x;p._hz=q.z;p._t=4+i*2.7}
     if(D<9||bubAt===p){if(p._go){p._go=null;play(p,'Idle')}p.g.rotation.y=turnTo(p.g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-6*dt));if(D<5&&!p._hi&&bubAt!==p){p._hi=1;play(p,'Wave',true)}}

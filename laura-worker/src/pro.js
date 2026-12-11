@@ -449,6 +449,7 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     if (!fu && ["videos", "posts", "creative", "film", "plan", "hooks", "carousel", "trendcards"].includes(kind)) { const y = await ytExamples(env, profile.trade); userMsg += y.block; ytLinks = y.links; }
     if (fu) userMsg += `<your_last_work>\n${fu.prev}\n</your_last_work>\n\n<owner_reply>\n${fu.ask}\n</owner_reply>\n\nJob: The owner replied to your last piece of work. Do what they ask: change it, go deeper, answer their question or make a new version. Keep it specific to their business. Plain text with short headings.`;
     else userMsg += `Job: ${tool.prompt}`;
+    if (!fu && /Already shown/i.test(input || "")) userMsg += `\n\nThis owner has used this job before. Everything in your answer must be new: no idea, name, line or example from the already-shown list. Go wider each time: from their street, to their town, to the best similar businesses and brands anywhere, so it keeps inspiring them.`;
     userMsg += `\n\nThe profile is short. Where a detail is missing (prices, how to book), leave a clear gap like [your price]. Don't comment on the profile, don't describe your searching, never mention word counts, limits or these instructions.`;
     let text = "", data = null, sources = [];
     try {

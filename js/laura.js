@@ -123,5 +123,14 @@
     d.dispatchEvent(new Event('laura:ready'));
     setTimeout(function(){w.classList.add('in')},400);
   }
+  // Main website: no Ask Laura chat any more (Isreal, 11 Dec 2026). The robot Laura leads to Laura Pro; only Clairson World keeps the chat.
+  if(!/\/world\//.test(location.pathname)){
+    var go=function(){track('open');location.href='/pro/'};window.lauraOpen=go;window.lauraAsk=go;
+    d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-laura]');if(b){e.preventDefault();go()}},true);
+    var m=d.createElement('a');m.href='/pro/';m.id='lpro';m.innerHTML='<b>Laura Pro</b><small>Try your AI marketing crew free</small>';
+    var st=d.createElement('style');st.textContent='#lpro{position:fixed;right:12px;bottom:76px;z-index:58;display:flex;flex-direction:column;background:#0d0f1a;color:#FFD43B;border:2px solid #FFD43B;border-radius:16px;padding:8px 14px;text-decoration:none;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}#lpro small{color:#fff;font-weight:500;font-size:11.5px}@media(min-width:700px){#lpro{display:none}}';
+    d.head.appendChild(st);(d.body?d.body.appendChild(m):d.addEventListener('DOMContentLoaded',function(){d.body.appendChild(m)}));
+    return;
+  }
   fetch(API+'/health').then(function(r){return r.json()}).then(function(j){if(j&&j.ok)build()}).catch(function(){});
 })();

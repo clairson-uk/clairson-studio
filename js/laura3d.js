@@ -17,9 +17,9 @@
     var THREE = w.THREE, W = 128, H = 168;
     var box = d.createElement('div');
     box.id = 'laura3d';
-    box.innerHTML = '<canvas width="' + W * 2 + '" height="' + H * 2 + '" aria-hidden="true"></canvas><button type="button" aria-label="Chat with Laura, our AI guide">Laura · AI guide</button><span class="l3say">Hi! Ask me anything</span>';
+    box.innerHTML = '<canvas width="' + W * 2 + '" height="' + H * 2 + '" aria-hidden="true"></canvas><button type="button" aria-label="Open Laura Pro, your AI marketing crew">Laura · AI marketing assistant</button><span class="l3say">Hi! Try my crew free</span>';
     var css = d.createElement('style');
-    css.textContent = '#laura3d{position:fixed;right:14px;bottom:78px;width:' + W + 'px;height:' + H + 'px;z-index:59;opacity:0;transform:translateY(16px) scale(.9);transition:opacity .5s,transform .5s;pointer-events:none}' +
+    css.textContent = '#laura3d{position:fixed;right:14px;bottom:14px;width:' + W + 'px;height:' + H + 'px;z-index:59;opacity:0;transform:translateY(16px) scale(.9);transition:opacity .5s,transform .5s;pointer-events:none}' +
       '#laura3d.in{opacity:1;transform:none}#laura3d canvas{width:100%;height:100%;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 10px 18px rgba(13,15,26,.35))}' +
       '#laura3d button{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;border:0;border-radius:999px;background:#0d0f1a;color:#FFD43B;font:700 11px Inter,system-ui,sans-serif;padding:3px 9px;cursor:pointer;pointer-events:auto}' +
       '#laura3d .l3say{position:absolute;right:100%;top:22px;margin-right:4px;white-space:nowrap;background:#fff;color:#0d0f1a;border-radius:14px 14px 2px 14px;padding:7px 11px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(13,15,26,.18);opacity:0;transform:translateX(8px);transition:opacity .4s,transform .4s}' +
@@ -51,7 +51,7 @@
     d.addEventListener('pointermove', function (e) { mx = Math.max(-1, Math.min(1, (e.clientX - (innerWidth - 80)) / 500)); }, { passive: true });
     cv.addEventListener('pointerenter', function () { if (!reduce) play('Wave', true); box.classList.add('talk'); });
     cv.addEventListener('pointerleave', function () { box.classList.remove('talk'); });
-    function openChat() { if (w.lauraOpen) w.lauraOpen(); }
+    function openChat() { location.href = '/pro/'; }
     cv.addEventListener('click', openChat); box.querySelector('button').addEventListener('click', openChat);
     if (!reduce) setInterval(function () { if (d.hidden || !mixer) return; var m = ['Wave', 'Yes', 'ThumbsUp', 'Dance'][Math.floor(Math.random() * 4)]; play(m, true); }, 16000);
     // hide her while the chat is open, so she never covers it

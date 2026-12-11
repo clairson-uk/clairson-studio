@@ -581,7 +581,7 @@ Research like the sharpest marketing manager in this exact trade. Use web search
           if (text && r.sources && r.sources.length) text += "\n\nWhere Laura looked:\n" + r.sources.map((x) => "- " + x.url).join("\n");
         }
       }
-    } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute.", why: owner ? String(e && e.message || e).slice(0, 200) : undefined }, 502); }
+    } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute.", why: String(e && e.message || e).slice(0, 200), ipseen: (request.headers.get("cf-connecting-ip") || "").includes(":") ? "v6" : "v4" }, 502); }
     if (!data && !text) return reply({ error: "The crew came back empty. Try again." }, 502);
     if (!fu && ["scout", "rivals", "leaders", "videos"].includes(kind)) await libSave(env, profile, kind, data || text, sources);
     // Links shown as cards must be ones the search actually returned.

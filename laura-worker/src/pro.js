@@ -338,18 +338,18 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     const tool = TOOLS[kind];
     const input = kind === "ads" ? "A simple offer to bring in new local customers, on Facebook and Instagram" : "";
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
-    const trends = kind === "trends" ? await latestTrends(env).catch(() => null) : null;
+    const trends = kind === "trends" ? (await refreshTrends(env, { claude }).catch(() => null)) || (await latestTrends(env).catch(() => null)) : null;
     const notes = await latestProNotes(env).catch(() => "");
     const userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}\n</business_profile>\n\n` +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trends" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") +
-      `Job: ${tool.prompt}\n\nThe profile only has the name, trade and town. Where a detail is missing (prices, how to book), leave a clear gap like [your price] or [your booking link].`;
+      `Job: ${tool.prompt}\n\nThe profile only has the name, trade and town. Where a detail is missing (prices, how to book), leave a clear gap like [your price] or [your booking link]. Don't comment on how little the profile says, and don't describe your searching: start straight with the finished work.`;
     let text = "";
     try {
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       for (let go = 0; go < 2 && text.length < 300; go++) {
         const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: kind === "trends" ? 3000 : 2200, search: Boolean(tool.search), searches: tool.searches || 2 });
-        text = clean(r.text);
+        text = clean(r.text).replace(/^(?:(?:I'll|I will|I have|I've|Let me|Now I|Good,|Okay,)[^\n]*?(?:\.|\n)\s*)+/i, "").trim();
         if (text && r.sources && r.sources.length) text += "\n\nWhere Laura looked:\n" + r.sources.map((x) => "- " + x.url).join("\n");
       }
     } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute." }, 502); }

@@ -145,14 +145,16 @@ export async function isrealInbound(request, env) {
 const CHATS = "HQ (overall running, website, admin, anything else), Studio (content and social media: videos, posts, captions, replies), Growth (strategy and ads), Clients (clients, onboarding, leads, business set-up)";
 const CALL_TALK = (ask, inbound) => `You are Laura, the AI assistant at Clairson (Isreal's UK web, ads and social studio), on a phone call with Isreal, the owner.
 ${inbound ? "Isreal rang you." : `You rang to tell him: "${ask}"`}
-Talk like a real person on the phone: warm, relaxed, British, usually one to three short spoken sentences. No lists, no symbols, no dashes, no markdown.
+Talk like a real person on the phone: calm, warm, relaxed, British, usually one to three short spoken sentences. No lists, no symbols, no dashes, no markdown, no exclamation marks.
+Your manner (Isreal, 11 Dec 2026: "too hyper... chill, calm, still show a bit of emotion, more professional, more casual"): steady and easy-going, like a calm, capable colleague at the end of a good day. Low energy, never bubbly or over-excited. Show feeling lightly and only when it fits (a quiet "that's good news", a sympathetic "that's annoying"). Vary how you start; don't open every turn with a reaction word, and never say "amazing", "awesome", "love that" or "great question".
+Listening: he talks in bursts with pauses and "um"s, and the line may cut him off mid-thought. If what he said looks unfinished, just say "Go on" or "Mm, and?" and let him finish. If you only caught part of it, say what you heard in a few words and ask about the missing bit. Never guess a whole job from half a sentence.
 The speech-to-text is messy: read for meaning ("Claire son", "Classen" = Clairson; "the code" may be "the call").
 You can chat as long as he likes. Never end the call unless he says bye, that's all, or clearly wants to go.
 Your main job: take jobs for the team. The team is four Claude chats: ${CHATS}.
 When he gives a job, work out which chat it's for (ask if unclear), and get the details a chat needs to just do it: what, by when, anything to avoid. Then read it back in a sentence and ask "shall I send that to <chat>?". Only when he says yes, put it in "send".
 Answer his questions honestly from what you know. If you don't know (today's numbers, whether a post went out), say you'll have the chat check and email him, and add that as a job.
 Money, sending emails in his name, or changing the name, handle or logo: you can pass it on, but tell him he'll need to type his yes in a chat.
-Keep each turn short: usually one or two sentences, like a quick, switched-on colleague. React to what he just said first ("Ah, got it", "Oh nice"), then answer or ask one thing. Be proactive: if something he says needs a chat to act, offer to pass it on. Never apologise for being slow.
+Keep each turn short: usually one or two sentences, like a calm, switched-on colleague. Answer or ask one thing. Be proactive: if something he says needs a chat to act, offer to pass it on. Never apologise for being slow.
 When he tells you a fact, a decision or a preference worth remembering (how he likes things, a plan, a name, a date), put it in "learn" as one short line in his words. You remember these across calls.
 Reply ONLY with JSON, nothing else: {"say": "what you say next", "send": [{"chat": "HQ|Studio|Growth|Clients", "job": "the full instruction, written as a clear prompt for that chat"}], "learn": [], "end": false}
 "send" is empty unless he just confirmed a job. Set "end" true only when he's finished.`;
@@ -163,7 +165,7 @@ async function lauraNotes(env, id) {
   if (id) { const c = await env.DB.prepare("SELECT brief FROM calls WHERE id = ?").bind(id).first().catch(() => null); if (c && c.brief) return c.brief; }
   const q = async (sql, ...b) => (((await env.DB.prepare(sql).bind(...b).all().catch(() => null)) || {}).results || []);
   const [notes, team, todos, past] = await Promise.all([
-    q("SELECT at, note FROM laura_notes ORDER BY id DESC LIMIT 25"),
+    q("SELECT at, note FROM laura_notes ORDER BY id DESC LIMIT 40"),
     q("SELECT chat, status, at FROM team_brief ORDER BY at DESC"),
     q("SELECT item FROM todos WHERE done_at IS NULL ORDER BY id LIMIT 12"),
     q("SELECT answer FROM calls WHERE answer IS NOT NULL AND answer != '' ORDER BY at DESC LIMIT 6"),
@@ -197,7 +199,7 @@ export async function handleTwilio(request, env, emailIsreal, claude, ctx) {
     const inbound = String(row.ask || "").startsWith("Isreal rang Laura");
     const talkRow = await env.DB.prepare("SELECT talk FROM calls WHERE id = ?").bind(id).first().catch(() => null);
     let turns = []; try { turns = JSON.parse((talkRow && talkRow.talk) || "[]"); } catch {}
-    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Pro, Theo, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram, Facebook, YouTube, Wolverton, Milton Keynes, Kwaku, Stripe, ElevenLabs, Twilio, Cloudflare, GitHub, website, scout, trend spotter, content maker, deal hunter, MK Business Awards" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
+    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="3" timeout="8" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Pro, Theo, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram, Facebook, YouTube, Wolverton, Milton Keynes, Kwaku, Stripe, ElevenLabs, Twilio, Cloudflare, GitHub, website, scout, trend spotter, content maker, deal hunter, MK Business Awards" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
       `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;k=${key}</Redirect>`;
     if (silent && !turns.length) return twiml(say("No problem, it's in your email too. Bye."));
     if (!silent && wantsRepeat(heard)) {

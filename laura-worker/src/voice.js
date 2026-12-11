@@ -40,7 +40,7 @@ async function sha(t) {
 
 // Quick: only saves the line. The audio is made when Twilio asks for it (serveAudio), so replies stay fast.
 async function ttsKey(env, text) {
-  const key = await sha(LAURA_VOICE_ID + "|v1|" + text);
+  const key = await sha(LAURA_VOICE_ID + "|v2|" + text); // v2: calmer phone voice, 11 Dec 2026
   await env.DB.prepare("INSERT OR IGNORE INTO tts_cache (key, audio, chars, created, text) VALUES (?, ?, ?, ?, ?)").bind(key, new Uint8Array(0), text.length, new Date().toISOString(), text).run();
   return key;
 }
@@ -58,7 +58,7 @@ async function makeAudio(env, key, text) {
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
     body: JSON.stringify(coach
       ? { text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 0.97 } }
-      : { text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+      : { text: text.replace(/!/g, "."), model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.72, similarity_boost: 0.75, style: 0, speed: 0.95 } } // calmer phone voice (Isreal, 11 Dec 2026, 16:22: "too hyper... chill, calm, more professional")),
   });
   if (!r.ok) throw new Error("tts " + r.status);
   const audio = new Uint8Array(await r.arrayBuffer());

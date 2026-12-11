@@ -83,6 +83,7 @@ body.big #bub,body.big #panel,body.big #dock,body.big .top,body.big #plain{zoom:
 const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=innerWidth<640;
 try{const _u=new URL(location.href),_p=_u.searchParams.get('pass');if(_p){localStorage.setItem('lp-pass',JSON.stringify(_p));_u.searchParams.delete('pass');history.replaceState(null,'',_u.pathname+(_u.search||''))}}catch(e){}
+if(/[?&]start=fresh/.test(location.search)){try{Object.keys(localStorage).filter(k=>k.startsWith('lp-')).forEach(k=>localStorage.removeItem(k))}catch(e){}history.replaceState(null,'',location.pathname)}
 const store={get(k){try{return JSON.parse(localStorage.getItem('lp-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('lp-'+k,JSON.stringify(v))}catch(e){}}};
 
 // ---------- the crew (looks unchanged) and their jobs ----------

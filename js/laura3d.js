@@ -33,6 +33,16 @@
     var rim = new THREE.PointLight('#1f3cff', 2.2, 20); rim.position.set(-3, 4, -3); scene.add(rim);
     var halo = new THREE.Mesh(new THREE.TorusGeometry(.55, .06, 8, 32), new THREE.MeshBasicMaterial({ color: '#FFD43B', toneMapped: false })); halo.rotation.x = Math.PI / 2; scene.add(halo);
     var mixer, acts = {}, cur, model, t0 = performance.now(), mx = 0, last = 0;
+    // Laura's look from her photos (Isreal, 11 Dec 2026): her face on the screen, long brown hair, black blazer, gold earrings.
+    function lauraLook(m, ry) {
+      var head = m.getObjectByName('Head'); if (!head) return; m.updateMatrixWorld(true);
+      var hp = new THREE.Vector3(); head.getWorldPosition(hp); var ws = new THREE.Vector3(); head.getWorldScale(ws);
+      function ball(ox, oy, oz, r, mat) { var v = new THREE.Vector3(ox, oy, oz).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry).add(hp); head.worldToLocal(v); var o = new THREE.Mesh(new THREE.SphereGeometry(r / ws.x, 14, 10), mat); o.position.copy(v); head.add(o); }
+      var hair = new THREE.MeshStandardMaterial({ color: '#5a3a24', roughness: .7 }), hair2 = new THREE.MeshStandardMaterial({ color: '#a8743f', roughness: .7 }), gold = new THREE.MeshStandardMaterial({ color: '#d9a62e', metalness: .9, roughness: .25 });
+      ball(0, .62, -.12, .5, hair); [[-.42, .2, -.18, .24, hair], [.42, .2, -.18, .24, hair], [-.46, -.12, -.2, .22, hair2], [.46, -.12, -.2, .22, hair2], [0, .25, -.45, .42, hair], [0, -.15, -.5, .36, hair2], [-.3, -.4, -.35, .2, hair2], [.3, -.4, -.35, .2, hair2]].forEach(function (a) { ball(a[0], a[1], a[2], a[3], a[4]); });
+      [-.48, .48].forEach(function (x) { ball(x, .05, .12, .05, gold); });
+      new THREE.TextureLoader().load('/img/laura-face.jpg', function (tx) { tx.encoding = THREE.sRGBEncoding; var fc = new THREE.Mesh(new THREE.CircleGeometry(.5 / ws.x, 32), new THREE.MeshBasicMaterial({ map: tx })); var v = new THREE.Vector3(0, -.02, 1.12).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry).add(hp); head.worldToLocal(v); fc.position.copy(v); var q = new THREE.Quaternion(); head.getWorldQuaternion(q); fc.quaternion.copy(q.invert()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry)); head.add(fc); });
+    }
     function play(n, once) {
       var a = acts[n]; if (!a) return; a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = !!once;
       a.fadeIn(.3).play(); if (cur && cur !== a) cur.fadeOut(.3); cur = a;
@@ -40,8 +50,8 @@
     }
     new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb', function (g) {
       model = g.scene;
-      model.traverse(function (o) { if (o.isMesh) { o.material = o.material.clone(); if (o.material.name === 'Main') { o.material.color.set('#FFD43B').convertSRGBToLinear(); o.material.metalness = .3; o.material.roughness = .4; } if (o.material.name === 'Grey') o.material.color.set('#1f3554'); } });
-      var b = new THREE.Box3().setFromObject(model), h = b.max.y - b.min.y || 4.5; model.scale.setScalar(4 / h); scene.add(model); halo.position.y = 4.35;
+      model.traverse(function (o) { if (o.isMesh) { o.material = o.material.clone(); if (o.material.name === 'Main') { o.material.color.set('#1c1c22').convertSRGBToLinear(); o.material.metalness = .3; o.material.roughness = .4; } if (o.material.name === 'Grey') o.material.color.set('#f4f1ea'); } });
+      var b = new THREE.Box3().setFromObject(model), h = b.max.y - b.min.y || 4.5; model.scale.setScalar(4 / h); scene.add(model); halo.position.y = 4.35; try { lauraLook(model, 0); } catch (e) {}
       mixer = new THREE.AnimationMixer(model); g.animations.forEach(function (a) { acts[a.name] = mixer.clipAction(a); });
       box.classList.add('in');
       if (reduce) { play('Idle'); } else { play('Jump', true); setTimeout(function () { play('Wave', true); box.classList.add('talk'); setTimeout(function () { box.classList.remove('talk'); }, 5000); }, 1200); }

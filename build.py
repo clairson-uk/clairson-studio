@@ -50,18 +50,18 @@ def header(cur):
     return f'''<header class="top"><div class="wrap">
   <a class="logo" href="/"><img class="ld" src="/img/brand/clairson-logo.svg" alt="Clairson" width="150" height="34"><img class="ln" src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a>
   <nav class="menu" aria-label="Main"><div class="dd"><button type="button" aria-haspopup="true">Services ▾</button><div class="sub">{sub}</div></div>
-  {a("/work/","Our work")}{a("/how-we-work/","How we work")}{a("/pricing/","Pricing")}{a("/laura/","Laura")}{a("/check/","Free check")}</nav>
+  {a("/work/","Our work")}{a("/how-we-work/","How we work")}{a("/pricing/","Pricing")}{a("/laura/","Laura Pro")}{a("/check/","Free check")}</nav>
   <button class="mode" type="button" aria-label="Switch day or night"><span class="d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><b>Day</b></span><span class="n"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Night</b></span></button>
   <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
   <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
-<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/how-we-work/">How we work</a><a href="/pricing/">Pricing</a><a href="/laura/">Laura</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></nav>'''
+<nav class="mob" aria-label="Mobile">{mob}<a href="/work/">Our work</a><a href="/how-we-work/">How we work</a><a href="/pricing/">Pricing</a><a href="/laura/">Laura Pro</a><a href="/about/">About</a><a href="/faq/">Q&amp;A</a><a href="/check/">Free Business Check</a><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></nav>'''
 
 FOOT = f'''<a class="pbar btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a>
 <footer><div class="wrap fgrid">
   <div><a class="logo" href="/"><img src="/img/brand/clairson-logo-white.svg" alt="Clairson" width="150" height="34"></a><p>Websites, ads, social media and strategy for UK businesses. Based in Milton Keynes, working anywhere in the UK by video call.</p></div>
   <div><h4>Services</h4><ul>{"".join(f'<li><a href="/{s}/">{n}</a></li>' for s, n, _, _ in SERV)}</ul></div>
-  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/world/">Clairson World</a></li><li><a href="/how-we-work/">How we work</a></li><li><a href="/laura/">Laura</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+  <div><h4>Clairson</h4><ul><li><a href="/work/">Our work</a></li><li><a href="/world/">Clairson World</a></li><li><a href="/how-we-work/">How we work</a></li><li><a href="/laura/">Laura Pro</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Q&amp;A</a></li><li><a href="/check/">Free Business Check</a></li><li><a href="/contact/">Contact</a></li></ul></div>
   <div><h4>Talk to us</h4><ul><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call</a></li><li><a href="/contact/">Send us a message</a></li><li><a href="/privacy/">Privacy notice</a></li></ul><h4 style="margin-top:20px">Follow us</h4><ul><li><a href="https://www.tiktok.com/@clairsongroup" rel="noopener">TikTok</a></li><li><a href="https://www.instagram.com/clairsongroup/" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/clairsongroup" rel="noopener">Facebook</a></li></ul></div>
 </div><div class="wrap fbot"><span>© 2026 Clairson, Milton Keynes. Clairson is a trading name of Isreal, sole trader.</span><span>Laura is our AI guide. No cookies, no tracking.</span></div></footer>'''
 
@@ -208,7 +208,7 @@ home = f'''<section class="hero band"><div class="wrap">
   <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
   <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
-  <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
+  <form class="ask" action="/pro/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
   <ul class="ticks"><li>Prices on the page, no "call for a quote"</li><li>A real person checks every build and reads every message</li><li>Your website and accounts are in your name</li></ul>
  </div>
  <div class="stage" aria-label="Concept websites we designed">
@@ -292,7 +292,7 @@ HERO2 = f'''<section class="hero2"><div class="wrap">
   <h1>Get found. Get chosen. <span class="hl">Get busy.</span></h1>
   <p class="lede">Clairson builds your website, runs your ads and handles your social media, all joined up by one plan. So the people looking for what you sell find you first, and pick you.</p>
   <div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/work/">See our work</a></div>
-  <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
+  <form class="ask" action="/pro/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: how much is a website?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
   <ul class="trust"><li>Live in 10 working days</li><li>Prices on the page</li><li>Everything in your name</li></ul>
  </div>
  <div class="mos" aria-label="Laura, our AI guide, and concept work we designed">
@@ -726,24 +726,31 @@ TWO_WAYS = f'''<section class="band"><div class="wrap"><div class="head"><div cl
    <p class="wnote">Ad budget is paid by you to the platform. No VAT is added.</p>
    <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div>
  </div></div></section>'''
-laurap = f'''<section class="phero band"><div class="wrap"><div><span class="eyebrow">Laura, our AI guide</span><h1>Ask anything. <span class="hl">Get a straight answer.</span></h1><p class="lede">Laura is an AI, not a person, and we always say so. She gives you prices, quick wins and honest answers, day or night. Want her to write your posts and plan your month? That is Laura Pro, coming soon.</p><div class="row"><button class="btn y" type="button" data-laura>Ask Laura now {AR}</button><a class="btn o" href="/check/">Take the free check</a></div></div></div></section>
-<section class="band panel"><div class="wrap laura">
- <div class="ph rv"><img src="/img/laura-ads.jpg" alt="Laura, our AI guide" loading="lazy"><span class="tag">AI guide</span></div>
- <div class="rv d1"><span class="eyebrow">Meet Laura</span><h2>The AI who explains it all in plain English.</h2>
-  <p class="lede">Laura fronts our videos and answers quick questions. She's an AI, not a person, and we always say so. Real people on our team read every message and check every build.</p>
-  <div class="chat"><div class="qs" id="qs" data-qa='{H.escape(json.dumps(qa))}'></div><div class="ans"><img src="/img/laura-salon.jpg" alt=""><div id="ans" aria-live="polite"></div></div></div>
- </div>
-</div></section>
-{TWO_WAYS}
-{cta()}'''
-page("/laura/", "Laura, our AI guide · Clairson", "Ask Laura, Clairson's AI guide, about websites, ads, social media and prices. Free, 5 questions a day.", laurap, cur="/laura/")
+laurap = f"""<section class="phero band"><div class="wrap"><div><span class="eyebrow">Laura Pro · your AI marketing crew</span><h1>A whole marketing team. <span class="hl">£39 a month.</span></h1><p class="lede">Laura Pro is five AI crew members who work on your business: they find your real competitors, plan your videos scene by scene, spot this week's trends, win you reviews and plan your ads. You post it yourself. Try 5 jobs free, no card needed.</p><div class="row"><a class="btn y" href="/pro/">Try Laura Pro free {AR}</a><a class="btn o" href="#price">See the price</a></div></div></div></section>
+<section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Meet the crew</span><h2>Five specialists. One street.</h2></div><p class="lede rv d1">Walk your own character down a little high street and tap whoever you need. Results come back as pictures, storyboards and real examples, not walls of text.</p></div>
+ <div class="g3">
+  <div class="card rv"><h3>Competitor scout</h3><p>Finds the real, established businesses selling to your customers, with links, prices, reviews and where you can win.</p></div>
+  <div class="card rv d1"><h3>Content maker</h3><p>3 videos for the week, scene by scene, with real example videos to copy the shape of. Then a guide that walks you through filming each clip.</p></div>
+  <div class="card rv d2"><h3>Trend spotter</h3><p>Searches what is trending this month for your trade, shows real videos using it, and says if it is rising or fading.</p></div>
+  <div class="card rv"><h3>Reviews helper</h3><p>Asks what happened first, then writes the reply or the ask that gets you more good reviews.</p></div>
+  <div class="card rv d1"><h3>Ads planner</h3><p>Plans a Facebook and Instagram ad, an offer and a 2-week push, with the words and the picture ready.</p></div>
+  <div class="card rv d2"><h3>Laura, your marketing assistant</h3><p>Ask her anything about getting more customers. She knows your business and what your crew made. Laura is an AI, and we always say so.</p></div>
+ </div></div></section>
+<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>Two minutes to your first result.</h2></div></div>
+ <div class="g3"><div class="card rv"><h3>1. Tell Laura your business</h3><p>Your name, trade and town. She finds you online so the crew works on the real thing.</p></div><div class="card rv d1"><h3>2. Tap a crew member</h3><p>Pick a job. It comes back in under a minute, with real links you can check.</p></div><div class="card rv d2"><h3>3. Use it again</h3><p>New ideas every time, a "what next" to the job that follows, and a chat to change anything.</p></div></div></div></section>
+<section class="band" id="price"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Price</span><h2>Try it free. Keep it for £39 a month.</h2></div></div>
+ <div class="g2 ways"><div class="card rv on"><span class="wtag y">Free</span><h3>Try it</h3><p><b>5 free jobs.</b> No card, no sign-up form. Every crew member, the full job, not a taster.</p><a class="btn y" href="/pro/">Start free {AR}</a></div>
+ <div class="card rv d1"><span class="wtag">Laura Pro</span><h3>Keep your crew</h3><p><b>£39 a month.</b> No set-up fee. Cancel any time.</p><ul class="ticks"><li>Every crew member, every week</li><li>The Laura Pro app on your phone's home screen</li><li>Move up to Presence or Growth later and your last 3 months of Laura Pro come off the set-up fee</li></ul></div></div>
+ <p class="rv" style="margin-top:14px;opacity:.75;font-size:14px">Laura Pro is AI. It can get things wrong, so check facts and links before you post. Want it done for you instead? See <a href="/pricing/">Presence and Growth</a>.</p></div></section>
+{cta()}"""
+page("/laura/", "Laura Pro: your AI marketing crew, £39 a month · Clairson", "Laura Pro is an AI marketing crew for UK businesses: competitors, videos, trends, reviews and ads. Try 5 jobs free, then £39 a month.", laurap, cur="/laura/")
 
 # ---------- CAMPAIGN LANDING (/start/, 8 Dec 2026) ----------
 startp = f'''<section class="phero band sp"><div class="wrap"><div>
  <span class="eyebrow">For UK business owners</span>
  <h1>Busy, good at what you do, <span class="hl">but the phone's too quiet?</span></h1>
  <p class="lede">Clairson plans, builds and runs your website, social media and ads, so more local people find you and get in touch. Prices on the page, no long contracts.</p>
- <form class="ask" action="/laura/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: what would help my business?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
+ <form class="ask" action="/pro/"><span class="lb">Laura, AI</span><input name="q" placeholder="Ask Laura: what would help my business?" aria-label="Ask Laura, our AI guide, a question"><button type="submit" aria-label="Ask">{AR}</button></form>
  <div class="row" style="margin-top:22px"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><a class="btn o" href="/check/">Free 2-minute Business Check</a></div>
 </div></div></section>
 <section class="band"><div class="wrap">

@@ -1,4 +1,4 @@
-import { libSave, libFor } from "./library.js";
+import { libSave, libFor, ytExamples } from "./library.js";
 // Laura Pro, test version (Isreal, 10 Dec 2026). £39 a month once it opens; nothing is sold here yet.
 // A member signs in with an emailed link, saves their business once, and Laura writes for them:
 // social posts, captions, ad copy, review replies, a 30-day plan and a weekly check-in.
@@ -375,6 +375,9 @@ Never name a song or a creator.` },
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input && !fu ? `<owner_note>\n${input}\n</owner_note>\n\n` : "");
     // What Clairson already knows about who is doing well in this trade (the shared library).
     if (!fu && ["videos", "posts", "creative", "plan", "trendcards", "hooks", "carousel", "campaign", "ads", "strategy", "school"].includes(kind)) userMsg += await libFor(env, profile);
+    // Real example videos (YouTube Shorts) for anything that ends in a video or a post.
+    let ytLinks = [];
+    if (!fu && ["videos", "posts", "creative", "plan", "hooks", "trendcards"].includes(kind)) { const y = await ytExamples(env, profile.trade); userMsg += y.block; ytLinks = y.links; }
     if (fu) userMsg += `<your_last_work>\n${fu.prev}\n</your_last_work>\n\n<owner_reply>\n${fu.ask}\n</owner_reply>\n\nJob: The owner replied to your last piece of work. Do what they ask: change it, go deeper, answer their question or make a new version. Keep it specific to their business. Plain text with short headings.`;
     else userMsg += `Job: ${tool.prompt}`;
     userMsg += `\n\nThe profile is short. Where a detail is missing (prices, how to book), leave a clear gap like [your price]. Don't comment on the profile, don't describe your searching, never mention word counts, limits or these instructions.`;
@@ -383,7 +386,7 @@ Never name a song or a creator.` },
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       for (let go = 0; go < 2 && !data && text.length < 300; go++) {
         const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: fu ? 1800 : (tool.tokens || (kind === "trends" ? 3000 : 2200)), search: !fu && Boolean(tool.search), searches: tool.searches || 2 });
-        sources = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || [])])].filter(Boolean).slice(0, 60);
+        sources = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || []), ...ytLinks])].filter(Boolean).slice(0, 80);
         if (card) {
           const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);
           try { data = JSON.parse(m ? m[1] : ""); } catch (e) { data = null; }
@@ -504,6 +507,7 @@ Never name a song or a creator.` },
       (types ? `<post_types_for_this_set>\n${types.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n</post_types_for_this_set>\n\n` : "") +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (b.tool === "trends" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (["posts", "video", "creative", "plan", "trends", "hooks", "carousel", "campaign", "ads", "strategy", "seasonal"].includes(b.tool) ? await libFor(env, profile) : "") +
+      (["posts", "video", "creative", "plan", "hooks", "trends"].includes(b.tool) ? (await ytExamples(env, profile.trade)).block : "") +
       (notes ? `<house_notes>\nStyle notes Laura wrote for herself from how owners use her work. Follow them unless they clash with your rules:\n${notes}\n</house_notes>\n\n` : "") +
       (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") + `Job: ${tool.prompt}`;
     let text;

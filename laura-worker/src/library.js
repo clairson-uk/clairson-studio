@@ -95,3 +95,37 @@ export async function libFromChats(env, { claude }, rows, max = 3) {
   }
   return out;
 }
+
+// Real example videos from YouTube Shorts (Isreal's yes, 11 Dec 2026). Uses YouTube's own Data API with the key in
+// the YOUTUBE_KEY secret. No key, or any error: returns nothing and Laura carries on without it. Results are kept
+// for 7 days per trade so we stay well inside the free daily allowance.
+const yt = (path, params) => "https://www.googleapis.com/youtube/v3/" + path + "?" + new URLSearchParams(params).toString();
+export async function ytExamples(env, trade) {
+  try {
+    if (!env.YOUTUBE_KEY || !env.DB) return { block: "", links: [] };
+    const { tradeKey } = libKeys(trade, "");
+    if (!tradeKey) return { block: "", links: [] };
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    let row = await env.DB.prepare("SELECT body, links, at FROM pro_library WHERE trade_key = ? AND town_key = 'youtube' AND at >= ? ORDER BY id DESC LIMIT 1").bind(tradeKey, since).first();
+    if (!row) {
+      const word = tradeKey.replace(/-/g, " ");
+      const s = await fetch(yt("search", { part: "snippet", type: "video", videoDuration: "short", maxResults: "12", order: "viewCount", regionCode: "GB", relevanceLanguage: "en", safeSearch: "strict", publishedAfter: new Date(Date.now() - 365 * 864e5).toISOString(), q: word + " shorts", key: env.YOUTUBE_KEY }));
+      if (!s.ok) { console.log("youtube search failed", s.status); return { block: "", links: [] }; }
+      const ids = ((await s.json()).items || []).map((i) => i.id && i.id.videoId).filter(Boolean);
+      if (!ids.length) return { block: "", links: [] };
+      const v = await fetch(yt("videos", { part: "snippet,statistics", id: ids.join(","), key: env.YOUTUBE_KEY }));
+      if (!v.ok) { console.log("youtube videos failed", v.status); return { block: "", links: [] }; }
+      const vids = ((await v.json()).items || []).map((i) => ({ link: "https://www.youtube.com/shorts/" + i.id, title: String((i.snippet && i.snippet.title) || "").slice(0, 110), channel: String((i.snippet && i.snippet.channelTitle) || "").slice(0, 60), views: Number((i.statistics && i.statistics.viewCount) || 0), date: String((i.snippet && i.snippet.publishedAt) || "").slice(0, 10) }))
+        .filter((x) => x.title && x.views > 0).sort((a, b) => b.views - a.views).slice(0, 8);
+      if (!vids.length) return { block: "", links: [] };
+      const body = vids.map((x) => `- "${x.title}" by ${x.channel}: ${x.views.toLocaleString("en-GB")} views (posted ${x.date}) ${x.link}`).join("\n");
+      const at = new Date().toISOString();
+      await env.DB.prepare("INSERT INTO pro_library (trade_key, town_key, trade, town, kind, body, links, at) VALUES (?, 'youtube', ?, 'YouTube', 'youtube', ?, ?, ?)").bind(tradeKey, word, body, vids.map((x) => x.link).join("\n"), at).run();
+      row = { body, links: vids.map((x) => x.link).join("\n"), at };
+    }
+    return {
+      block: `<real_videos source="YouTube Shorts" looked_up="${String(row.at).slice(0, 10)}">\nReal short videos in this trade, with their view counts on the day we looked. For each video or post you write, pick the one closest in shape and add a line "Watch one like it:" with its title, views and link, then one line on what to copy from it and one on what to change to make it theirs. Use only these links. If none fits, say so and give search words instead. View counts are what YouTube showed that day, not a promise.\n${row.body}\n</real_videos>\n\n`,
+      links: String(row.links || "").split("\n").filter(Boolean),
+    };
+  } catch (e) { console.log("youtube examples failed", String(e && e.message || e).slice(0, 120)); return { block: "", links: [] }; }
+}

@@ -236,7 +236,7 @@ function aboard(x,z,r,text){const g=new THREE.Group();g.position.set(x,0,z);g.ro
 aboard(-6.2,-30,.3,'COFFEE|& CAKE|OPEN');aboard(6.2,18,-.4,'FRESH|TODAY');
 
 // ---------- the owner's shop: grows every week, big upgrade every month ----------
-const ownerG=new THREE.Group();ownerG.position.set(HALF+4.5,0,0);ownerG.rotation.y=-Math.PI/2;scene.add(ownerG);
+const ownerG=new THREE.Group();ownerG.userData.dyn=1;ownerG.position.set(HALF+4.5,0,0);ownerG.rotation.y=-Math.PI/2;scene.add(ownerG);
 const signC=document.createElement('canvas');signC.width=1024;signC.height=200;const signT=new THREE.CanvasTexture(signC);signT.encoding=THREE.sRGBEncoding;
 function paintSign(t,gold){const x=signC.getContext('2d');x.fillStyle=gold?'#14110a':'#111528';x.fillRect(0,0,1024,200);x.strokeStyle=gold?'#e8c25a':'#FFD43B';x.lineWidth=10;x.strokeRect(8,8,1008,184);x.fillStyle=gold?'#f3d27a':'#FFD43B';let f=104;x.font='800 '+f+'px Inter,system-ui,sans-serif';while(x.measureText(t).width>930&&f>30){f-=6;x.font='800 '+f+'px Inter,system-ui,sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(t,512,106);signT.needsUpdate=true}
 let shopWeeks=0;
@@ -279,7 +279,7 @@ function setWx(k){wx=k;const p=PRESETS[k],c=skyC.getContext('2d'),g=c.createLine
 
 // ---------- characters: the CC0 robot (credits in /world/assets/CREDITS.txt) ----------
 const people=[],mixers=[];let gl=null;
-function bot(col,x,z,face,o={}){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const hit=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4.5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=2.2;g.add(hit);if(!o.noPick)picks.push(hit);
+function bot(col,x,z,face,o={}){const g=new THREE.Group();g.userData.dyn=1;g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const hit=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4.5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=2.2;g.add(hit);if(!o.noPick)picks.push(hit);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,28),glow(col));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);const p={g,hit,ring,col,acts:null,cur:null,trim:o.trim,h:o.h||3.6};people.push(p);return p}
 // "Specialist pros" look (Isreal, 11 Dec 2026, 10:37): slimmer, matte charcoal, one accent colour, a glowing visor
 // instead of cartoon eyes, a tool for each job, a name plate, calm moves. Shown with ?look=pro until Isreal approves the mock-up.
@@ -460,18 +460,18 @@ const KQ_BIZ=[['customer','Who are your best customers?','Tap all that fit, or t
  ['different','Why do people pick you over others?','The one thing your regulars would say',[['open late','Open late'],['no waiting','No waiting'],['cheapest around','Good prices'],['friendly and personal','Friendly'],['best quality','Quality'],['years of experience','Experience']],'e.g. same barber every time, knows your cut'],
  ['platforms','Where are you online?','Tap all you use',[['Google','Google'],['Instagram','Instagram'],['TikTok','TikTok'],['Facebook','Facebook'],['WhatsApp','WhatsApp'],['a website','Website']],'Paste your website or main page link (optional)'],
  ['book','How do people book or buy?','',[['walk in','Walk in'],['phone call','Call'],['online booking link','Booking link'],['DM on social','DM'],['online shop','Online shop'],['WhatsApp','WhatsApp']],'e.g. Booksy link in bio'],
- ['tone','How should your posts sound?','',[['friendly and warm','Friendly'],['funny and cheeky','Funny'],['straight-talking','Straight-talking'],['calm and professional','Professional'],['hype and high energy','Hype']],'Anything to never say? e.g. no swearing']];
+ ['tone','How should your posts sound?','',[['friendly and warm','Friendly'],['funny and cheeky','Funny'],['straight-talking','Straight-talking'],['calm and professional','Professional'],['hype and high energy','Hype']],'Or say it in your own words, e.g. like a mate giving honest advice']];
 const KQ_CR=[['customer','Who watches you?','Tap all that fit',[['teens','Teens'],['students','Students'],['young adults','Young adults'],['parents','Parents'],['mostly women','Mostly women'],['mostly men','Mostly men']],'e.g. gym beginners in London'],
  ['offer','What do you post that does best?','Your best video, series or format',null,'e.g. "day in my life" vlogs, outfit checks'],
  ['different','Why do people follow you, not others?','',[['funny','Funny'],['honest and real','Honest'],['teaches something','Teaches'],['great to look at','Looks good'],['relatable','Relatable']],'e.g. I show the real cost of everything'],
- ['book','Which brands would you love to work with?','Name a few, or a kind of brand',null,'e.g. Gymshark, local cafes, skincare'],
- ['tone','How do you sound?','',[['friendly and warm','Friendly'],['funny and cheeky','Funny'],['straight-talking','Straight-talking'],['calm','Calm'],['hype and high energy','Hype']],'Anything to never say?']];
-function kStrength(b){const k=['customer','offer','different','platforms','book','tone','voice','link'];return Math.round(k.filter(x=>b[x]&&String(b[x]).trim()).length/k.length*100)}
+ ['brands','Which brands would you love to work with?','Name a few, or a kind of brand',null,'e.g. Gymshark, local cafes, skincare'],
+ ['tone','How do you sound?','',[['friendly and warm','Friendly'],['funny and cheeky','Funny'],['straight-talking','Straight-talking'],['calm','Calm'],['hype and high energy','Hype']],'Or say it in your own words, e.g. chatty, like talking to a friend']];
+function kStrength(b){const k=b&&b.kind==='creator'?['customer','offer','different','platforms','brands','tone','voice','link']:['customer','offer','different','platforms','book','tone','voice','link'];return Math.round(k.filter(x=>b[x]&&String(b[x]).trim()).length/k.length*100)}
 function knowYou(b,i=0,dir=1){const Q=b.kind==='creator'?KQ_CR:KQ_BIZ;if(i<0)i=0;if(i>=Q.length){b.known=1;return go(b)}if(b[Q[i][0]]&&!b['_kq'+i]&&dir>0)return knowYou(b,i+1,1);b['_kq'+i]=1;const [k,q,sub,ch,ph]=Q[i],pct=kStrength(b);
   const box=card(`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.85"><span>Getting to know ${esc(b.name)} · ${i+1} of ${Q.length}</span><span>Profile ${pct}% strong</span></div><div style="height:6px;border-radius:6px;background:#ffffff1a;margin:6px 0 12px"><div style="height:100%;width:${Math.max(6,pct)}%;border-radius:6px;background:linear-gradient(90deg,#FFD43B,#7ee36a);transition:width .4s"></div></div><h2>${esc(q)}</h2>${sub?`<div class="sub">${esc(sub)}</div>`:''}${ch?opts(ch):''}<textarea id="kq-t" maxlength="400" rows="2" placeholder="${esc(ph)}" style="width:100%;box-sizing:border-box;margin-top:8px"></textarea>
    <button class="btn" id="kq-go" type="button">Next</button><div class="opts"><button type="button" id="kq-sk">Skip</button>${i?'<button type="button" id="kq-bk">Back</button>':''}</div><em>Every answer makes your crew's work sound more like you. Change it any time in More, Sound like me.</em>`);
   let picked=[];const ob=box.querySelector('.opts');if(ch&&ob&&ob!==box.querySelector('#kq-sk').parentNode)pickMany(ob,ks=>picked=ks);
-  $('#kq-go').onclick=()=>{const t=$('#kq-t').value.trim();let v=picked.join(', ');if(k==='platforms'){if(t)b.link=b.link||t;}else if(k==='tone'){if(t)b.avoid=t}else if(t)v=v?v+'. '+t:t;if(v)b[k]=b[k]?b[k]+'; '+v:v;try{play(laura,'ThumbsUp',true)}catch(e){}knowYou(b,i+1)};
+  $('#kq-go').onclick=()=>{const t=$('#kq-t').value.trim();let v=picked.join(', ');if(k==='platforms'){if(t)b.link=b.link||t;}else if(t)v=v?v+'. '+t:t;if(v)b[k]=b[k]?b[k]+'; '+v:v;try{play(laura,'ThumbsUp',true)}catch(e){}knowYou(b,i+1)};
   $('#kq-sk').onclick=()=>knowYou(b,i+1);if(i)$('#kq-bk').onclick=()=>knowYou(b,i-1,-1)}
 function go(b){if(!b.known&&!(store.get('biz')&&store.get('biz').name===b.name))return knowYou(b);Object.keys(b).forEach(k=>{if(k.startsWith('_kq'))delete b[k]});biz=b;store.set('biz',biz);loadJobs();applyKind();dockPaint();$('#start').classList.remove('open');bizChip();paintSign(biz.name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(startHere,700)}
 
@@ -996,6 +996,34 @@ function size(){const W=document.documentElement.clientWidth||innerWidth,H=docum
 buildShop(realWeeks);setWx(wx);setView('third');
 const clock=new THREE.Clock(),v=new THREE.Vector3(),sunOff=new THREE.Vector3();
 let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
+// Speed (Isreal, 11 Dec 2026, 16:02: "my friend is saying it's lagging... optimize it to the max"). The street was ~2,900 separate draws a frame.
+// Everything that never moves is merged into a few big meshes by look, the windows into two (lit, unlit), the lamp heads into one,
+// and only the 3 lamp lights nearest you stay on. Clicks, robots, the owner's shop and anything that moves are left alone.
+function mergeStatic(){try{const keep=new Set([...picks,mk,rainP,stars]),groups=new Map(),drop=[],tmp=new THREE.Matrix4(),nm=new THREE.Matrix3();
+  const sig=m=>[m.type,m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.transparent,m.opacity,m.side,m.toneMapped,m.fog,m.depthWrite,m.flatShading,m.map?m.map.uuid:'',m.alphaTest].join('|');
+  const dynUp=o=>{for(let p=o;p&&p!==scene;p=p.parent)if(p.userData&&p.userData.dyn)return true;return false};
+  scene.updateMatrixWorld(true);
+  const isWin=new Set(winLit),isLamp=new Set(lampHeads);
+  scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||keep.has(o)||Array.isArray(o.material)||o.children.length||!o.visible||dynUp(o)||o.userData.noMerge)return;const g=o.geometry;if(!g||!g.attributes.position||g.morphAttributes&&Object.keys(g.morphAttributes).length)return;
+    if(o.material.opacity===0)return;let k;if(isWin.has(o))k='WIN'+o.userData.lit;else if(isLamp.has(o))k='LAMP';else k=sig(o.material);k+='|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+(o.renderOrder||0);
+    if(!groups.has(k))groups.set(k,{mat:o.material,list:[],cs:o.castShadow,rs:o.receiveShadow,ro:o.renderOrder||0,lit:o.userData.lit,win:isWin.has(o),lamp:isLamp.has(o)});groups.get(k).list.push(o)});
+  let before=0,after=0;const newWin=[],newLamp=[];
+  groups.forEach(G=>{before+=G.list.length;if(G.list.length<2&&!G.win&&!G.lamp){after+=G.list.length;return}
+    let n=0;const parts=G.list.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();n+=g.attributes.position.count;return[o,g]});
+    const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let off=0;
+    parts.forEach(([o,g])=>{if(!g.attributes.normal)g.computeVertexNormals();g.applyMatrix4(o.matrixWorld);const c=g.attributes.position.count;P.set(g.attributes.position.array.subarray(0,c*3),off*3);N.set(g.attributes.normal.array.subarray(0,c*3),off*3);if(g.attributes.uv)U.set(g.attributes.uv.array.subarray(0,c*2),off*2);off+=c;g.dispose();drop.push(o)});
+    const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(P,3));mg.setAttribute('normal',new THREE.BufferAttribute(N,3));mg.setAttribute('uv',new THREE.BufferAttribute(U,2));mg.computeBoundingSphere();
+    const mat=G.win||G.lamp?G.mat.clone():G.mat,m=new THREE.Mesh(mg,mat);m.castShadow=G.cs;m.receiveShadow=G.rs;m.renderOrder=G.ro;m.matrixAutoUpdate=false;m.userData.merged=1;if(G.win){m.userData.lit=G.lit;newWin.push(m)}if(G.lamp)newLamp.push(m);scene.add(m);after++});
+  drop.forEach(o=>{o.parent&&o.parent.remove(o);if(o.geometry)o.geometry.dispose()});
+  if(newWin.length){winLit.length=0;winLit.push(...newWin)}if(newLamp.length){lampHeads.length=0;lampHeads.push(...newLamp)}
+  // empty static groups can stop being walked every frame
+  scene.children.slice().forEach(c=>{if(c.isGroup&&!c.userData.dyn&&!c.children.length)scene.remove(c)});
+  scene.traverse(o=>{if(!o.userData.dyn&&!dynUp(o)&&o!==scene&&!o.isLight&&!o.isCamera)o.matrixAutoUpdate=o.userData.merged?false:o.matrixAutoUpdate});
+  window.__merge={before,after}}catch(e){console.warn('merge',e)}}
+const LAMPPOS=lampLights.map(l=>l.position.clone()),LPOOL=lampLights.slice(0,3);lampLights.slice(3).forEach(l=>scene.remove(l));lampLights.length=0;lampLights.push(...LPOOL);
+function lampNear(){const p=me.g.position;LAMPPOS.map(q=>[q,(q.x-p.x)**2+(q.z-p.z)**2]).sort((a,b)=>a[1]-b[1]).slice(0,LPOOL.length).forEach(([q],i)=>LPOOL[i].position.copy(q))}
+mergeStatic();lampNear();
+let lampT=0,skipN=0;const panelEl=$('#panel');
 (function loop(){const raw=clock.getDelta(),dt=Math.min(.05,raw),t=clock.elapsedTime;
   // slow device? quietly lower the sharpness, then the shadows, until it runs smoothly
   if(!document.hidden&&raw<.5){fN++;fT+=raw;if(fN>=90){const fps=fN/fT;fN=0;fT=0;if(fps<38&&fLow<4){fLow++;if(sun.castShadow){sun.castShadow=false;R.shadowMap.autoUpdate=false}else if(PR>PRmin){PR=Math.max(PRmin,PR-.25);R.setPixelRatio(PR);size()}}}}mixers.forEach(m=>m.update(dt));if(FOLLOW.length){const w=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);FOLLOW.forEach(f=>{f.bone.getWorldPosition(w);f.mesh.position.copy(f.off).applyAxisAngle(Y,f.p.g.rotation.y).add(w);f.mesh.quaternion.setFromAxisAngle(Y,f.p.g.rotation.y);f.mesh.visible=f.p.g.visible!==false})}if(VISORS.length){const t=performance.now()/1000;VISORS.forEach((v,i)=>v.material.emissiveIntensity=(v.userData.k||.4)+.18*Math.sin(t*2+i))}stepMe(dt);
@@ -1009,12 +1037,13 @@ let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
   if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
   sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));
   if(view==='first'){cam.position.copy(me.g.position).add(v.set(0,3.3,0));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw+Math.PI,0)}else{ctl.update();{const lim=view==='top'||cam.position.y>22?HALF+10:HALF-.9;if(Math.abs(cam.position.x)>lim)cam.position.x=Math.sign(cam.position.x)*lim;const zl=LEN/2-3;if(Math.abs(cam.position.z)>zl)cam.position.z=Math.sign(cam.position.z)*zl;if(Math.abs(ctl.target.x)>HALF-1)ctl.target.x=Math.sign(ctl.target.x)*(HALF-1)}if(cam.position.y<1.6)cam.position.y=1.6}
-  R.render(scene,cam);
+  if((lampT+=dt)>.6){lampT=0;lampNear()}
+  const covered=panelEl.classList.contains('open')&&panelEl.offsetWidth>=innerWidth-24;if(!covered||(++skipN%20===0))R.render(scene,cam);
   if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max((bub._h||(bub._h=bub.offsetHeight))+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
 bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura · your marketing assistant <span style="font-size:10px;background:#FFD43B33;color:#FFD43B;border-radius:6px;padding:1px 5px;vertical-align:middle">AI</span></b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Ready for you today: <b>${esc(todayPick()[2])}</b>.${!biz.dealsAt||Date.now()-biz.dealsAt>6*864e5?' And it\'s time for this week\'s 🎯 deal hunt.':''}<div class="opts"><button type="button" id="tdy">Do it now</button><button type="button" id="nb">Not you? Start again</button></div>`);$('#tdy').onclick=()=>{const p=todayPick();run(p[0],p[1])};$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
-window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={laura:()=>laura,crew:()=>CREW,kind:()=>{applyKind();dockPaint()},cam:()=>[cam,ctl],sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
+window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={perf:()=>{let n=0,l=0;scene.traverse(o=>{if(o.isMesh)n++;if(o.isLight&&o.visible)l++});return{calls:R.info.render.calls,tris:R.info.render.triangles,meshes:n,lights:l,PR,shadows:sun.castShadow,progs:R.info.programs.length,geos:R.info.memory.geometries,tex:R.info.memory.textures}},laura:()=>laura,crew:()=>CREW,kind:()=>{applyKind();dockPaint()},cam:()=>[cam,ctl],sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>
 <script src="/pro/film.js?v=9"></script>

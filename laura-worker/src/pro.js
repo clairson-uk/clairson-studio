@@ -444,7 +444,10 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     // Links shown as cards must be ones the search actually returned.
     if (data && sources.length) {
       const ok = (u) => typeof u === "string" && /^https?:\/\//.test(u) && sources.some((s) => s.split("?")[0].replace(/\/$/, "") === u.split("?")[0].replace(/\/$/, "") || u.startsWith(s) || s.startsWith(u));
-      (data.competitors || []).forEach((c) => { if (!ok(c.link)) c.link = ""; });
+      // A link must belong to the business named on the card, not a directory or another shop that mentioned it.
+      const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+      const ownsLink = (name, u) => { try { const L = new URL(u), hay = norm(L.hostname + L.pathname); const words = String(name || "").toLowerCase().replace(/&/g, " and ").split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["the", "and", "ltd", "limited", "shop", "store", "company", "co", "uk"].includes(w)); return words.length ? words.some((w) => hay.includes(norm(w))) || hay.includes(norm(name)) : false; } catch (e) { return false; } };
+      (data.competitors || []).forEach((c) => { if (!ok(c.link) || !ownsLink(c.name, c.link)) c.link = ""; });
       (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; });
     } else if (data) { (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => v.example && (v.example.link = "")); }
     for (const w of owner ? [who, "try:" + kind] : [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});

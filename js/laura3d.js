@@ -26,7 +26,7 @@
       '#laura3d.talk .l3say{opacity:1;transform:none}#laura3d.hide{opacity:0!important;pointer-events:none}#laura3d.hide canvas,#laura3d.hide button{pointer-events:none}';
     d.head.appendChild(css); d.body.appendChild(box);
     var cv = box.querySelector('canvas');
-    var R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); R.setPixelRatio(1); R.outputEncoding = THREE.sRGBEncoding; R.setSize(W * 2, H * 2, false);
+    var R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); var DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); R.setPixelRatio(1); R.outputEncoding = THREE.sRGBEncoding; R.setSize(Math.round(W * DPR), Math.round(H * DPR), false);
     R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping;
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, .1, 50); cam.position.set(0, 2.2, 9.5); cam.lookAt(0, 2, 0);
     scene.add(new THREE.HemisphereLight('#ffffff', '#3a3a52', .75)); var key = new THREE.DirectionalLight('#fff2d8', 1.1); key.position.set(3, 6, 6); scene.add(key);

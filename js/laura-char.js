@@ -5,7 +5,7 @@
 (function (w) {
   w.makeLaura = function (THREE, opt) {
     opt = opt || {};
-    const S = opt.scale || 1, g = new THREE.Group(), M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? .6 : r, metalness: m || 0 });
+    const S = opt.scale || 1, g = new THREE.Group(), M = (c, r, m) => { const mt = new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? .6 : r, metalness: m || 0 }); mt.color.convertSRGBToLinear(); return mt; };
     const skin = M('#e8b99a', .7), black = M('#16161b', .55), white = M('#f4f1ea', .8), gold = M('#d9a62e', .3, .9), hairM = M('#3a2416', .75), hairC = M('#9c6a3c', .75), shoe = M('#0d0d10', .4);
     const mesh = (geo, mat, x, y, z, par) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; (par || g).add(o); return o; };
     const pivot = (x, y, z, par) => { const p = new THREE.Group(); p.position.set(x, y, z); (par || g).add(p); return p; };
@@ -22,7 +22,7 @@
     c.strokeStyle = '#c98f74'; c.lineWidth = 3; c.beginPath(); c.moveTo(128, 128); c.quadraticCurveTo(122, 152, 132, 156); c.stroke();
     c.fillStyle = '#c4626c'; c.beginPath(); c.moveTo(106, 178); c.quadraticCurveTo(128, 170, 150, 178); c.quadraticCurveTo(128, 196, 106, 178); c.fill();
     c.fillStyle = 'rgba(230,120,120,.25)'; [[78, 158], [178, 158]].forEach(p => { c.beginPath(); c.arc(p[0], p[1], 15, 0, Math.PI * 2); c.fill(); });
-    const faceTx = new THREE.CanvasTexture(cv); faceTx.encoding = THREE.sRGBEncoding;
+    const faceTx = new THREE.CanvasTexture(cv); faceTx.encoding = THREE.sRGBEncoding; faceTx.anisotropy = 4;
 
     // legs and shoes
     const hipY = .95;

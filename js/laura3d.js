@@ -26,10 +26,10 @@
       '#laura3d.talk .l3say{opacity:1;transform:none}#laura3d.hide{opacity:0!important;pointer-events:none}#laura3d.hide canvas,#laura3d.hide button{pointer-events:none}';
     d.head.appendChild(css); d.body.appendChild(box);
     var cv = box.querySelector('canvas');
-    var R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); R.setPixelRatio(1); R.setSize(W * 2, H * 2, false);
+    var R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); R.setPixelRatio(1); R.outputEncoding = THREE.sRGBEncoding; R.setSize(W * 2, H * 2, false);
     R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping;
     var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, .1, 50); cam.position.set(0, 2.2, 9.5); cam.lookAt(0, 2, 0);
-    scene.add(new THREE.HemisphereLight('#ffffff', '#5a5a7a', 1.1)); var key = new THREE.DirectionalLight('#fff2d8', 1.4); key.position.set(3, 6, 6); scene.add(key);
+    scene.add(new THREE.HemisphereLight('#ffffff', '#3a3a52', .75)); var key = new THREE.DirectionalLight('#fff2d8', 1.1); key.position.set(3, 6, 6); scene.add(key);
     var rim = new THREE.PointLight('#1f3cff', 2.2, 20); rim.position.set(-3, 4, -3); scene.add(rim);
     var halo = new THREE.Mesh(new THREE.TorusGeometry(.55, .06, 8, 32), new THREE.MeshBasicMaterial({ color: '#FFD43B', toneMapped: false })); halo.rotation.x = Math.PI / 2; scene.add(halo);
     var mixer, acts = {}, cur, model, t0 = performance.now(), mx = 0, last = 0;

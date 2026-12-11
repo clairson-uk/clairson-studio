@@ -135,7 +135,10 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
     text += b.text;
     for (const c of b.citations || []) if (c.url && !sources.some((s) => s.url === c.url)) sources.push({ url: c.url, title: c.title || c.url });
   }
-  return { text: text.trim(), sources: sources.slice(0, 5), stop: data.stop_reason || "", kinds: (data.content || []).map((b) => b.type).join(","), outTok: (data.usage && data.usage.output_tokens) || 0 };
+  // Every page the searches returned (not only the ones cited), so callers can check a link really came back.
+  const found = [];
+  for (const b of data.content || []) if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const x of b.content) if (x && x.url && !found.includes(x.url)) found.push(x.url);
+  return { found: found.slice(0, 60), text: text.trim(), sources: sources.slice(0, 5), stop: data.stop_reason || "", kinds: (data.content || []).map((b) => b.type).join(","), outTok: (data.usage && data.usage.output_tokens) || 0 };
 }
 
 async function latestNotes(env) {

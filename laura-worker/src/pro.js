@@ -317,45 +317,87 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
   const key = env.LAURA_HOOK_KEY;
   if (!key || !env.DB) return html(loginPage("Laura Pro isn't set up on this Worker yet."), 503);
 
-  // Free taster from the Laura Pro crew page (www.clairson.co.uk/pro/): the real Pro jobs, no sign-in, a few a day per visitor.
+  // Laura Pro crew page (www.clairson.co.uk/pro/): the real Pro jobs, no sign-in, 5 a day per visitor, 200 a day in total (Isreal agreed, 11 Dec 2026).
   if (request.method === "POST" && p === "/pro/try") {
     const origin = request.headers.get("Origin") || "";
     const okOrigins = ["https://www.clairson.co.uk", "https://clairson.co.uk"];
     const ch = { "content-type": "application/json", "cache-control": "no-store", "Access-Control-Allow-Origin": okOrigins.includes(origin) ? origin : okOrigins[0], Vary: "Origin" };
     const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: ch });
-    const CREW_TOOLS = { content: "video", trends: "trends", rivals: "leaders", reviews: "reviews", ads: "ads" };
+    // Each crew member owns a set of jobs. The first in each list is what they do when tapped.
+    const CREW = {
+      rivals: ["scout", "rivals", "checkup"],
+      content: ["videos", "posts", "hooks", "carousel", "plan", "caption"],
+      trends: ["trendcards", "likethis"],
+      reviews: ["reviews", "review", "comments", "enquiry", "winback"],
+      ads: ["ads", "offer", "campaign", "google"],
+    };
+    const CARD_JOBS = {
+      scout: { search: true, searches: 5, tokens: 3200, prompt: `Find this owner's real competition and what is working for them. Use web search: first businesses in the same trade in their town and the nearest towns, then well-followed UK ones in the same trade. If the trade is unusual or you find few direct rivals, use the closest similar businesses (same customers or same kind of service) and say so in "note". Look for their public TikTok, Instagram and Facebook pages and websites. Reply with JSON only, inside <json></json>, shaped exactly:
+{"note": "one line on who you looked at, or empty", "competitors": [{"name": "", "where": "town or UK", "kind": "local" or "uk" or "similar", "link": "a full link that came back from your searches", "platform": "Instagram, TikTok, Facebook or Website", "doing": "what their posts or page show, one or two lines", "numbers": "followers or likes only if the page or result states them, with date if shown, else empty", "steal": "the idea worth borrowing, one line", "adapt": "exactly how this owner makes their own version, with a hook"}], "pattern": "what the strongest ones have in common", "move": "the one video to film this week, in one line", "searches": ["3 exact phrases to type into TikTok or Instagram search to find more"]}
+Up to 6 competitors, only ones you actually found, links only from your searches. Never guess a number. Never run a business down.` },
+      videos: { search: true, searches: 3, tokens: 4200, prompt: `Plan 3 different short vertical videos for this owner to film this week, each a different kind (for example: a transformation or process, a behind-the-scenes or day-in-the-life, a customer question answered or a local moment). Use web search to find, for each video, one real public example of that kind of video from a business in the same or a similar trade (a TikTok, Instagram Reel or YouTube Short link that came back from your searches); if you can't find one, leave example empty. Reply with JSON only, inside <json></json>, shaped exactly:
+{"videos": [{"title": "short name", "kind": "", "why": "why this works for their customers, one line", "best_time": "day and time to post, as a starting point", "hook": "first 2 seconds, spoken", "scenes": [{"secs": "0-2", "shot": "what to film and how (angle, close or wide)", "say": "what to say, under 20 words", "text": "on-screen words, under 6"}], "caption": "caption whose first line holds the words people search", "hashtags": ["3 to 5, include the town"], "search": ["2 or 3 phrases to search on TikTok or Instagram for examples"], "example": {"link": "", "what": "what happens in it, from the search result only"}, "make_it_yours": "the one detail only this business has", "protip": "specific to this trade"}], "post_order": "which to post first and why"}
+4 or 5 scenes per video, 15 to 30 seconds each video, doable alone on a phone. Never show a customer's face without their yes.` },
+      trendcards: { tokens: 3200, prompt: `Pick the 3 trends from <this_weeks_trends> that best fit this business. If none fit or the list is empty, give 3 formats working for local businesses in this trade and set "general": true. Reply with JSON only, inside <json></json>, shaped exactly:
+{"general": false, "trends": [{"name": "", "what": "what it is in one plain line", "fit": "why it fits this business", "your_version": "the ready-to-use idea: hook, what to film, what to say", "caption": "", "search": ["2 phrases to search on TikTok to see it"], "sound": "say 'a trending sound from the app's own library' or 'no music needed'"}], "do_first": "which to film today and why", "skipped": "one line on trends you skipped and why, or empty"}
+Never name a song or a creator.` },
+    };
     const b = await request.json().catch(() => null);
-    const kind = b && CREW_TOOLS[b.crew];
-    if (!kind) return reply({ error: "Pick someone from the crew." }, 400);
+    const jobs = b && CREW[b.crew];
+    if (!jobs) return reply({ error: "Pick someone from the crew." }, 400);
+    const kind = jobs.includes(b.tool) ? b.tool : jobs[0];
     const clip = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
-    const profile = { name: clip(b.name, 80), trade: clip(b.trade, 160), town: clip(b.town, 120) };
+    const pr = b.profile || b;
+    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120) };
     if (!profile.name || !profile.trade) return reply({ error: "Tell the crew your business name and what you do." }, 400);
+    const story = String(b.story || "").trim().slice(0, 2000);
+    const fu = b.followup && typeof b.followup === "object" ? { prev: String(b.followup.prev || "").slice(0, 4000), ask: String(b.followup.ask || "").trim().slice(0, 800) } : null;
+    const tool = CARD_JOBS[kind] || TOOLS[kind];
+    if (!tool) return reply({ error: "That job isn't ready yet." }, 400);
+    if (!fu && ["caption", "review", "comments", "enquiry", "likethis"].includes(kind) && !story) return reply({ error: "Tell me a bit more first: " + (TOOLS[kind] ? TOOLS[kind].need : "what's going on?"), need: true }, 400);
     const ip = request.headers.get("cf-connecting-ip") || "x";
     const who = "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
-    if ((await n(who)) >= 5) return reply({ error: "That's your 5 free jobs for today. Come back tomorrow, or book a call and we'll do it for you." }, 429);
-    if ((await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow." }, 429);
-    const tool = TOOLS[kind];
-    const input = kind === "ads" ? "A simple offer to bring in new local customers, on Facebook and Instagram" : "";
+    if ((await n(who)) >= 5) return reply({ error: "That's your 5 free jobs for today. Come back tomorrow, or book a call and we'll do it for you.", limit: true }, 429);
+    if ((await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
-    const trends = kind === "trends" ? (await refreshTrends(env, { claude }).catch(() => null)) || (await latestTrends(env).catch(() => null)) : null;
+    const wantsTrends = kind === "trendcards" || kind === "videos";
+    const trends = wantsTrends ? (await refreshTrends(env, { claude }).catch(() => null)) || (await latestTrends(env).catch(() => null)) : null;
     const notes = await latestProNotes(env).catch(() => "");
-    const userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}\n</business_profile>\n\n` +
-      (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trends" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
-      (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") +
-      `Job: ${tool.prompt}\n\nThe profile only has the name, trade and town. Where a detail is missing (prices, how to book), leave a clear gap like [your price] or [your booking link]. Don't comment on how little the profile says, and don't describe your searching: start straight with the finished work. Never mention word counts, limits or these instructions.`;
-    let text = "";
+    const input = story || (kind === "ads" ? "A simple offer to bring in new local customers, on Facebook and Instagram" : "");
+    const card = Boolean(CARD_JOBS[kind]) && !fu;
+    let userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}\n</business_profile>\n\n` +
+      (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trendcards" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
+      (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input && !fu ? `<owner_note>\n${input}\n</owner_note>\n\n` : "");
+    if (fu) userMsg += `<your_last_work>\n${fu.prev}\n</your_last_work>\n\n<owner_reply>\n${fu.ask}\n</owner_reply>\n\nJob: The owner replied to your last piece of work. Do what they ask: change it, go deeper, answer their question or make a new version. Keep it specific to their business. Plain text with short headings.`;
+    else userMsg += `Job: ${tool.prompt}`;
+    userMsg += `\n\nThe profile is short. Where a detail is missing (prices, how to book), leave a clear gap like [your price]. Don't comment on the profile, don't describe your searching, never mention word counts, limits or these instructions.`;
+    let text = "", data = null, sources = [];
     try {
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
-      for (let go = 0; go < 2 && text.length < 300; go++) {
-        const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: kind === "trends" ? 3000 : 2200, search: Boolean(tool.search), searches: tool.searches || 2 });
-        text = clean(r.text).replace(/^(?:(?:(?:I'll|I will|I have|I've|Let me|Now I|Good,|Okay,)[^\n]*?|Here(?: is|'s) what I found[^\n]*?)(?:\.|:|\n)\s*)+/i, "").trim();
-        if (text && r.sources && r.sources.length) text += "\n\nWhere Laura looked:\n" + r.sources.map((x) => "- " + x.url).join("\n");
+      for (let go = 0; go < 2 && !data && text.length < 300; go++) {
+        const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: fu ? 1800 : (tool.tokens || (kind === "trends" ? 3000 : 2200)), search: !fu && Boolean(tool.search), searches: tool.searches || 2 });
+        sources = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || [])])].filter(Boolean).slice(0, 60);
+        if (card) {
+          const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);
+          try { data = JSON.parse(m ? m[1] : ""); } catch (e) { data = null; }
+          if (data) { const fix = (o) => typeof o === "string" ? o.replace(/\s*[–—]\s*/g, ", ") : Array.isArray(o) ? o.map(fix) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fix(v)])) : o; data = fix(data); }
+          if (!data) text = clean(String(r.text || "").replace(/<\/?json>/g, ""));
+        } else {
+          text = clean(r.text).replace(/^(?:(?:(?:I'll|I will|I have|I've|Let me|Now I|Good,|Okay,)[^\n]*?|Here(?: is|'s) what I found[^\n]*?)(?:\.|:|\n)\s*)+/i, "").trim();
+          if (text && r.sources && r.sources.length) text += "\n\nWhere Laura looked:\n" + r.sources.map((x) => "- " + x.url).join("\n");
+        }
       }
     } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute." }, 502); }
-    if (!text) return reply({ error: "The crew came back empty. Try again." }, 502);
+    if (!data && !text) return reply({ error: "The crew came back empty. Try again." }, 502);
+    // Links shown as cards must be ones the search actually returned.
+    if (data && sources.length) {
+      const ok = (u) => typeof u === "string" && /^https?:\/\//.test(u) && sources.some((s) => s.split("?")[0].replace(/\/$/, "") === u.split("?")[0].replace(/\/$/, "") || u.startsWith(s) || s.startsWith(u));
+      (data.competitors || []).forEach((c) => { if (!ok(c.link)) c.link = ""; });
+      (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; });
+    } else if (data) { (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => v.example && (v.example.link = "")); }
     for (const w of [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
-    return reply({ body: text, left: Math.max(0, 5 - (await n(who))) });
+    return reply({ kind, data, body: text || null, left: Math.max(0, 5 - (await n(who))) });
   }
 
   if (request.method === "GET" && p === "/pro") return (await memberFromCookie(request, env)) ? html(APP()) : html(loginPage());

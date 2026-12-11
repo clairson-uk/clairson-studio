@@ -2,136 +2,381 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laura Pro preview: your AI crew · Clairson</title>
-<meta name="description" content="Laura Pro preview. Your own AI crew for your business: tap a character and they make your next video plan, find trends, check competitors, write review replies or plan an ad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laura Pro: your AI marketing crew · Clairson</title>
+<meta name="description" content="Laura Pro: your own AI marketing crew on your own high street. They find your competitors, plan your videos with real examples, spot trends, handle reviews and plan ads.">
 <link rel="stylesheet" href="/css/laura.css?v=6371ac5e">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f24;color:#eef;font:15px/1.45 Inter,system-ui,sans-serif}
-#scene{position:fixed;inset:0}
-.top{position:fixed;left:12px;top:12px;right:12px;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
-.brand,.chip{pointer-events:auto;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(8px)}
-.brand b{display:block;font-size:17px}.brand span{font-size:12px;opacity:.75}.chip{font-size:13px;border-radius:999px;color:#eef;text-decoration:none}.chip.y{background:#FFD43B;color:#111;font-weight:700;border-color:#FFD43B}
-#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;padding:6px;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:18px;backdrop-filter:blur(8px);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
-#dock button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:70px;padding:7px 6px 6px;border:1px solid transparent;border-radius:13px;background:transparent;color:#dfe3ff;font:600 11px Inter,system-ui,sans-serif;cursor:pointer}
-#dock button:hover,#dock button.on{background:rgba(255,255,255,.08);border-color:var(--c)}#dock svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c))}
-.bub{position:fixed;z-index:30;transform:translate(-50%,-100%) translateY(-14px);width:min(300px,84vw);background:rgba(10,12,30,.94);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:11px 13px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:rgba(10,12,30,.94);border-bottom:0}
-.bub b{display:block;font-size:15px;margin-bottom:3px}.bub em{display:block;font-style:normal;opacity:.7;font-size:12px;margin-top:6px}
-.btn{margin-top:9px;background:#FFD43B;color:#111;border:0;border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.btn.ghost{background:transparent;color:#eef;border:1px solid rgba(255,255,255,.3)}
-.bub input{width:100%;margin-top:6px;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:#11162e;color:#fff;font:14px Inter,system-ui,sans-serif}
-#card{position:fixed;right:12px;top:76px;bottom:96px;width:min(440px,calc(100vw - 24px));z-index:25;background:rgba(10,12,30,.95);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px 18px;overflow:auto;display:none}
-#card.open{display:block}#card h2{margin:0 0 2px;font-size:18px}#card .who{font-size:12px;opacity:.7;margin-bottom:10px}#card .body p{margin:.5em 0}#card .body li{margin:.25em 0}#card .note{margin-top:12px;font-size:12px;opacity:.75;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
-#card h3{margin:14px 0 4px;font-size:14px;color:#FFD43B}#card a{color:#9fd0ff;word-break:break-all}#card .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f24;color:#eef;font:15px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;touch-action:none}
+button{font-family:inherit}
+.top{position:fixed;left:10px;top:10px;right:10px;z-index:10;display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.brand,.chip{pointer-events:auto;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:7px 11px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.brand b{display:block;font-size:16px}.brand span{font-size:12px;opacity:.75}
+.chip{font:600 12.5px Inter,system-ui,sans-serif;border-radius:999px;color:#eef;text-decoration:none;cursor:pointer}.chip.y{background:#FFD43B;color:#111;border-color:#FFD43B}.chip[aria-pressed=true]{border-color:#FFD43B;color:#FFD43B}
+.views{display:flex;gap:0;padding:3px;pointer-events:auto;background:rgba(10,12,30,.78);border:1px solid rgba(255,255,255,.14);border-radius:999px}.views button{background:none;border:0;color:#cfd3f0;font:600 12px Inter,system-ui,sans-serif;padding:5px 10px;border-radius:999px;cursor:pointer}.views button.on{background:#FFD43B;color:#111}
+#dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:5px;background:rgba(10,12,30,.8);border:1px solid rgba(255,255,255,.14);border-radius:18px;backdrop-filter:blur(8px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#dock button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:66px;padding:7px 5px 6px;border:1px solid transparent;border-radius:13px;background:transparent;color:#dfe3ff;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;position:relative}
+#dock button:hover,#dock button.on{background:rgba(255,255,255,.08);border-color:var(--c)}#dock svg{width:25px;height:25px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c))}
+#dock button.busy:after{content:"";position:absolute;top:5px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--c);animation:d 1s infinite}
+.bub{position:fixed;z-index:30;transform:translate(-50%,-100%) translateY(-14px);width:min(320px,86vw);background:rgba(10,12,30,.95);border:1px solid rgba(255,255,255,.18);border-radius:15px;padding:12px 14px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:rgba(10,12,30,.95);border-bottom:0}
+.bub b{display:block;font-size:15px;margin-bottom:3px}.bub em{display:block;font-style:normal;opacity:.7;font-size:12px;margin-top:7px}
+.bub input,.bub textarea,.card textarea{width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#11162e;color:#fff;font:14px Inter,system-ui,sans-serif}
+.bub textarea,.card textarea{min-height:64px;resize:vertical}
+.btn{margin-top:9px;background:#FFD43B;color:#111;border:0;border-radius:999px;padding:8px 15px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.btn.ghost{background:transparent;color:#eef;border:1px solid rgba(255,255,255,.3)}.btn:disabled{opacity:.5}
+.opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.opts button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#eef;border-radius:999px;padding:5px 10px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}.opts button.on{background:#FFD43B;color:#111;border-color:#FFD43B}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin-top:9px}
+#panel{position:fixed;right:10px;top:62px;bottom:96px;width:min(480px,calc(100vw - 20px));z-index:25;background:rgba(9,11,28,.96);border:1px solid rgba(255,255,255,.16);border-radius:18px;display:none;flex-direction:column;overflow:hidden}
+#panel.open{display:flex}#phead{padding:12px 16px 8px;border-bottom:1px solid rgba(255,255,255,.1)}#phead h2{margin:0;font-size:18px;padding-right:24px}#phead .who{font-size:12px;opacity:.7}
+#tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-top:8px}#tabs button{flex:0 0 auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe3ff;border-radius:999px;padding:4px 10px;font:600 11.5px Inter,system-ui,sans-serif;cursor:pointer}#tabs button.on{border-color:var(--c);color:#fff;background:rgba(255,255,255,.12)}
+#pbody{padding:12px 16px 18px;overflow:auto;flex:1}#px{position:absolute;right:10px;top:8px;background:none;border:0;color:#fff;font-size:24px;cursor:pointer;z-index:2}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 13px;margin:10px 0}
+.card h3{margin:0 0 3px;font-size:15.5px}.card p{margin:.35em 0}.card .k{display:inline-block;font:700 10.5px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);margin:0 5px 5px 0}
+.card .k.local{background:#2ef2ff33;color:#8ff7ff}.card .k.uk{background:#b892ff33;color:#d6c2ff}.card .k.similar{background:#ffb36b33;color:#ffd2a8}
+.card a.go{display:inline-block;margin-top:7px;color:#111;background:#9fd0ff;border-radius:999px;padding:5px 11px;font:700 12px Inter,system-ui,sans-serif;text-decoration:none}
+.row{display:flex;gap:8px;align-items:flex-start;margin:4px 0}.row b{flex:0 0 84px;font-size:12px;opacity:.75;padding-top:1px}
+.hi{background:linear-gradient(90deg,rgba(255,212,59,.16),rgba(255,212,59,.04));border-color:rgba(255,212,59,.35)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:thin}
+.frame{flex:0 0 148px;background:#0d1030;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px;position:relative;min-height:236px;display:flex;flex-direction:column}
+.frame .scr{flex:0 0 118px;border-radius:10px;background:linear-gradient(160deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font:800 14px/1.2 Inter,system-ui,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);position:relative}
+.frame .t{position:absolute;top:5px;left:6px;font:700 10px Inter,system-ui,sans-serif;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:999px;text-shadow:none}
+.frame small{display:block;font-size:11.5px;margin-top:6px;opacity:.88}.frame small i{font-style:normal;color:#FFD43B}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.tags a,.tags span{font:600 11.5px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe3ff;text-decoration:none;border:1px solid rgba(255,255,255,.12)}.tags a:hover{border-color:#FFD43B}
+.thread{margin-top:10px}.msg{padding:9px 11px;border-radius:12px;margin:6px 0;font-size:14px}.msg.me{background:#1d2550;margin-left:30px}.msg.ai{background:rgba(255,255,255,.05);margin-right:12px}
+.note{margin-top:12px;font-size:12px;opacity:.75;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
 .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#FFD43B;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes d{50%{opacity:.2}}
-@media(max-width:600px){#card{top:auto;bottom:92px;height:58vh}.brand span{display:none}}
+.work{display:flex;gap:10px;align-items:center;padding:14px;border-radius:14px;background:rgba(255,255,255,.04)}
+#grow{position:fixed;left:10px;bottom:96px;z-index:24;width:min(300px,calc(100vw - 20px));background:rgba(9,11,28,.95);border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:12px 14px;display:none}#grow.open{display:block}#grow input{width:100%}
+@media(max-width:640px){#panel{top:auto;bottom:88px;height:62vh;right:6px;width:calc(100vw - 12px)}.brand span{display:none}.top{gap:4px}.chip{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="scene"></div>
-<div class="top"><div class="brand"><b>Laura Pro preview</b><span>Your AI crew. Tap one and they do the job.</span></div><a class="chip" href="/world/">Clairson World</a><a class="chip y" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X" target="_blank" rel="noopener">Want it done for you? Book a call</a></div>
+<div id="scene" aria-label="Your high street with your AI crew. Tap the street to walk, tap a crew member to put them to work."></div>
+<div class="top">
+  <div class="brand"><b>Laura Pro</b><span>Your AI marketing crew</span></div>
+  <div class="views" role="group" aria-label="Camera"><button type="button" data-v="first">First</button><button type="button" data-v="third" class="on">Third</button><button type="button" data-v="top">Top</button></div>
+  <button class="chip" id="wx" type="button" title="Change the weather">Weather</button>
+  <button class="chip" id="mus" type="button" aria-pressed="false" title="Music">Music off</button>
+  <button class="chip" id="shopc" type="button" title="Your shop grows the longer you're with us">Your shop</button>
+  <a class="chip y" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X" target="_blank" rel="noopener">Want it done for you?</a>
+</div>
 <nav id="dock" aria-label="Your crew"></nav>
 <div class="bub" id="bub" hidden></div>
-<aside id="card" aria-live="polite"><button class="x" id="cx" type="button" aria-label="Close">×</button><div id="cbody"></div></aside>
+<aside id="panel" aria-live="polite"><button id="px" type="button" aria-label="Close">×</button><div id="phead"><h2 id="ptitle"></h2><div class="who" id="pwho"></div><div id="tabs"></div></div><div id="pbody"></div></aside>
+<div id="grow"><b>Your shop grows with you</b><div style="font-size:13px;opacity:.85;margin:4px 0 8px">A small upgrade every week, a big one every month. Slide to see where you'd be.</div><input type="range" id="gr" min="0" max="16" step="1" value="0" aria-label="Weeks with Clairson"><div id="grl" style="font-weight:700;margin-top:4px"></div><button class="btn ghost" id="grx" type="button">Close</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Water.js"></script>
 <script>
 {
-const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// the crew: each one does a real job for the owner's business
-const CREW=[
- {id:'content',n:'Content maker',col:'#ff2e88',w:'Plans your next video: hook, scenes, caption and what to search for examples.',icon:'M3 7h12l5-3v14l-5-3H3z',
-  ask:b=>`I run ${b} Make me one short video plan for TikTok or Instagram this week. Give me: the hook for the first 2 seconds, 4 scenes with what to film and what to say, the on-screen text, a caption whose first line has the words people search for, what to search on TikTok to see examples I can make my own version of, and one pro tip.`},
- {id:'trends',n:'Trend spotter',col:'#2ef2ff',w:'Finds what is working on social right now and how you can use it.',icon:'M3 17l6-6 4 4 8-8M15 7h6v6',
-  ask:b=>`I run ${b} What kinds of videos and posts are working on TikTok and Instagram for a business like mine right now? Pick 2 I could use this week. For each: what it is, how I would make my own version, and what to search to see examples.`},
- {id:'rivals',n:'Competitor scout',col:'#b892ff',w:'Shows you how to find your top competitors and turn their best post into yours.',icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
-  ask:b=>`I run ${b} How do I find my top 5 competitors on social media near me, what should I look at on their pages, and give me a simple "make one like this" plan to turn their best post into my own version without copying it.`},
- {id:'reviews',n:'Reviews helper',col:'#7ee36a',w:'Writes your review request and your replies to good and bad reviews.',icon:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
-  ask:b=>`I run ${b} Write me a short friendly message to ask customers for a Google review, a reply I can post to a 5-star review, and a calm reply to a 2-star review.`},
- {id:'ads',n:'Ads planner',col:'#ffb36b',w:'Plans a small, safe Facebook and Instagram ad and how to tell if it worked.',icon:'M4 15V9h4l6-4v14l-6-4H4zM18 9a4 4 0 0 1 0 6',
-  ask:b=>`I run ${b} Plan me one simple Facebook and Instagram ad at 5 pounds a day for 7 days: who to show it to, the offer, the ad text, what the picture or video should show, and the one number that tells me if it worked.`}];
-let biz=null; // asked only when the owner first asks for a job; kept in this tab only
+const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=innerWidth<640;
+const store={get(k){try{return JSON.parse(localStorage.getItem('lp-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('lp-'+k,JSON.stringify(v))}catch(e){}}};
 
-const host=$('#scene'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;host.appendChild(R.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.5,3000);cam.position.set(0,24,52);scene.fog=new THREE.FogExp2('#a9bfdc',.0022);
-const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.target.set(0,5,0);ctl.minDistance=8;ctl.maxDistance=220;ctl.maxPolarAngle=1.45;ctl.autoRotate=false;
-let fly=null;ctl.addEventListener('start',()=>{fly=null;ctl.autoRotate=false});
-const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o)),add=(g,m,x=0,y=0,z=0,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o},glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+// ---------- the crew (looks unchanged) and their jobs ----------
+const CREW=[
+ {id:'rivals',n:'Competitor scout',col:'#b892ff',w:'I find who you are up against, what is working for them, and how you do it better.',icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
+  jobs:[['scout','Find my competitors'],['rivals','What similar businesses post'],['checkup','Check my business online']],ask:{}},
+ {id:'content',n:'Content maker',col:'#ff2e88',w:'I plan your videos scene by scene, with real examples to look at.',icon:'M3 7h12l5-3v14l-5-3H3z',
+  jobs:[['videos','3 videos for this week'],['posts','5 social posts'],['hooks','10 hooks for one idea'],['carousel','A photo carousel'],['plan','30-day content plan'],['caption','Captions for a photo']],
+  ask:{hooks:'What is the post or video about?',carousel:'What is the carousel about?',caption:'Describe the photo or video'}},
+ {id:'trends',n:'Trend spotter',col:'#2ef2ff',w:'I check what is working on social this week and turn it into your version.',icon:'M3 17l6-6 4 4 8-8M15 7h6v6',
+  jobs:[['trendcards','This week\'s trends for me'],['likethis','Make a video like one I saw']],ask:{likethis:'Paste the link if you have it, and say what happens in the video'}},
+ {id:'reviews',n:'Reviews helper',col:'#7ee36a',w:'Tell me what is going on with your reviews and customers, and I will sort the words.',icon:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  jobs:[['reviews','Get more Google reviews'],['review','Answer a review'],['comments','Reply to comments'],['enquiry','Answer a customer message'],['winback','Win back old customers']],
+  ask:{review:'Paste the review and its stars. What is the full story?',comments:'Paste the comments, one per line',enquiry:'Paste what the customer sent you'}},
+ {id:'ads',n:'Ads planner',col:'#ffb36b',w:'I plan small, safe ads and tell you the one number that shows if they worked.',icon:'M4 15V9h4l6-4v14l-6-4H4zM18 9a4 4 0 0 1 0 6',
+  jobs:[['ads','Plan a Facebook and Instagram ad'],['offer','Offer ideas'],['campaign','A 2-week campaign'],['google','Google Business posts']],ask:{campaign:'What is the goal? (e.g. fill January)'}}];
+const byId={};CREW.forEach(c=>byId[c.id]=c);
+let biz=store.get('biz'),results=[],busy={};
+
+// ---------- renderer, scene, camera ----------
+const host=$('#scene'),R=new THREE.WebGLRenderer({antialias:!phone,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,900);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.minDistance=4;ctl.maxDistance=60;ctl.maxPolarAngle=1.42;
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o)),glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+const add=(g,m,x=0,y=0,z=0,p=scene,sh=false)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;p.add(o);return o};
 function hash(x,y){const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
-function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-function fbm(x,y){let s=0,a=.5,f=1;for(let i=0;i<5;i++){s+=a*vn(x*f,y*f);f*=2;a*=.5}return s}
-// sky, light, sea
-const sky=document.createElement('canvas');sky.width=4;sky.height=256;{const c=sky.getContext('2d'),g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,'#3a6fd0');g.addColorStop(.48,'#a9c8f0');g.addColorStop(.55,'#ffd9a8');g.addColorStop(1,'#2a3a5a');c.fillStyle=g;c.fillRect(0,0,4,256)}
-const st=new THREE.CanvasTexture(sky);st.encoding=THREE.sRGBEncoding;scene.add(new THREE.Mesh(new THREE.SphereGeometry(1200,24,12),new THREE.MeshBasicMaterial({map:st,side:THREE.BackSide,fog:false})));
-scene.add(new THREE.HemisphereLight('#cfe0ff','#3a3020',.45));const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.position.set(-60,90,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90});scene.add(sun);
-let water=null;if(THREE.Water){const wn=new THREE.TextureLoader().load('/world/assets/waternormals.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping});water=new THREE.Water(new THREE.PlaneGeometry(3000,3000),{textureWidth:512,textureHeight:512,waterNormals:wn,sunDirection:sun.position.clone().normalize(),sunColor:0xffffff,waterColor:0x0d5a7a,distortionScale:2.4,fog:true});water.rotation.x=-Math.PI/2;water.position.y=-.4;scene.add(water)}
-// the owner's land
-const Hh=(x,z)=>{const d=Math.hypot(x,z)/70+(fbm(x*.03+4,z*.03)-.5)*.35;if(d>1)return -6;let h=(1-d)*10-1.2+fbm(x*.05,z*.05)*5*(1-d);const f=Math.hypot(x,z)/24;if(f<1.3){const w=f<1?1:1-(f-1)/.3;h=h*(1-w)+2*w}return h};
-{const g=new THREE.PlaneGeometry(170,170,170,170);g.rotateX(-Math.PI/2);const p=g.attributes.position,cols=[],c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=Hh(x,z);p.setY(i,h);
-  c.set(h<.6?'#e6d6a6':h<2.4?'#5e9a44':h<6?'#4f8a3c':'#6d7a5a');if(h>=.6&&h<6){const f=hash(Math.floor((x+3)/9),Math.floor(z/8));if(f<.25)c.set('#8fa64a')}c.offsetHSL(0,0,(fbm(x*.3,z*.3)-.5)*.1);cols.push(c.r,c.g,c.b)}
-  g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));m.receiveShadow=true;scene.add(m)}
-// the owner's shop with their name on the sign
-const shop=new THREE.Group();shop.position.set(0,2,-6);scene.add(shop);add(new THREE.BoxGeometry(10,5,7),M('#efe6d6'),0,2.5,0,shop);add(new THREE.BoxGeometry(11,.6,8),M('#2a2f45'),0,5.3,0,shop);add(new THREE.BoxGeometry(3,3.4,.2),M('#3a2a1e'),0,1.7,3.55,shop);
-add(new THREE.BoxGeometry(2.4,1.8,.15),M('#9fd0ff',{emissive:'#4a7aa0',emissiveIntensity:.3}),-3.2,2.6,3.55,shop);add(new THREE.BoxGeometry(2.4,1.8,.15),M('#9fd0ff',{emissive:'#4a7aa0',emissiveIntensity:.3}),3.2,2.6,3.55,shop);
-const signC=document.createElement('canvas');signC.width=1024;signC.height=192;const signT=new THREE.CanvasTexture(signC);signT.encoding=THREE.sRGBEncoding;const sign=new THREE.Mesh(new THREE.PlaneGeometry(9.6,1.8),new THREE.MeshBasicMaterial({map:signT,toneMapped:false}));sign.position.set(0,6.6,3.6);shop.add(sign);
-function paintSign(t){const x=signC.getContext('2d');x.fillStyle='#111528';x.fillRect(0,0,1024,192);x.strokeStyle='#FFD43B';x.lineWidth=8;x.strokeRect(6,6,1012,180);x.fillStyle='#FFD43B';let f=96;x.font='800 '+f+'px Inter,system-ui,sans-serif';while(x.measureText(t).width>940&&f>30){f-=6;x.font='800 '+f+'px Inter,system-ui,sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(t,512,100);signT.needsUpdate=true}paintSign('Your business');
-// trees, flowers, birds, clouds: a living place
-{const pts=[];for(let i=0;i<900;i++){const x=(hash(i,1)-.5)*140,z=(hash(i,2)-.5)*140,h=Hh(x,z);if(h<.9||Math.hypot(x,z)<26)continue;pts.push([x,h,z,.7+hash(i,3)*.7,hash(i,4)])}
-  const crowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2,1),new THREE.MeshStandardMaterial({roughness:.85,flatShading:true}),pts.length),trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.35,1,6),M('#5a4030'),pts.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();
-  pts.forEach(([x,h,z,s,k],i)=>{m4.compose(new THREE.Vector3(x,h+2.6*s,z),q,new THREE.Vector3(s,s*(k<.4?1.5:1),s));crowns.setMatrixAt(i,m4);c.set(k<.4?'#2d5a36':k<.75?'#4d8a3a':'#3f7a34');crowns.setColorAt(i,c);m4.compose(new THREE.Vector3(x,h+1.1*s,z),q,new THREE.Vector3(s,2.2*s,s));trunks.setMatrixAt(i,m4)});
-  crowns.castShadow=trunks.castShadow=true;scene.add(crowns,trunks)}
-const flowerCols=['#ff6a8a','#ffd43b','#ffffff','#b892ff'];for(let i=0;i<70;i++){const a=hash(i,9)*6.28,r=20+hash(i,8)*8,x=Math.cos(a)*r,z=Math.sin(a)*r,y=Hh(x,z);add(new THREE.CylinderGeometry(.03,.03,.5,4),M('#3f7a34'),x,y+.25,z);add(new THREE.SphereGeometry(.13,6,4),M(flowerCols[i%4]),x,y+.52,z)}
-{const plaza=new THREE.Mesh(new THREE.CircleGeometry(19,48),M('#9a9488',{roughness:.9}));plaza.rotation.x=-Math.PI/2;plaza.position.y=2.03;plaza.receiveShadow=true;scene.add(plaza);const edge=new THREE.Mesh(new THREE.RingGeometry(19,19.8,48),M('#8a8478'));edge.rotation.x=-Math.PI/2;edge.position.y=2.05;scene.add(edge);for(let i=0;i<8;i++){const a=i/8*6.28+.2,x=Math.cos(a)*21,z=Math.sin(a)*21;add(new THREE.CylinderGeometry(.1,.12,4,6),M('#2a2f45'),x,Hh(x,z)+2,z);add(new THREE.SphereGeometry(.35,8,6),glow('#ffe2a0'),x,Hh(x,z)+4.2,z)}}
-const birds=[];for(let i=0;i<8;i++){const g=new THREE.Group();const wm=M('#2a2a30',{side:THREE.DoubleSide});const w1=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.4),wm),w2=w1.clone();w1.position.x=.6;w2.position.x=-.6;w1.rotation.x=w2.rotation.x=-Math.PI/2;g.add(w1,w2);scene.add(g);birds.push({g,w:[w1,w2],r:30+i*4,h:26+i%3*3,ph:i*.8})}
-const cloudM=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,opacity:.92}),clouds=[];for(let k=0;k<6;k++){const g=new THREE.Group();for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),cloudM);b.scale.set(5+hash(i,k)*4,2.5+hash(i,k+1)*2,4+hash(i,k+2)*3);b.position.set((i-2)*5,hash(i,k+3)*1.5,hash(i,k+4)*4-2);b.castShadow=true;g.add(b)}g.position.set((hash(k,1)-.5)*300,55+hash(k,2)*15,(hash(k,3)-.5)*200);scene.add(g);clouds.push(g)}
-// characters: CC0 robot (credits in /world/assets/CREDITS.txt)
-const people=[],mixers=[],picks=[];let gl=null;
-function bot(col,x,z,face){const g=new THREE.Group();g.position.set(x,Hh(x,z),z);g.rotation.y=face;scene.add(g);const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=2.5;g.add(hit);picks.push(hit);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.9,28),glow(col));ring.rotation.x=-Math.PI/2;ring.position.y=.15;g.add(ring);const p={g,hit,col,acts:null,cur:null};people.push(p);return p}
-function dress(p){if(!gl)return;const r=THREE.SkeletonUtils.clone(gl.scene);r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();if(o.material.name==='Main'){o.material.color.set(p.col).convertSRGBToLinear();o.material.metalness=.3;o.material.roughness=.4}if(o.material.name==='Grey')o.material.color.set('#2c3148')}});
-  const b=new THREE.Box3().setFromObject(r);r.scale.setScalar(4.4/(b.max.y-b.min.y||4.5));p.g.add(r);const mx=new THREE.AnimationMixer(r);mixers.push(mx);p.acts={};gl.animations.forEach(a=>p.acts[a.name]=mx.clipAction(a));play(p,'Idle')}
-function play(p,n){if(!p.acts||p.cur===n||!p.acts[n])return;const a=p.acts[n];a.reset().fadeIn(.3).play();if(p.curA)p.curA.fadeOut(.3);p.cur=n;p.curA=a}
-CREW.forEach((c,i)=>{const x=(i-2)*7.5,z=4-Math.abs(i-2)*2.2;c.p=bot(c.col,x,z,-x*.03);c.p.hit.userData.crew=i});
-const laura=bot('#FFD43B',-13,13,.5);laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.6,.07,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=5;laura.g.add(halo);
+const tex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}t.anisotropy=4;return t};
+const anim={},picks=[];
+
+// sky dome and light
+const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.encoding=THREE.sRGBEncoding;
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(600,24,12),new THREE.MeshBasicMaterial({map:skyT,side:THREE.BackSide,fog:false,toneMapped:false})));
+const hemi=new THREE.HemisphereLight('#cfe0ff','#5a5040',.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.castShadow=true;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:300});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+
+// ---------- the high street (after the home page street) ----------
+const LEN=150,HALF=8;
+const paveT=tex(512,512,(x,w,h)=>{x.fillStyle='#b8b2a6';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=0;k<5;k++){const o=r%2?64:0,v=200+Math.floor(hash(r,k)*26-13);x.fillStyle=`rgb(${v},${v-6},${v-14})`;x.fillRect(k*128+o-64+2,r*64+2,124,60)}
+  x.strokeStyle='rgba(60,55,50,.35)';x.lineWidth=2;for(let r=0;r<=8;r++){x.beginPath();x.moveTo(0,r*64);x.lineTo(w,r*64);x.stroke()}},[4,LEN/8]);
+const paveM=new THREE.MeshStandardMaterial({map:paveT,roughness:.85,metalness:0});
+const street=add(new THREE.PlaneGeometry(HALF*2+2,LEN),paveM,0,0,0);street.rotation.x=-Math.PI/2;street.userData.ground=1;picks.push(street);
+[-3.4,3.4].forEach(x=>{const ch=add(new THREE.PlaneGeometry(.25,LEN),M('#6f6a62',{roughness:.4,metalness:.2}),x,.01,0);ch.rotation.x=-Math.PI/2});
+const WALLS=['#f4eee2','#ece2cc','#c99a74','#bfd2c6','#f1dada','#e3ecf0','#f6f1e7','#d8c8a8','#a9c2c9'],TRIM=['#1f3554','#7fa08f','#d9a62e','#7a2e3a','#22252b','#9cc2c4','#5a7a5e','#2f4a6a'];
+const glassM=new THREE.MeshStandardMaterial({color:'#1c2a3a',roughness:.08,metalness:.6,emissive:'#ffcf8a',emissiveIntensity:0}),frameM=M('#f6f4ee'),roofM=M('#4a4f5a',{roughness:.9});
+const winLit=[];
+function awningTex(a,b){return tex(64,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?a:b;x.fillRect(i*8,0,8,h)}})}
+function basket(g,x,y,z){add(new THREE.BoxGeometry(.05,.05,.8),M('#222'),x,y+.6,z-.35,g);const b=add(new THREE.SphereGeometry(.42,10,8,0,Math.PI*2,0,Math.PI/2),M('#5a3a24'),x,y,z,g);b.rotation.x=Math.PI;
+  const fc=['#e8384f','#ffffff','#f7c948','#c94fd8','#ff7a45'];for(let i=0;i<12;i++){const a=i/12*6.28,r=.34+hash(i,x)*.14;add(new THREE.SphereGeometry(.13,6,5),M(fc[i%5]),x+Math.cos(a)*r,y+.05+hash(i,3)*.15,z+Math.sin(a)*r,g)}
+  for(let i=0;i<5;i++)add(new THREE.SphereGeometry(.12,5,4),M('#3f7a34'),x+(hash(i,1)-.5)*.6,y-.35-hash(i,2)*.3,z+(hash(i,4)-.5)*.6,g)}
+function building(o){const{w,h,d=9,wall,trim,floors,awn,bask,roof}=o,g=new THREE.Group(),fz=d/2+.06;
+  add(new THREE.BoxGeometry(w,h,d),M(wall,{roughness:.9}),0,h/2,0,g,true);
+  add(new THREE.BoxGeometry(w,.9,.25),M(trim),0,3.75,fz,g);add(new THREE.BoxGeometry(w,3.3,.12),M(trim),0,1.65,fz-.02,g);
+  const gw=w*.62,sw=add(new THREE.BoxGeometry(gw,2.3,.1),glassM.clone(),-w/2+gw/2+.35,1.75,fz+.02,g);sw.userData.lit=1;winLit.push(sw);add(new THREE.BoxGeometry(gw+.2,.12,.18),M(trim),-w/2+gw/2+.35,.55,fz+.05,g);
+  add(new THREE.BoxGeometry(1.1,2.5,.1),M('#3a2a20'),w/2-1.1,1.25,fz+.03,g);
+  for(let f=1;f<floors;f++){const n=Math.max(1,Math.floor(w/2.4));for(let k=0;k<n;k++){const x=-w/2+(k+.5)*w/n,y=3+f*3-1.1;add(new THREE.BoxGeometry(1.15,1.75,.1),frameM,x,y,fz-.03,g);const gl=add(new THREE.BoxGeometry(.95,1.55,.1),glassM.clone(),x,y,fz,g);gl.userData.lit=hash(x+o.z,y)>.5?1:0;winLit.push(gl);add(new THREE.BoxGeometry(1,.06,.12),frameM,x,y,fz+.05,g)}}
+  if(roof==='pitch'){const r=add(new THREE.CylinderGeometry(d*.6,d*.6,w+.3,3,1),roofM,0,h+d*.26,0,g,true);r.rotation.z=Math.PI/2;r.scale.set(.5,1,1)}
+  else add(new THREE.BoxGeometry(w+.2,.6,d+.2),M(trim),0,h+.3,0,g);
+  for(let c=0;c<(w>6?2:1);c++)add(new THREE.BoxGeometry(.8,1.6,.8),M('#8a5a44'),(c?-1:1)*w*.3,h+(roof==='pitch'?d*.3:1.1),-1,g,true);
+  if(awn){const aw=add(new THREE.BoxGeometry(w-.4,.08,1.9),new THREE.MeshStandardMaterial({map:awningTex(awn,'#ffffff'),roughness:.8}),0,3.05,fz+.9,g,true);aw.rotation.x=.38}
+  if(bask){basket(g,-w/2+.7,4.3,fz+.75);basket(g,w/2-.7,4.3,fz+.75)}return g}
+let si=0;
+function row(side){let z=-LEN/2+4;while(z<LEN/2-6){const w=6+Math.floor(hash(si,side)*4),h=7.5+Math.floor(hash(si,2)*3)*3,i=si++;
+  if(side>0&&z<8&&z+w>-8){z=8;continue} // the owner's plot
+  const g=building({w,h,wall:WALLS[i%WALLS.length],trim:TRIM[(i*3)%TRIM.length],floors:Math.round(h/3),awn:hash(i,5)>.45?['#1f3554','#d9a62e','#7a2e3a','#2f6a5a'][i%4]:null,bask:hash(i,7)>.35,roof:hash(i,9)>.4?'pitch':'flat',z});
+  g.position.set(side*(HALF+4.5),0,z+w/2);g.rotation.y=side>0?-Math.PI/2:Math.PI/2;scene.add(g);z+=w+.05}}
+row(-1);row(1);
+// each end of the street closes on a church and trees, like a real market town
+{const g=new THREE.Group();g.position.set(0,0,-LEN/2-12);scene.add(g);add(new THREE.BoxGeometry(10,12,10),M('#c9bfa8'),0,6,0,g,true);add(new THREE.BoxGeometry(4.5,10,4.5),M('#c9bfa8'),0,17,0,g,true);add(new THREE.ConeGeometry(3,10,4),roofM,0,27,0,g,true).rotation.y=Math.PI/4;
+  for(let i=0;i<14;i++)add(new THREE.IcosahedronGeometry(3+hash(i,1)*2,1),M(['#3f7a34','#4d8a3a','#2f6a2a'][i%3],{flatShading:true}),(i-7)*4.2,5+hash(i,2)*3,6+hash(i,3)*6,g,true)}
+{const g=new THREE.Group();g.position.set(0,0,LEN/2+10);scene.add(g);for(let i=0;i<14;i++)add(new THREE.IcosahedronGeometry(3+hash(i,4)*2,1),M(['#3f7a34','#4d8a3a'][i%2],{flatShading:true}),(i-7)*4.2,5+hash(i,5)*3,hash(i,6)*6,g,true)}
+// lamp posts, bunting, benches, planters, A-boards
+const lampLights=[],lampHeads=[];
+for(let z=-LEN/2+8;z<LEN/2-4;z+=16)[-1,1].forEach(s=>{const x=s*(HALF-.6),zz=z+(s>0?8:0);add(new THREE.CylinderGeometry(.09,.14,4.6,8),M('#1d1f24',{metalness:.5}),x,2.3,zz,scene,true);add(new THREE.CylinderGeometry(.25,.25,.15,8),M('#1d1f24'),x,.08,zz);
+  const head=add(new THREE.CylinderGeometry(.32,.18,.6,6),new THREE.MeshStandardMaterial({color:'#2a2a2a',emissive:'#ffcf7a',emissiveIntensity:0}),x,4.9,zz);lampHeads.push(head);if(Math.abs(zz)<36){const L=new THREE.PointLight('#ffcf8a',0,16,1.6);L.position.set(x,4.6,zz);scene.add(L);lampLights.push(L)}});
+const buntCols=['#e8384f','#ffffff','#1f3554','#f7c948','#2f6a5a'];
+for(let z=-50;z<=50;z+=25){const n=22;for(let i=0;i<n;i++){const t=i/(n-1),x=-HALF-3+t*(HALF*2+6),y=6.4-Math.sin(t*Math.PI)*.9;const f=add(new THREE.ConeGeometry(.28,.6,3),new THREE.MeshStandardMaterial({color:buntCols[i%5],side:THREE.DoubleSide}),x,y-.3,z);f.rotation.x=Math.PI}}
+function bench(x,z,r){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);add(new THREE.BoxGeometry(2,.1,.5),M('#7a5a3a'),0,.5,0,g);add(new THREE.BoxGeometry(2,.5,.08),M('#7a5a3a'),0,.8,-.23,g);[-.85,.85].forEach(a=>add(new THREE.BoxGeometry(.08,.5,.5),M('#1d1f24'),a,.25,0,g))}
+bench(-6.8,-14,Math.PI/2);bench(-6.8,22,Math.PI/2);bench(6.8,-26,-Math.PI/2);
+function planter(x,z,p=scene){add(new THREE.BoxGeometry(1.1,.6,1.1),M('#3a3f48'),x,.3,z,p);add(new THREE.IcosahedronGeometry(.6,1),M('#3f7a34',{flatShading:true}),x,.95,z,p);for(let i=0;i<5;i++)add(new THREE.SphereGeometry(.11,5,4),M(['#e8384f','#f7c948','#ffffff'][i%3]),x+(hash(i,x)-.5)*.8,1.2,z+(hash(i,z)-.5)*.8,p)}
+[-34,-6,30,46].forEach((z,i)=>planter(i%2?6.6:-6.6,z));
+function aboard(x,z,r,text){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;scene.add(g);const m=new THREE.MeshStandardMaterial({map:tex(128,160,(c,w,h)=>{c.fillStyle='#1b1d22';c.fillRect(0,0,w,h);c.strokeStyle='#c9a646';c.lineWidth=6;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#fff';c.font='700 22px Inter,sans-serif';c.textAlign='center';text.split('|').forEach((l,i)=>c.fillText(l,64,48+i*30))})});
+  const a=add(new THREE.BoxGeometry(.7,1,.05),m,0,.5,.12,g);a.rotation.x=-.2;const b=add(new THREE.BoxGeometry(.7,1,.05),m,0,.5,-.12,g);b.rotation.x=.2}
+aboard(-6.2,-30,.3,'COFFEE|& CAKE|OPEN');aboard(6.2,18,-.4,'FRESH|TODAY');
+
+// ---------- the owner's shop: grows every week, big upgrade every month ----------
+const ownerG=new THREE.Group();ownerG.position.set(HALF+4.5,0,0);ownerG.rotation.y=-Math.PI/2;scene.add(ownerG);
+const signC=document.createElement('canvas');signC.width=1024;signC.height=200;const signT=new THREE.CanvasTexture(signC);signT.encoding=THREE.sRGBEncoding;
+function paintSign(t,gold){const x=signC.getContext('2d');x.fillStyle=gold?'#14110a':'#111528';x.fillRect(0,0,1024,200);x.strokeStyle=gold?'#e8c25a':'#FFD43B';x.lineWidth=10;x.strokeRect(8,8,1008,184);x.fillStyle=gold?'#f3d27a':'#FFD43B';let f=104;x.font='800 '+f+'px Inter,system-ui,sans-serif';while(x.measureText(t).width>930&&f>30){f-=6;x.font='800 '+f+'px Inter,system-ui,sans-serif'}x.textAlign='center';x.textBaseline='middle';x.fillText(t,512,106);signT.needsUpdate=true}
+let shopWeeks=0;
+function buildShop(weeks){shopWeeks=weeks;for(let i=picks.length-1;i>=0;i--)if(picks[i].userData.shop)picks.splice(i,1);while(ownerG.children.length)ownerG.remove(ownerG.children[0]);anim.flag=null;
+  const mo=Math.floor(weeks/4),w=[9,12,14,16,16][Math.min(4,mo)],floors=[1,2,3,3,4][Math.min(4,mo)],h=floors===1?5.4:floors*3.1+1.2,fz=4.56;
+  const wall=mo>=3?'#1f2a44':mo>=1?'#f6f1e7':'#efe6d6',trim=mo>=3?'#e8c25a':'#1f3554';
+  add(new THREE.BoxGeometry(w,h,9),M(wall,{roughness:.85}),0,h/2,0,ownerG,true);add(new THREE.BoxGeometry(w,3.3,.14),M(trim),0,1.65,fz,ownerG);
+  const gw=w*.66,gl=add(new THREE.BoxGeometry(gw,2.4,.1),glassM.clone(),-w/2+gw/2+.4,1.8,fz+.05,ownerG);gl.material.emissiveIntensity=.45;add(new THREE.BoxGeometry(1.3,2.6,.1),M('#3a2a20'),w/2-1.2,1.3,fz+.06,ownerG);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w-.6,10),1.9),new THREE.MeshBasicMaterial({map:signT,toneMapped:false}));sg.position.set(0,4.2,fz+.12);ownerG.add(sg);paintSign(biz?biz.name:'Your business',mo>=3);
+  for(let f=1;f<floors;f++){const n=Math.floor(w/2.4);for(let k=0;k<n;k++){const x=-w/2+(k+.5)*w/n,y=3+f*3.1-.6;add(new THREE.BoxGeometry(1.15,1.8,.1),M(mo>=3?'#e8c25a':'#f6f4ee'),x,y,fz-.02,ownerG);const g2=add(new THREE.BoxGeometry(.95,1.6,.1),glassM.clone(),x,y,fz+.02,ownerG);g2.material.emissiveIntensity=.3}}
+  add(new THREE.BoxGeometry(w+.3,.5,9.3),M(trim),0,h+.25,0,ownerG);
+  if(weeks>=1){basket(ownerG,-w/2+.8,4.4,fz+.8);basket(ownerG,w/2-.8,4.4,fz+.8)}
+  if(weeks>=2){const aw=add(new THREE.BoxGeometry(gw,.08,2),new THREE.MeshStandardMaterial({map:awningTex(mo>=3?'#e8c25a':'#FFD43B','#1f3554')}),-w/2+gw/2+.4,3.1,fz+1,ownerG,true);aw.rotation.x=.38}
+  if(weeks>=3){const op=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.5),new THREE.MeshBasicMaterial({map:tex(256,90,(c,W,H)=>{c.fillStyle='#000';c.fillRect(0,0,W,H);c.strokeStyle='#ff3b7a';c.lineWidth=6;c.strokeRect(6,6,W-12,H-12);c.fillStyle='#ff6aa0';c.font='800 52px Inter,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('OPEN',128,48)}),toneMapped:false}));op.position.set(-w/2+1.4,2.4,fz+.13);ownerG.add(op)}
+  if(mo>=1){const rs=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w-1,9),1.6),new THREE.MeshBasicMaterial({map:signT,toneMapped:false}));rs.position.set(0,h+1.4,.5);ownerG.add(rs);add(new THREE.BoxGeometry(.15,1.6,.15),M('#222'),-3,h+.8,.4,ownerG);add(new THREE.BoxGeometry(.15,1.6,.15),M('#222'),3,h+.8,.4,ownerG)}
+  if(mo>=2)for(let i=0;i<3;i++)planter(-w/2+2+i*3,fz+1.6,ownerG);
+  if(mo>=3){add(new THREE.CylinderGeometry(.06,.06,4,6),M('#ccc'),w/2-.6,h+2,3,ownerG);anim.flag=add(new THREE.PlaneGeometry(1.6,1),new THREE.MeshStandardMaterial({color:'#FFD43B',side:THREE.DoubleSide}),w/2+.2,h+3.4,3,ownerG);
+    const sp=new THREE.SpotLight('#ffe2a0',3,30,.5,.6);sp.position.set(0,h+3,10);sp.target=sg;ownerG.add(sp)}
+  ownerG.traverse(o=>{if(o.isMesh){o.userData.shop=1;picks.push(o)}});
+  $('#shopc').textContent=mo?`Your shop: month ${mo}`:`Your shop: week ${weeks+1}`}
+
+// ---------- weather and time: different every visit ----------
+const PRESETS={
+ morning:{n:'Morning sun',sky:['#5d8fe0','#a8c8f0','#ffe2b8'],sun:['#ffe8c8',1.7,[-40,30,30]],hemi:.55,fog:['#cddcee',.008],lamps:0,win:0,exp:.95},
+ midday:{n:'Clear skies',sky:['#3d78d8','#9cc4f2','#e9f2ff'],sun:['#fffaf0',1.9,[-20,60,15]],hemi:.6,fog:['#d6e4f4',.006],lamps:0,win:0,exp:.9},
+ golden:{n:'Golden hour',sky:['#3a4a9a','#f08a5a','#ffd08a'],sun:['#ffb070',1.6,[-45,14,-30]],hemi:.45,fog:['#f2c29a',.008],lamps:.4,win:.3,exp:.95},
+ rain:{n:'Rain',sky:['#4a5260','#7a8494','#a6aebb'],sun:['#cfd6e2',.55,[-20,50,20]],hemi:.65,fog:['#8a94a4',.018],lamps:.6,win:.4,exp:1,rain:1,wet:1},
+ snow:{n:'Light snow',sky:['#7d8798','#b9c2cf','#e4e8ee'],sun:['#eef2ff',.7,[-20,50,20]],hemi:.75,fog:['#d9dee6',.016],lamps:.5,win:.4,exp:1,snow:1},
+ dusk:{n:'Dusk',sky:['#141c4a','#4a4a9a','#f0907a'],sun:['#9aa6ff',.5,[-40,10,-30]],hemi:.4,fog:['#3a3a6a',.012],lamps:1,win:.9,exp:1.1},
+ night:{n:'Night',sky:['#05071a','#0d1240','#1d2050'],sun:['#a8b8ff',.35,[30,60,-20]],hemi:.28,fog:['#0d1030',.014],lamps:1.4,win:1.2,exp:1.25,stars:1}};
+const PK=Object.keys(PRESETS);let wx=PK[Math.floor(Math.random()*PK.length)];
+const RN=phone?1400:3000,rainG=new THREE.BufferGeometry(),rp=new Float32Array(RN*3);for(let i=0;i<RN;i++){rp[i*3]=(Math.random()-.5)*40;rp[i*3+1]=Math.random()*25;rp[i*3+2]=(Math.random()-.5)*60}rainG.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const rainP=new THREE.Points(rainG,new THREE.PointsMaterial({color:'#c8d4e6',size:.07,transparent:true,opacity:.75,depthWrite:false}));scene.add(rainP);
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:1800},(_,i)=>{const k=i%3,j=Math.floor(i/3),a=j*2.399,b=.2+(j*.618%1)*1.2;return k===0?Math.cos(a)*Math.cos(b)*550:k===1?Math.sin(b)*550:Math.sin(a)*Math.cos(b)*550}),3)),new THREE.PointsMaterial({color:'#fff',size:1.6,sizeAttenuation:false,fog:false}));scene.add(stars);
+function setWx(k){wx=k;const p=PRESETS[k],c=skyC.getContext('2d'),g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,p.sky[0]);g.addColorStop(.45,p.sky[1]);g.addColorStop(.52,p.sky[2]);g.addColorStop(1,'#3a3a40');c.fillStyle=g;c.fillRect(0,0,4,256);skyT.needsUpdate=true;
+  sun.color.set(p.sun[0]);sun.intensity=p.sun[1];hemi.intensity=p.hemi;scene.fog=new THREE.FogExp2(p.fog[0],p.fog[1]);R.toneMappingExposure=p.exp;
+  lampLights.forEach(l=>l.intensity=p.lamps*1.6);lampHeads.forEach(h=>h.material.emissiveIntensity=p.lamps*1.2);winLit.forEach(w=>w.material.emissiveIntensity=w.userData.lit?p.win*.8:p.win*.1);
+  rainP.visible=!!(p.rain||p.snow);rainP.material.size=p.snow?.22:.07;rainP.material.color.set(p.snow?'#ffffff':'#c8d4e6');stars.visible=!!p.stars;paveM.roughness=p.wet?.35:.85;paveM.metalness=p.wet?.25:0;
+  $('#wx').textContent=p.n;if(music&&music.on)music.rain(!!p.rain)}
+
+// ---------- characters: the CC0 robot (credits in /world/assets/CREDITS.txt) ----------
+const people=[],mixers=[];let gl=null;
+function bot(col,x,z,face,o={}){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);const hit=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4.5,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=2.2;g.add(hit);if(!o.noPick)picks.push(hit);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,28),glow(col));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);const p={g,hit,ring,col,acts:null,cur:null,trim:o.trim,h:o.h||3.6};people.push(p);return p}
+function dress(p){if(!gl||p.model)return;const r=THREE.SkeletonUtils.clone(gl.scene);r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();if(o.material.name==='Main'){o.material.color.set(p.col).convertSRGBToLinear();o.material.metalness=.3;o.material.roughness=.4}if(o.material.name==='Grey')o.material.color.set(p.trim||'#2c3148')}});
+  const b=new THREE.Box3().setFromObject(r);r.scale.setScalar(p.h/(b.max.y-b.min.y||4.5));p.g.add(r);p.model=r;if(p===me&&view==='first')r.visible=false;const mx=new THREE.AnimationMixer(r);mixers.push(mx);p.acts={};gl.animations.forEach(a=>p.acts[a.name]=mx.clipAction(a));play(p,'Idle')}
+function play(p,n,once){if(!p||!p.acts||!p.acts[n])return;if(p.cur===n&&!once)return;const a=p.acts[n];a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat);a.fadeIn(.25).play();if(p.curA&&p.curA!==a)p.curA.fadeOut(.25);p.cur=n;p.curA=a;if(once)setTimeout(()=>{if(p.cur===n)play(p,'Idle')},1800)}
+// the crew stand in front of the owner's shop, facing the street
+CREW.forEach((c,i)=>{const z=-7+i*3.5,x=4.4-Math.abs(i-2)*.45;c.p=bot(c.col,x,z,-Math.PI/2+(i-2)*.12);c.p.hit.userData.crew=c.id});
+const laura=bot('#FFD43B',-4.5,9,Math.PI*.8);laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=4.1;laura.g.add(halo);
+let view='third';
+const me=bot('#f4f4f8',0,24,Math.PI,{noPick:true,trim:'#1f3554'});me.hit.userData.me=1;picks.push(me.hit);
+// neighbours out shopping, so the street feels alive (no rings: they are not part of your crew)
+const walkers=[];['#9cc2c4','#d9a62e','#c94fd8','#e8384f'].forEach((c,i)=>{const p=bot(c,(i%2?-1:1)*6,-40+i*25,0,{noPick:true,h:3.2});p.ring.visible=false;walkers.push({p,dir:i%2?1:-1,sp:1.2+i*.15})});
 new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb',g=>{gl=g;people.forEach(dress)});
-// talking
+
+// ---------- talking ----------
 const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false}function hush(){bub.hidden=true;bubAt=null}
-function flyTo(p,d=16){const t=p.g.position.clone().add(new THREE.Vector3(0,3,0)),ry=p.g.rotation.y,dir=new THREE.Vector3(Math.sin(ry)+.25,0,Math.cos(ry)).normalize();fly={t0:performance.now(),dur:1300,sT:ctl.target.clone(),sC:cam.position.clone(),eT:t,eC:t.clone().add(dir.multiplyScalar(d)).add(new THREE.Vector3(0,d*.5,0))};ctl.autoRotate=false}
-function meet(i){const c=CREW[i];document.querySelectorAll('#dock button').forEach((b,k)=>b.classList.toggle('on',k===i));play(c.p,'Wave');setTimeout(()=>{if(c.p.cur==='Wave')play(c.p,'Idle')},2600);flyTo(c.p);
-  say(c.p,'<b style="color:'+c.col+'">'+esc(c.n)+'</b>'+esc(c.w)+'<br><button class="btn" id="go" type="button">Do it for my business</button>');$('#go').onclick=()=>job(i)}
-function lauraHi(){flyTo(laura);play(laura,'Wave');say(laura,'<b style="color:#FFD43B">Laura (AI guide)</b>I run this crew. Tap anyone to put them to work, or ask me anything.<br><button class="btn" id="lc" type="button">Chat with Laura</button><em>Laura is an AI and can make mistakes.</em>');$('#lc').onclick=()=>{if(window.lauraOpen)window.lauraOpen()}}
-function job(i){if(!biz){const c=CREW[i];say(c.p,'<b style="color:'+c.col+'">'+esc(c.n)+'</b>Tell me about your business so I can make it fit.<input id="bn" maxlength="60" placeholder="Business name" autocomplete="organization"><input id="bt" maxlength="60" placeholder="What you do, e.g. barber, cafe, cleaner"><input id="bw" maxlength="40" placeholder="Town" autocomplete="address-level2"><button class="btn" id="bs" type="button">Start</button><em>Only used for this request. Nothing is saved.</em>');
-    $('#bn').focus();$('#bs').onclick=()=>{const n=$('#bn').value.trim(),t=$('#bt').value.trim(),w=$('#bw').value.trim();if(!n||!t){$('#bn').focus();return}biz={n,t,w};paintSign(n);job(i)};return}
-  const c=CREW[i],who=`${biz.n}, a ${biz.t}${biz.w?' in '+biz.w:''}.`;hush();play(c.p,'Yes');openCard(c,'<div class="dots"><i></i><i></i><i></i></div><p>'+esc(c.n)+' is working on it. This can take up to a minute: the crew does the whole job, not a taster.</p>');
-  const t0=performance.now();fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:c.id,name:biz.n,trade:biz.t,town:biz.w})})
-   .then(r=>r.json()).then(j=>{if(!j.body){openCard(c,'<p>'+esc(j.error||'Something went wrong. Try again.')+'</p><button class="btn" id="again" type="button">Try again</button>');$('#again').onclick=()=>job(i);play(c.p,'No');return}j.reply=j.body;const secs=((performance.now()-t0)/1000).toFixed(0);play(c.p,'ThumbsUp');setTimeout(()=>play(c.p,'Idle'),2500);
-     openCard(c,'<div class="body">'+md(j.reply)+'</div><button class="btn" id="cp" type="button">Copy</button> <button class="btn ghost" id="again" type="button">Try another</button><div class="note">Put it in your own words before you post. Made by '+esc(c.n)+' with Laura (AI) in '+secs+'s. AI can make mistakes. '+(j.left!=null?j.left+' free jobs left today.':'')+'</div>');
-     $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(j.reply);$('#cp').textContent='Copied'};$('#again').onclick=()=>job(i);try{fetch(API+'/event',{method:'POST',body:'pro-'+c.id,keepalive:true})}catch(e){}})
-   .catch(()=>{play(c.p,'No');openCard(c,'<p>I couldn\'t reach Laura just now. Try again in a minute.</p><button class="btn" id="again" type="button">Try again</button>');$('#again').onclick=()=>job(i)})}
-function openCard(c,html){$('#cbody').innerHTML='<h2 style="color:'+c.col+'">'+esc(c.n)+'</h2><div class="who">For '+esc(biz?biz.n:'your business')+'</div>'+html;$('#card').classList.add('open')}
-$('#cx').onclick=()=>$('#card').classList.remove('open');
-function md(t){const L=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow">$1</a>').split('\n');let out='',ul=false;L.forEach(l=>{const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+m[1]+'</li>'}else{if(ul){out+='</ul>';ul=false}if(l.trim()){const h=/^[A-Z][^.!?]{1,48}:?$/.test(l.trim())&&l.trim().split(' ').length<8;out+=h?'<h3>'+l.replace(/^#+\s*/,'')+'</h3>':'<p>'+l.replace(/^#+\s*/,'')+'</p>'}}});return out+(ul?'</ul>':'')}
-// dock
-CREW.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',c.col);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+c.icon+'"/></svg>'+esc(c.n);b.onclick=()=>meet(i);$('#dock').appendChild(b)});
-{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#FFD43B');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Laura (AI)';b.onclick=lauraHi;$('#dock').appendChild(b)}
-// tap characters in the scene
-const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null;R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(picks,false)[0];if(!h){hush();return}const u=h.object.userData;if(u.laura)return lauraHi();if(u.crew!=null)meet(u.crew)});
+const opts=arr=>'<div class="opts">'+arr.map(([k,l])=>`<button type="button" data-k="${esc(k)}">${esc(l)}</button>`).join('')+'</div>';
+const pickOne=(box,fn)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)});
+
+// onboarding: a few quick taps, then Laura researches straight away
+const TRADES=[['barber shop','Barber'],['independent café','Café'],['hair and beauty salon','Salon'],['cleaning company','Cleaner'],['takeaway','Takeaway'],['trades business (builder, plumber or electrician)','Trades'],['other','Other']];
+const GOALS=[['more new customers','More customers'],['fill quiet days','Fill quiet days'],['more Google reviews','More reviews'],['launch something new','Launching something']];
+function onboard(){$('#panel').classList.remove('open');walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);const d={trade:'',goal:''};
+  say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Hi, I'm Laura. Tell me about your business and your crew gets to work straight away.
+   <input id="ob-n" maxlength="60" placeholder="Business name" autocomplete="organization"><div class="lbl">What you do</div>${opts(TRADES)}<input id="ob-t" maxlength="80" placeholder="Type it, e.g. dog groomer" hidden>
+   <input id="ob-w" maxlength="40" placeholder="Town, e.g. Wolverton" autocomplete="address-level2"><div class="lbl">What you want most</div>${opts(GOALS)}
+   <button class="btn" id="ob-go" type="button">Find my competitors</button><em>Saved on this device only. Laura is an AI and can make mistakes.</em>`);
+  const [tb,gb]=bub.querySelectorAll('.opts');pickOne(tb,k=>{d.trade=k;$('#ob-t').hidden=k!=='other';if(k==='other')$('#ob-t').focus()});pickOne(gb,k=>d.goal=k);
+  $('#ob-go').onclick=()=>{const name=$('#ob-n').value.trim(),trade=d.trade&&d.trade!=='other'?d.trade:$('#ob-t').value.trim(),town=$('#ob-w').value.trim();
+    if(!name){$('#ob-n').focus();return}if(!trade){$('#ob-t').hidden=false;$('#ob-t').focus();return}if(!town){$('#ob-w').focus();return}
+    biz={name,trade,town,goal:d.goal};store.set('biz',biz);paintSign(name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(()=>run('rivals','scout'),700)}})}
+
+function meet(id){const c=byId[id];document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));if(!biz)return onboard();
+  walkTo(c.p.g.position,2.8,()=>{play(c.p,'Wave',true);const story=id==='reviews';
+    say(c.p,`<b style="color:${c.col}">${esc(c.n)}</b>${esc(c.w)}<div class="lbl">${story?'What\'s the situation?':'What should I do?'}</div>${opts(c.jobs)}${story?'<textarea id="story" placeholder="Tell me the full story: what happened, who, when"></textarea><button class="btn" id="go" type="button">Help me with this</button>':''}`);
+    const box=bub.querySelector('.opts');
+    if(story){let pick='reviews';pickOne(box,k=>{pick=k;$('#story').placeholder=c.ask[k]||'Tell me the full story: what happened, who, when';$('#story').focus()});$('#go').onclick=()=>{const s=$('#story').value.trim();if(c.ask[pick]&&!s){$('#story').focus();return}run(id,pick,s)}}
+    else pickOne(box,k=>{if(c.ask[k]){say(c.p,`<b style="color:${c.col}">${esc(c.n)}</b>${esc(c.ask[k])}<textarea id="story"></textarea><button class="btn" id="go" type="button">Do it</button>`);$('#story').focus();$('#go').onclick=()=>{const s=$('#story').value.trim();if(!s){$('#story').focus();return}run(id,k,s)}}else run(id,k)})})}
+function lauraHi(){walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>${biz?esc('Your crew is ready, '+biz.name+'. Tap anyone, or ask me anything.'):'Tell me about your business and I\'ll get the crew going.'}<div class="opts"><button type="button" id="lc">Chat with me</button><button type="button" id="le">${biz?'Change my business':'Start'}</button></div><em>Laura is an AI and can make mistakes.</em>`);
+  $('#lc').onclick=()=>{if(window.lauraOpen)window.lauraOpen()};$('#le').onclick=()=>{biz=null;onboard()}})}
+
+// ---------- jobs: the crew does the work, shown as visuals ----------
+function run(id,tool,story,followup,parent){const c=byId[id];hush();if(!biz)return onboard();busy[id]=1;dockBusy();
+  const job=parent||{id:Date.now(),crew:id,tool,label:(c.jobs.find(j=>j[0]===tool)||[0,c.n])[1],thread:[],t0:performance.now(),loading:1};if(!parent)results.unshift(job);else job.thread.push({me:followup.ask},{ai:null});
+  openPanel(job);walkTo([c.p.g.position.x-2.6,0,c.p.g.position.z],0,()=>{me.g.rotation.y=Math.PI/2;play(c.p,'Yes')});
+  fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:id,tool,profile:biz,story:story||'',followup})})
+   .then(r=>r.json()).then(j=>{busy[id]=0;dockBusy();job.left=j.left!=null?j.left:job.left;
+     if(j.error){if(parent)job.thread[job.thread.length-1].ai='<p>'+esc(j.error)+'</p>';else{job.loading=0;job.error=j.error}play(c.p,'No',true);if(shown===job)openPanel(job);return}
+     play(c.p,'ThumbsUp',true);if(parent)job.thread[job.thread.length-1].ai=md(j.body||'');else{job.loading=0;job.kind=j.kind;job.data=j.data;job.body=j.body;job.secs=((performance.now()-job.t0)/1000).toFixed(0)}if(shown===job||!parent)openPanel(job)})
+   .catch(()=>{busy[id]=0;dockBusy();if(parent)job.thread[job.thread.length-1].ai='<p>I couldn\'t reach the crew. Try again.</p>';else{job.loading=0;job.error='I couldn\'t reach the crew just now. Try again in a minute.'}openPanel(job)})}
+function dockBusy(){document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('busy',!!busy[b.dataset.id]))}
+let shown=null;
+const FU={scout:[['more','Find more competitors'],['deeper','What should I copy first?']],videos:[['more','3 more videos'],['shorter','Make them shorter']],trendcards:[['deeper','Go deeper on the first one'],['another','Different trends']]};
+const FUQ={more:'',deeper:'What should I copy first, and exactly how?',shorter:'Make them shorter, under 15 seconds each',another:'Give me another version'};
+function openPanel(job){shown=job;const c=byId[job.crew];$('#panel').classList.add('open');$('#panel').style.setProperty('--c',c.col);$('#ptitle').innerHTML=`<span style="color:${c.col}">${esc(c.n)}</span>: ${esc(job.label)}`;$('#pwho').textContent='For '+biz.name+', '+biz.town;
+  $('#tabs').innerHTML=results.map(r=>`<button type="button" data-id="${r.id}" style="--c:${byId[r.crew].col}" class="${r===job?'on':''}">${esc(r.label)}</button>`).join('');$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openPanel(results.find(r=>r.id==b.dataset.id)));
+  const B=$('#pbody');if(job.loading){B.innerHTML=`<div class="work"><div class="dots"><i></i><i></i><i></i></div><div><b>${esc(c.n)} is on it.</b><br><span style="opacity:.8;font-size:13px">${['scout','videos','checkup','rivals'].includes(job.tool)?'Searching the web for real businesses and examples. About 30 seconds.':'Doing the whole job, not a taster. Up to a minute.'}</span></div></div>`;return}
+  if(job.error){B.innerHTML=`<p>${esc(job.error)}</p><button class="btn" id="again" type="button">Try again</button>`;$('#again').onclick=()=>{results.splice(results.indexOf(job),1);run(job.crew,job.tool)};return}
+  const d=job.data;let h=d&&job.kind==='scout'?viewScout(d):d&&job.kind==='videos'?viewVideos(d):d&&job.kind==='trendcards'?viewTrends(d):`<div class="card">${md(job.body||'')}<button class="btn ghost" type="button" data-copy="${esc(job.body||'')}">Copy</button></div>`;
+  h+='<div class="thread">'+job.thread.map(t=>t.me?`<div class="msg me">${esc(t.me)}</div>`:`<div class="msg ai">${t.ai===null?'<div class="dots"><i></i><i></i><i></i></div>':t.ai}</div>`).join('')+'</div>';
+  h+=`<div class="card"><b>Talk to ${esc(c.n)}</b><textarea id="fu" placeholder="Change something, go deeper, or ask a question"></textarea>${opts(FU[job.kind]||[['deeper','Go deeper'],['another','Another version']])}<button class="btn" id="fus" type="button">Send</button></div>`;
+  h+=`<div class="note">Put it in your own words before you post. Made by ${esc(c.n)} with Laura (AI)${job.secs?' in '+job.secs+'s':''}. AI can make mistakes: check facts and links before you use them.${job.left!=null?' '+job.left+' free jobs left today.':''}</div>`;
+  B.innerHTML=h;B.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'});
+  B.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{b.disabled=true;const[a,t2,s]=b.dataset.run.split('|');run(a,t2,s)});
+  const send=k=>{const ask=k?FUQ[k]:$('#fu').value.trim();if(k==='more'&&job.kind==='scout')return run('rivals','scout','Find different competitors from these: '+(d&&d.competitors||[]).map(x=>x.name).join(', ')+'. Look further afield or at similar businesses.');
+    if(k==='more'&&job.kind==='videos')return run('content','videos','Make 3 completely different videos from these: '+(d&&d.videos||[]).map(x=>x.title).join(', '));
+    if(!ask)return $('#fu').focus();run(job.crew,job.tool,'',{prev:(job.body||JSON.stringify(job.data||{})).slice(0,4000),ask},job)};
+  $('#fus').onclick=()=>send();B.querySelectorAll('.card .opts button').forEach(b=>b.onclick=()=>send(b.dataset.k));B.scrollTop=job.thread.length?B.scrollHeight:0}
+$('#px').onclick=()=>$('#panel').classList.remove('open');
+const tk=q=>'https://www.tiktok.com/search?q='+encodeURIComponent(q),ig=q=>'https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(q);
+const searchTags=a=>(a||[]).length?'<div class="tags">'+a.map(q=>`<a href="${tk(q)}" target="_blank" rel="noopener">TikTok: ${esc(q)}</a><a href="${ig(q)}" target="_blank" rel="noopener">Instagram</a>`).join('')+'</div>':'';
+const safe=u=>/^https?:\/\//.test(u||'')?esc(u):'';
+function viewScout(d){let h=d.note?`<p style="opacity:.8">${esc(d.note)}</p>`:'';
+  (d.competitors||[]).forEach(c=>{h+=`<div class="card"><span class="k ${esc(c.kind)}">${esc(c.kind==='uk'?'UK':c.kind==='similar'?'Similar':'Local')}</span>${c.platform?`<span class="k">${esc(c.platform)}</span>`:''}<h3>${esc(c.name)}</h3><div style="font-size:12.5px;opacity:.75">${esc(c.where||'')}${c.numbers?' · '+esc(c.numbers):''}</div>
+   <p>${esc(c.doing||'')}</p><div class="row"><b>Borrow</b><span>${esc(c.steal||'')}</span></div><div class="row"><b>Your version</b><span>${esc(c.adapt||'')}</span></div>${safe(c.link)?`<a class="go" href="${safe(c.link)}" target="_blank" rel="noopener nofollow">Open their page</a>`:''}</div>`});
+  if(!(d.competitors||[]).length)h+='<div class="card">I couldn\'t find clear competitors online this time. Try "Find more competitors" below.</div>';
+  if(d.pattern)h+=`<div class="card hi"><h3>What the strongest ones do</h3><p>${esc(d.pattern)}</p></div>`;
+  if(d.move)h+=`<div class="card hi"><h3>Your move this week</h3><p>${esc(d.move)}</p><button class="btn" type="button" data-run="content|videos|${esc('Start with this move from the competitor scan: '+d.move)}">Plan it with the Content maker</button></div>`;
+  if((d.searches||[]).length)h+=`<div class="card"><h3>See more like them</h3>${searchTags(d.searches)}</div>`;return h}
+const GR=[['#ff2e88','#6a1b9a'],['#2ef2ff','#1f3554'],['#FFD43B','#d9531e'],['#7ee36a','#1b5e20'],['#b892ff','#311b92']];
+function viewVideos(d){let h='';(d.videos||[]).forEach((v,i)=>{const g=GR[i%GR.length],script=[v.title,'Hook: '+v.hook,...(v.scenes||[]).map(s=>`${s.secs}s: ${s.shot}. Say: ${s.say}. On screen: ${s.text}`),'Caption: '+v.caption,(v.hashtags||[]).join(' ')].join('\n');
+  h+=`<div class="card"><span class="k">Video ${i+1}</span>${v.kind?`<span class="k">${esc(v.kind)}</span>`:''}<h3>${esc(v.title)}</h3><p style="opacity:.85">${esc(v.why||'')}</p><div class="row"><b>Post</b><span>${esc(v.best_time||'')}</span></div><div class="row"><b>Hook</b><span>${esc(v.hook||'')}</span></div>
+   <div class="strip">${(v.scenes||[]).map(s=>`<div class="frame"><div class="scr" style="--c1:${g[0]};--c2:${g[1]}"><span class="t">${esc(s.secs)}s</span>${esc(s.text||'')}</div><small><i>Film:</i> ${esc(s.shot)}</small><small><i>Say:</i> ${esc(s.say)}</small></div>`).join('')}</div>
+   <div class="row"><b>Caption</b><span>${esc(v.caption||'')}</span></div><div class="tags">${(v.hashtags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   ${v.example&&safe(v.example.link)?`<div class="card hi" style="margin:10px 0 4px"><b>A real example</b><p style="font-size:13px">${esc(v.example.what||'')}</p><a class="go" href="${safe(v.example.link)}" target="_blank" rel="noopener nofollow">Watch it</a></div>`:''}
+   ${searchTags(v.search)}<div class="row" style="margin-top:8px"><b>Make it yours</b><span>${esc(v.make_it_yours||'')}</span></div><div class="row"><b>Pro tip</b><span>${esc(v.protip||'')}</span></div>
+   <button class="btn ghost" type="button" data-copy="${esc(script)}">Copy script</button></div>`});
+  if(d.post_order)h+=`<div class="card hi"><h3>Post them in this order</h3><p>${esc(d.post_order)}</p></div>`;return h}
+function viewTrends(d){let h=d.general?'<p style="opacity:.8">This week\'s trend list isn\'t in yet, so these are formats working for your trade right now.</p>':'';
+  (d.trends||[]).forEach((t,i)=>{h+=`<div class="card"><span class="k">Trend ${i+1}</span><h3>${esc(t.name)}</h3><p>${esc(t.what)}</p><div class="row"><b>Why you</b><span>${esc(t.fit)}</span></div><div class="row"><b>Your version</b><span>${esc(t.your_version)}</span></div>${t.caption?`<div class="row"><b>Caption</b><span>${esc(t.caption)}</span></div>`:''}<div class="row"><b>Sound</b><span>${esc(t.sound||'')}</span></div>${searchTags(t.search)}</div>`});
+  if(d.do_first)h+=`<div class="card hi"><h3>Film this one today</h3><p>${esc(d.do_first)}</p></div>`;if(d.skipped)h+=`<p style="opacity:.7;font-size:13px">${esc(d.skipped)}</p>`;return h}
+function md(t){const L=esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow">$1</a>').split('\n');let out='',ul=false;L.forEach(l=>{const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);if(m){if(!ul){out+='<ul>';ul=true}out+='<li>'+m[1]+'</li>'}else{if(ul){out+='</ul>';ul=false}const s=l.trim();if(s){const hd=/^[A-Z][^.!?]{1,52}:?$/.test(s)&&s.split(' ').length<9;out+=hd?'<h3 style="margin:12px 0 4px;font-size:14px;color:#FFD43B">'+s+'</h3>':'<p>'+s+'</p>'}}});return out+(ul?'</ul>':'')}
+
+// ---------- moving about: tap to walk, three views ----------
+let target=null,arrive=null,yaw=Math.PI,pitch=-.08;
+function walkTo(pos,stop,then){const p=Array.isArray(pos)?{x:pos[0],z:pos[2]}:pos;const dx=p.x-me.g.position.x,dz=p.z-me.g.position.z,D=Math.hypot(dx,dz);
+  if(D<=stop+.3){if(D>.01)me.g.rotation.y=Math.atan2(dx,dz);then&&then();return}target={x:p.x-dx/D*stop,z:p.z-dz/D*stop};arrive=then||null}
+function setView(v){view=v;document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(me.model)me.model.visible=v!=='first';me.ring.visible=v!=='first';
+  ctl.enabled=v!=='first';const t=me.g.position.clone().add(new THREE.Vector3(0,2.2,0));ctl.target.copy(t);
+  if(v==='third'){const ry=me.g.rotation.y,back=new THREE.Vector3(-Math.sin(ry)*5,0,(Math.cos(ry)>=0?-1:1)*12);cam.position.copy(t).add(back).add(new THREE.Vector3(0,5,0));ctl.minPolarAngle=0;ctl.maxPolarAngle=1.42;ctl.minDistance=4;ctl.maxDistance=60}
+  if(v==='top'){cam.position.copy(t).add(new THREE.Vector3(0,44,6));ctl.minPolarAngle=0;ctl.maxPolarAngle=.6;ctl.maxDistance=120}
+  if(v==='first'){yaw=me.g.rotation.y;pitch=-.05}}
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null,lastX=0,lastY=0;
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];lastX=e.clientX;lastY=e.clientY;music.wake()});
+R.domElement.addEventListener('pointermove',e=>{if(view==='first'&&down&&e.buttons){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-1.1,Math.min(.9,pitch-(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY}});
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7){down=null;return}down=null;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);
+  const h=ray.intersectObjects(picks,false)[0];if(!h){hush();return}const u=h.object.userData;
+  if(u.crew)return meet(u.crew);if(u.laura)return lauraHi();if(u.shop)return openGrow();if(u.me){say(me,'<b>This is you</b>Tap the street to walk. Switch views at the top.');setTimeout(()=>{if(bubAt===me)hush()},2500);return}
+  if(u.ground){hush();const x=Math.max(-HALF+.8,Math.min(HALF-.8,h.point.x)),z=Math.max(-LEN/2+3,Math.min(LEN/2-3,h.point.z));target={x,z};arrive=null;mk.position.set(x,.04,z);mk.visible=true}});
+const mk=new THREE.Mesh(new THREE.RingGeometry(.3,.5,24),glow('#FFD43B'));mk.rotation.x=-Math.PI/2;mk.visible=false;scene.add(mk);
+const keys={};addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys[k]=1;if(k!=='shift')target=null;e.preventDefault()}if(k==='1')setView('first');if(k==='2')setView('third');if(k==='3')setView('top');if(k==='escape'){hush();$('#panel').classList.remove('open')}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function stepMe(dt){let mv=null,run2=false;
+  if(keys.w||keys.s||keys.a||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright){const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3(-f.z,0,f.x),d=new THREE.Vector3();if(keys.w||keys.arrowup)d.add(f);if(keys.s||keys.arrowdown)d.sub(f);if(keys.d||keys.arrowright)d.add(r);if(keys.a||keys.arrowleft)d.sub(r);run2=!!keys.shift;if(d.lengthSq())mv=d.normalize().multiplyScalar((run2?9:5)*dt)}
+  else if(target){const dx=target.x-me.g.position.x,dz=target.z-me.g.position.z,D=Math.hypot(dx,dz);run2=D>12;if(D<.2){target=null;mk.visible=false;if(arrive){const f=arrive;arrive=null;f()}}else{const s=(run2?9:5)*dt;mv=new THREE.Vector3(dx/D*Math.min(s,D),0,dz/D*Math.min(s,D))}}
+  if(mv){const old=me.g.position.clone();me.g.position.x=Math.max(-HALF+.6,Math.min(HALF-.6,me.g.position.x+mv.x));me.g.position.z=Math.max(-LEN/2+2,Math.min(LEN/2-2,me.g.position.z+mv.z));me.g.rotation.y=Math.atan2(mv.x,mv.z);if(view==='first')yaw=me.g.rotation.y;
+    play(me,run2?'Running':'Walking');if(view!=='first'){const d=me.g.position.clone().sub(old);ctl.target.add(d);cam.position.add(d)}}else play(me,'Idle')}
+
+// ---------- music: made live in the browser, a different mood each visit ----------
+const music=(()=>{let ac,master,on=false,style=0,timer,next=0,step=0,rainN=null,woke=false;const STY=[
+  {n:'Tokyo nights',bpm:84,scale:[62,63,67,69,70,74,75,79],wave:'triangle',pad:[50,57,62],dec:1.2},
+  {n:'Lo-fi café',bpm:76,chords:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],beat:1},
+  {n:'Arcade',bpm:128,scale:[60,64,67,72,76,79,84],beat:2,arp:1},
+  {n:'Afro sunshine',bpm:104,scale:[60,62,64,67,69,72,74,76],beat:3,kal:1},
+  {n:'Bossa evening',bpm:118,chords:[[50,54,57,61],[55,59,62,65],[52,55,59,62],[57,61,64,67]],beat:4}];
+  const f=m=>440*Math.pow(2,(m-69)/12);
+  function note(m,t,d,type,vol,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f(m);o.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
+  let nb=null;function noise(t,d,vol,hp){if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource();s.buffer=nb;const fl=ac.createBiquadFilter();fl.type='highpass';fl.frequency.value=hp;const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(master);s.start(t);s.stop(t+d+.05)}
+  function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(master);o.start(t);o.stop(t+.3)}
+  function tick(){const S=STY[style],sp=60/S.bpm/2;while(next<ac.currentTime+.25){const t=next,s=step%16,bar=Math.floor(step/16);
+    if(S.pad){if(hash(step,style)>.55)note(S.scale[Math.floor(hash(step,7)*S.scale.length)]+12,t,S.dec,'triangle',.07);if(s===0)S.pad.forEach(m=>note(m,t,sp*16,'sine',.025,hash(m,1)*8))}
+    if(S.arp){note(S.scale[(step*3+bar)%S.scale.length],t,.12,'square',.025);if(s%4===0)note(S.scale[bar%3]-24,t,.3,'triangle',.06)}
+    if(S.kal){if([0,3,6,8,11,14].includes(s))note(S.scale[(s+bar*2)%S.scale.length]+12,t,.5,'sine',.07);if(s%8===0)note(S.scale[bar%4]-12,t,.4,'sine',.08)}
+    if(S.chords){const ch=S.chords[bar%4];if(S.beat===1&&(s===0||s===10))ch.forEach((m,i)=>note(m,t+i*.02,1.6,'sine',.04,i*4));if(S.beat===4&&[0,3,6,10,12].includes(s))ch.forEach(m=>note(m,t,.35,'triangle',.03));if(s===0||s===8)note(ch[0]-12,t,.5,'sine',.07)}
+    if(S.beat===1){if(s===0||s===10)kick(t,.25);if(s%4===2)noise(t,.05,.04,6000);if(s===8)noise(t,.15,.06,1800)}
+    if(S.beat===2){if(s%4===0)kick(t,.3);if(s%4===2)noise(t,.03,.05,8000)}
+    if(S.beat===3){if(s%4===0)kick(t,.28);noise(t,.04,s%2?.02:.035,7000);if(s===6||s===14)noise(t,.08,.05,2500)}
+    if(S.beat===4){if(s===0||s===11)kick(t,.18);if(s%2===0)noise(t,.03,.025,7000)}
+    next+=sp;step++}}
+  function start(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.6;const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination)}ac.resume();on=true;next=ac.currentTime+.05;clearInterval(timer);timer=setInterval(tick,80);$('#mus').textContent='♪ '+STY[style].n;$('#mus').setAttribute('aria-pressed','true');rain(!!PRESETS[wx].rain)}
+  function stop(){on=false;clearInterval(timer);if(rainN){rainN.stop();rainN=null}if(ac)ac.suspend();$('#mus').textContent='Music off';$('#mus').setAttribute('aria-pressed','false')}
+  function rain(r){if(!ac)return;if(r&&!rainN){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;rainN=ac.createBufferSource();rainN.buffer=b;rainN.loop=true;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=.4;const g=ac.createGain();g.gain.value=.08;rainN.connect(fl).connect(g).connect(master);rainN.start()}if(!r&&rainN){rainN.stop();rainN=null}}
+  style=Math.floor(Math.random()*STY.length);
+  return{get on(){return on},rain,wake(){if(!woke&&!reduce&&store.get('music')!==false){woke=true;start()}},toggle(){woke=true;if(!on){start();store.set('music',true)}else{const nx=style+1;if(nx>=STY.length){style=0;stop();store.set('music',false)}else{style=nx;step=0;$('#mus').textContent='♪ '+STY[style].n}}}}})();
+$('#mus').onclick=()=>music.toggle();
+$('#wx').onclick=()=>setWx(PK[(PK.indexOf(wx)+1)%PK.length]);
+
+// ---------- your shop grows ----------
+let started=store.get('start');if(!started){started=Date.now();store.set('start',started)}
+const realWeeks=Math.min(16,Math.floor((Date.now()-started)/6048e5));
+function growLabel(w){const mo=Math.floor(w/4);return w===0?'Week 1: your shop opens':mo?`Month ${mo}: ${['','two storeys and a rooftop sign','three storeys and planters out front','flagship: gold trim, a flag and a spotlight','four storeys on the high street'][Math.min(4,mo)]}`:`Week ${w+1}: ${['','hanging baskets','an awning','a neon OPEN sign'][w]}`}
+function openGrow(){$('#grow').classList.add('open');$('#gr').value=shopWeeks;$('#grl').textContent=growLabel(shopWeeks);hush();flyShop()}
+$('#gr').oninput=e=>{buildShop(+e.target.value);$('#grl').textContent=growLabel(+e.target.value)};$('#grx').onclick=()=>{$('#grow').classList.remove('open');buildShop(realWeeks);setView(view==='first'?'third':view)};$('#shopc').onclick=openGrow;
+function flyShop(){if(view==='first')setView('third');ctl.target.set(HALF,5,0);cam.position.set(-5,10,-12)}
+
+// ---------- dock ----------
+CREW.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.style.setProperty('--c',c.col);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.icon}"/></svg>${esc(c.n)}`;b.onclick=()=>{music.wake();meet(c.id)};$('#dock').appendChild(b)});
+{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#FFD43B');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V8a5 5 0 0 1 5-5zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>Laura (AI)';b.onclick=()=>{music.wake();lauraHi()};$('#dock').appendChild(b)}
+
+// ---------- loop ----------
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
-const clock=new THREE.Clock(),v=new THREE.Vector3();
-(function loop(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;mixers.forEach(m=>m.update(dt));if(water)water.material.uniforms.time.value=t*.5;halo.position.y=5+Math.sin(t*2)*.08;
-  birds.forEach(b=>{const a=t*.3+b.ph;b.g.position.set(Math.cos(a)*b.r,b.h,Math.sin(a)*b.r);b.g.rotation.y=-a;const f=Math.sin(t*9+b.ph)*.6;b.w[0].rotation.z=f;b.w[1].rotation.z=-f});clouds.forEach((c,i)=>{c.position.x+=dt*(2+i%3);if(c.position.x>200)c.position.x=-200});
-  if(fly){const k=Math.min(1,(performance.now()-fly.t0)/fly.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;ctl.target.lerpVectors(fly.sT,fly.eT,e);cam.position.lerpVectors(fly.sC,fly.eC,e);if(k>=1)fly=null}
-  ctl.update();R.render(scene,cam);
-  if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=5.6;p.project(cam);bub.style.left=((p.x+1)/2*innerWidth)+'px';bub.style.top=Math.max(bub.offsetHeight+70,(1-p.y)/2*innerHeight)+'px'}
+buildShop(realWeeks);setWx(wx);setView('third');
+const clock=new THREE.Clock(),v=new THREE.Vector3(),sunOff=new THREE.Vector3();
+(function loop(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;mixers.forEach(m=>m.update(dt));stepMe(dt);halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
+  walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
+  if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
+  sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));
+  if(view==='first'){cam.position.copy(me.g.position).add(v.set(0,3.3,0));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw+Math.PI,0)}else{ctl.update();if(cam.position.y<16){const lim=HALF+1.5;if(Math.abs(cam.position.x)>lim)cam.position.x=Math.sign(cam.position.x)*lim}if(cam.position.y<1.2)cam.position.y=1.2}
+  R.render(scene,cam);
+  if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max(bub.offsetHeight+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}
   requestAnimationFrame(loop)})();
-setTimeout(lauraHi,1500);
-window.proTest={job,CREW,setBiz:b=>{biz=b;paintSign(b.n)}};
+// first visit: Laura greets you; returning: your crew is ready
+setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Welcome back, ${esc(biz.name)}. Tap anyone in your crew to put them to work.`)}else onboard()},1200);
+window.proTest={run,setBiz:b=>{biz=b;store.set('biz',b);paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>
 <script src="/js/laura.js?v=6371ac5e" defer></script>

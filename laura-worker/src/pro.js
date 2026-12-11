@@ -274,7 +274,9 @@ function pickTypes(lastBody) {
   while (picks.length < 5 && pool.length) picks.push(pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]);
   return picks;
 }
-const VISITOR_LIMIT = 5; // 5 free jobs per visitor in total, then they pay (Isreal, 11 Dec 2026, 03:04: everyone can try it, no 7-day trial).
+// TESTING: every cap is off (Isreal, 11 Dec 2026, 16:18: "we're still in the testing phase... remove any cap"). At launch: VISITOR_LIMIT back to 5 and TEST_PHASE to false.
+const TEST_PHASE = true;
+const VISITOR_LIMIT = TEST_PHASE ? 0 : 5; // 5 free jobs per visitor in total, then they pay (Isreal, 11 Dec 2026, 03:04: everyone can try it, no 7-day trial).
 const FRESH_KINDS = ["posts", "trends", "video", "caption", "google", "offer", "seasonal", "plan", "winback", "ads", "campaign", "reviews", "hooks", "carousel", "strategy", "creative", "school"];
 const TREND_KINDS = ["posts", "trends", "video", "plan", "seasonal", "checkin", "campaign"];
 const TREND_DAYS = 3;
@@ -565,7 +567,7 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const kind = jobs.includes(b.tool) ? b.tool : jobs[0];
     const clip = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
     const pr = b.profile || b;
-    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120), offer: clip(pr.offer, 600), customer: clip(pr.customer, 400), website: clip(pr.link || pr.website, 300), different: clip(pr.different, 400), book: clip(pr.book, 300), tone: clip(pr.tone, 200), voice: clip(pr.voice, 1200), avoid: clip(pr.avoid, 300), kind: pr.kind === "creator" ? "creator" : "" };
+    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120), offer: clip(pr.offer, 600), customer: clip(pr.customer, 400), website: clip(pr.link || pr.website, 300), different: clip(pr.different, 400), book: clip(pr.book, 300), tone: clip(pr.tone, 200), voice: clip(pr.voice, 1200), avoid: clip(pr.avoid, 300), brands: clip(pr.brands, 300), kind: pr.kind === "creator" ? "creator" : "" };
     // The owner's own results (Isreal, 11 Dec 2026: close the gaps the competitors leave). Logged on their device after they post.
     const wins = Array.isArray(pr.wins) ? pr.wins.slice(-12).map((w) => w && typeof w === 'object' ? `${clip(w.d, 12)} ${clip(w.label, 60)}${w.what ? ' (' + clip(w.what, 90) + ')' : ''}: ${['views', 'likes', 'cust'].filter((k) => w[k] !== '' && w[k] != null).map((k) => ({ views: 'views', likes: 'likes or comments', cust: 'customers or enquiries' })[k] + ' ' + clip(String(w[k]), 12)).join(', ')}${w.note ? '. Owner says: ' + clip(w.note, 160) : ''}` : '').filter(Boolean).join('\n') : '';
     const facts = { found: clip(pr.found, 500), address: clip(pr.address, 200), rivals: clip(pr.rivals, 1500) };
@@ -593,12 +595,12 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
     const chat = kind === "ask" || Boolean(b.followup); // talking to Laura or a crew member about a result doesn't use up a free job
     const nFree = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = 'free' AND who = ?", w)) || {}).n || 0;
-    if (owner) { if ((await n(who)) >= 60) return reply({ error: "That's 60 owner test jobs today, the cap that protects Laura's AI credit (11 Dec 2026: testing used the whole credit in a day). It resets at midnight.", limit: true }, 429); }
+    if (owner) { if (!TEST_PHASE && (await n(who)) >= 60) return reply({ error: "That's 60 owner test jobs today, the cap that protects Laura's AI credit (11 Dec 2026: testing used the whole credit in a day). It resets at midnight.", limit: true }, 429); }
     // Per-visitor limit is OFF until launch (Isreal, 11 Dec 2026, 01:26: "don't even put that setting there yet until we make it live").
     // At launch set VISITOR_LIMIT back to 5. The 200-a-day total below stays on as the safety net for the AI credit.
-    else if (chat && (await n(who + ":chat")) >= 30) return reply({ error: "That's a lot of questions for today. Laura will be back tomorrow.", limit: true }, 429);
+    else if (!TEST_PHASE && chat && (await n(who + ":chat")) >= 30) return reply({ error: "That's a lot of questions for today. Laura will be back tomorrow.", limit: true }, 429);
     else if (VISITOR_LIMIT && !chat && (await nFree(who)) >= VISITOR_LIMIT) return reply({ error: `That's your ${VISITOR_LIMIT} free jobs used. To keep your crew working, join Laura Pro: £39 a month, no set-up fee, cancel any time.`, limit: true, paywall: true }, 429);
-    if (!owner && (await n("try:all")) >= 120) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
+    if (!TEST_PHASE && !owner && (await n("try:all")) >= 120) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
     const wantsTrends = kind === "trendcards" || kind === "videos";
     const trends = wantsTrends ? (await refreshTrends(env, { claude }).catch(() => null)) || (await latestTrends(env).catch(() => null)) : null;
@@ -704,7 +706,7 @@ Research like the sharpest marketing manager in this exact trade. Use web search
         await env.DB.prepare("INSERT INTO spy_cache (acct, data, t, prev, prev_t) VALUES (?, ?, ?, NULL, NULL) ON CONFLICT(acct) DO UPDATE SET prev = spy_cache.data, prev_t = spy_cache.t, data = excluded.data, t = excluded.t").bind(spyKey, JSON.stringify(data), Date.now()).run();
       } catch (e) { console.log("spy cache", String(e && e.message || e).slice(0, 80)); }
     }
-    { const tot = (await n("try:all")) + (await n("try:owner")); if (tot === 40 || tot === 80) await emailIsreal(env, `Laura Pro: ${tot} jobs today`, `Laura Pro has run ${tot} jobs today. That uses AI credit fast (about 20p a research job). Check the balance at platform.claude.com and top up or turn on auto-reload if needed.`).catch(() => {}); }
+    { const tot = (await n("try:all")) + (await n("try:owner")); if (tot === 40 || tot === 80 || (tot > 80 && tot % 50 === 0)) await emailIsreal(env, `Laura Pro: ${tot} jobs today`, `Laura Pro has run ${tot} jobs today. That uses AI credit fast (about 20p a research job). Check the balance at platform.claude.com and top up or turn on auto-reload if needed.`).catch(() => {}); }
     env.DB.prepare("INSERT INTO job_log (at, who, kind, searches, ms, owner, chars) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), String(who || "").slice(0, 40), kind, nSearch, Date.now() - jobT0, owner ? 1 : 0, (text || JSON.stringify(data || "")).length).run().catch(() => {});
     return reply({ kind, data, body: text || null, left: owner ? null : Math.max(0, VISITOR_LIMIT - (await nFree(who))) });
   }

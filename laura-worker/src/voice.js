@@ -66,6 +66,16 @@ async function makeAudio(env, key, text) {
   return audio;
 }
 
+// Make a line's audio ahead of time (calls: while the filler plays), so Twilio finds it ready.
+export async function warmVoice(env, t) {
+  if (!env.ELEVENLABS_API_KEY || !env.DB) return;
+  const text = speakable(String(t || ""));
+  if (!text) return;
+  const key = await ttsKey(env, text);
+  const row = await env.DB.prepare("SELECT length(audio) AS n FROM tts_cache WHERE key = ?").bind(key).first().catch(() => null);
+  if (!row || !row.n) await makeAudio(env, key, text);
+}
+
 export async function lauraVoice(env, origin, res) {
   if (!env.ELEVENLABS_API_KEY || !env.DB || !(res instanceof Response)) return res;
   if (!(res.headers.get("content-type") || "").includes("xml")) return res;

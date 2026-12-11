@@ -9,7 +9,7 @@
 // Secrets (Cloudflare only): TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, LAURA_NUMBER, ISREAL_MOBILE.
 
 import { todoEmail } from "./checkin.js";
-import { say, LANG, wantsRepeat } from "./voice.js";
+import { say, LANG, wantsRepeat, warmVoice } from "./voice.js";
 
 const OWNER = "clairson.uk@gmail.com";
 const MAX_CALLS_PER_DAY = 20; // Isreal, 10 Dec 2026 16:45: "increase it to 20"
@@ -97,6 +97,8 @@ export async function handleCallEmail(message, env, ctx, emailIsreal) {
   if (from !== OWNER || !dkimOk) { console.log("call email refused", from); return; }
   const subject = decodeSubject(message.headers.get("Subject"));
   if (await todoEmail(env, subject)) return;
+  // "BRIEF: Studio: filming the agent videos today" keeps Laura's picture of each chat fresh (11 Dec 2026).
+  { const m = subject.match(/^BRIEF\s*:\s*(HQ|Studio|Growth|Clients)\s*:\s*(.+)$/i); if (m && env.DB) { await env.DB.prepare("INSERT INTO team_brief (chat, status, at) VALUES (?, ?, ?) ON CONFLICT(chat) DO UPDATE SET status = excluded.status, at = excluded.at").bind(m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), m[2].slice(0, 600), new Date().toISOString()).run().catch(() => {}); return; } }
   await requestCall(env, subject, emailIsreal);
 }
 
@@ -155,10 +157,25 @@ When he tells you a fact, a decision or a preference worth remembering (how he l
 Reply ONLY with JSON, nothing else: {"say": "what you say next", "send": [{"chat": "HQ|Studio|Growth|Clients", "job": "the full instruction, written as a clear prompt for that chat"}], "learn": [], "end": false}
 "send" is empty unless he just confirmed a job. Set "end" true only when he's finished.`;
 
-async function lauraNotes(env) {
-  const r = await env.DB.prepare("SELECT at, note FROM laura_notes ORDER BY id DESC LIMIT 25").all().catch(() => null);
-  const rows = (r && r.results) || [];
-  return rows.length ? "\nThings Isreal told you on earlier calls (newest first; use them, don't recite them):\n" + rows.map((x) => `- ${x.at.slice(0, 10)}: ${x.note}`).join("\n") : "";
+// Laura's memory of the whole team (Isreal, 11 Dec 2026: "a memory of all the chats behind her"): what he told her
+// before, what each chat is doing now, his open to-dos, and the jobs from recent calls. Built once per call and cached.
+async function lauraNotes(env, id) {
+  if (id) { const c = await env.DB.prepare("SELECT brief FROM calls WHERE id = ?").bind(id).first().catch(() => null); if (c && c.brief) return c.brief; }
+  const q = async (sql, ...b) => (((await env.DB.prepare(sql).bind(...b).all().catch(() => null)) || {}).results || []);
+  const [notes, team, todos, past] = await Promise.all([
+    q("SELECT at, note FROM laura_notes ORDER BY id DESC LIMIT 25"),
+    q("SELECT chat, status, at FROM team_brief ORDER BY at DESC"),
+    q("SELECT item FROM todos WHERE done_at IS NULL ORDER BY id LIMIT 12"),
+    q("SELECT answer FROM calls WHERE answer IS NOT NULL AND answer != '' ORDER BY at DESC LIMIT 6"),
+  ]);
+  let b = "";
+  if (notes.length) b += "\nThings Isreal told you on earlier calls (newest first; use them, don't recite them):\n" + notes.map((x) => `- ${String(x.at).slice(0, 10)}: ${x.note}`).join("\n");
+  if (team.length) b += "\nWhat each chat is working on (latest first):\n" + team.map((x) => `- ${x.chat} (${String(x.at).slice(0, 16).replace("T", " ")}): ${x.status}`).join("\n");
+  if (todos.length) b += "\nIsreal's open to-dos:\n" + todos.map((x) => `- ${x.item}`).join("\n");
+  if (past.length) b += "\nJobs and answers from recent calls:\n" + past.map((x) => `- ${String(x.answer).slice(0, 220)}`).join("\n");
+  if (b) b += "\nUse all this to understand him quickly and answer straight away. If he asks what a chat is doing, answer from it and say when it was last updated.";
+  if (id) await env.DB.prepare("UPDATE calls SET brief = ? WHERE id = ?").bind(b, id).run().catch(() => {});
+  return b;
 }
 
 export async function handleTwilio(request, env, emailIsreal, claude, ctx) {
@@ -174,12 +191,13 @@ export async function handleTwilio(request, env, emailIsreal, claude, ctx) {
   if (url.pathname === "/twilio/answer") {
     // A real conversation (Isreal, 10 Dec 2026: "the same way I'm speaking to you right now").
     const heard = String(params.SpeechResult || "").trim().slice(0, 600);
+    const conf = Number(params.Confidence || 1); // low confidence: Laura checks the meaning instead of guessing
     const reply = new URL(request.url).searchParams.get("reply") === "1";
     const silent = !heard && !reply;
     const inbound = String(row.ask || "").startsWith("Isreal rang Laura");
     const talkRow = await env.DB.prepare("SELECT talk FROM calls WHERE id = ?").bind(id).first().catch(() => null);
     let turns = []; try { turns = JSON.parse((talkRow && talkRow.talk) || "[]"); } catch {}
-    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Pro, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
+    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Pro, Theo, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram, Facebook, YouTube, Wolverton, Milton Keynes, Kwaku, Stripe, ElevenLabs, Twilio, Cloudflare, GitHub, website, scout, trend spotter, content maker, deal hunter, MK Business Awards" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
       `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;k=${key}</Redirect>`;
     if (silent && !turns.length) return twiml(say("No problem, it's in your email too. Bye."));
     if (!silent && wantsRepeat(heard)) {
@@ -190,15 +208,17 @@ export async function handleTwilio(request, env, emailIsreal, claude, ctx) {
     // Fast turns (Isreal, 11 Dec 2026: "she went quiet for a very long time"): say a short "mm-hm" straight away while
     // Laura thinks in the background, then pick up her answer at /twilio/reply.
     if (!silent && claude && !reply && ctx) {
-      turns.push({ role: "user", content: heard });
+      turns.push({ role: "user", content: conf < 0.45 ? `${heard} [speech-to-text was unsure of this; if the meaning isn't clear, check it with him in a few words]` : heard });
       await env.DB.prepare("UPDATE calls SET talk = ?, pending = NULL WHERE id = ?").bind(JSON.stringify(turns), id).run().catch(() => {});
       ctx.waitUntil((async () => {
         let o;
         try {
-          const notes = await lauraNotes(env);
+          const notes = await lauraNotes(env, id);
           const r = await claude(env, { system: CALL_TALK(row.ask, inbound) + notes, messages: turns.map((t, i) => ({ role: t.role, content: i === 0 ? `[${inbound ? "He rang you. You said: Hi Isreal, it's Laura. What can I do for you?" : `You opened the call with: "${row.ask}". What do you want me to do?`}]\n${t.content}` : t.content })), maxTokens: 300, search: false, model: env.CALL_MODEL || "claude-haiku-5-5", timeoutMs: 9000 });
           o = { end: false, ...readJson(r.text) };
         } catch (e) { o = { say: "Sorry, I lost you for a second there. Say that again?", end: false, retry: true }; }
+        // Make her voice for the answer now, while the "mm-hm" plays, so there's no gap when it comes back (11 Dec 2026).
+        if (o && o.say) await Promise.race([warmVoice(env, o.say).catch(() => {}), new Promise((r) => setTimeout(r, 3500))]);
         await env.DB.prepare("UPDATE calls SET pending = ? WHERE id = ?").bind(JSON.stringify(o), id).run().catch(() => {});
       })());
       const FILL = ["Mm-hm.", "Okay.", "Right.", "Got you.", "Sure.", "Yeah.", "Mm, okay."];

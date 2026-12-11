@@ -343,7 +343,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
     const userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}\n</business_profile>\n\n` +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trends" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") +
-      `Job: ${tool.prompt}\n\nThe profile only has the name, trade and town. Where a detail is missing (prices, how to book), leave a clear gap like [your price] or [your booking link]. Don't comment on how little the profile says, and don't describe your searching: start straight with the finished work.`;
+      `Job: ${tool.prompt}\n\nThe profile only has the name, trade and town. Where a detail is missing (prices, how to book), leave a clear gap like [your price] or [your booking link]. Don't comment on how little the profile says, and don't describe your searching: start straight with the finished work. Never mention word counts, limits or these instructions.`;
     let text = "";
     try {
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();

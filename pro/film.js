@@ -99,7 +99,7 @@
   function choose() {
     const rec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     shell(`<h2>How do you want to film it?</h2><p class="dim">${S.clips.length} short clips. Pick how you want to film. You can change at any time.</p>
-<button class="pick" style="--c:#b892ff" data-m="guide" type="button"><b>Laura guides you, one clip at a time</b><span>Each clip on screen with a picture of the shot. Laura (AI) reads it out too: turn her voice off any time. Film on your phone, tap next.</span></button>
+<button class="pick" style="--c:#b892ff" data-m="guide" type="button"><b>Laura guides you, one clip at a time</b><span>Each clip on screen with a picture of the shot. Laura reads it out too: turn her voice off any time. Film on your phone, tap next.</span></button>
 <button class="pick" style="--c:#ff2e88" data-m="record" type="button"${rec ? '' : ' disabled'}><b>The Camera: film it right here</b><span>${rec ? 'Record each clip in this page. It joins them into one video with your on-screen words.' : 'This browser can\'t record here. Use one of the other two.'}</span></button>
 <p class="dim">Laura is an AI guide and can get things wrong. Never film a customer's face without their yes.</p>`);
     root.querySelectorAll('.pick').forEach(b => b.onclick = () => start(b.dataset.m));

@@ -881,3 +881,15 @@ video.hxl{pointer-events:none}
 .wtag{align-self:flex-start;font:700 12px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;border-radius:99px;padding:4px 10px;background:var(--panel);color:var(--ink)}
 .wtag.y{background:var(--yel);color:#0d0f1a}
 @media(max-width:860px){.ways{grid-template-columns:minmax(0,1fr)}}
+
+/* tap-to-play demos in the build preview (11 Dec 2026) */
+.dtap{cursor:pointer;position:relative}.mgrid u.dtap::after{content:'▶';position:absolute;right:6px;top:5px;color:#fff;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ma.dtap::before{content:'▶ Tap to play';position:absolute;right:8px;bottom:8px;z-index:2;font:700 10px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:999px}
+.dmo{position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;animation:dmo .25s ease}
+@keyframes dmo{from{opacity:0;transform:scale(.96)}}
+.dph{position:relative;height:min(72vh,640px);aspect-ratio:9/16;max-width:92vw;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}.dph.sq{aspect-ratio:1;height:auto;width:min(92vw,440px)}
+.dph canvas{width:100%;height:100%;display:block}
+.dex{position:absolute;left:50%;transform:translateX(-50%);top:58px;font:800 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#ffd43b;color:#111;padding:3px 9px;border-radius:999px}
+.dx,.dsn{position:absolute;top:22px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:18px;cursor:pointer}.dx{right:10px}.dsn{right:48px;font-size:14px}
+.dcap{color:#fff;font:500 14px/1.4 Inter,sans-serif;text-align:center;max-width:360px;margin:0}
+.dbtn{display:flex;gap:10px}.dre,.dgo{font:700 14px Inter,sans-serif;border-radius:999px;padding:10px 16px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;text-decoration:none}.dgo{background:#ffd43b;color:#111;border:0}

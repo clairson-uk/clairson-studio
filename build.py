@@ -80,9 +80,10 @@ def page(path, title, desc, body, cur="", robots=""):
 <script>try{{var t=localStorage.getItem("cl-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day");if(t=="night")document.documentElement.dataset.theme="night"}}catch(e){{}}</script>
 
 <link rel="icon" href="/img/brand/clairson-mark.svg" type="image/svg+xml"><link rel="icon" href="/img/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
 <link rel="stylesheet" href="/css/site.css?v={VER}">
+<link rel="stylesheet" href="/css/type.css?v=1">
 <link rel="stylesheet" href="/css/laura.css?v={LV}">
 </head>
 <body>

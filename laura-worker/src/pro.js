@@ -349,7 +349,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       for (let go = 0; go < 2 && text.length < 300; go++) {
         const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: kind === "trends" ? 3000 : 2200, search: Boolean(tool.search), searches: tool.searches || 2 });
-        text = clean(r.text).replace(/^(?:(?:I'll|I will|I have|I've|Let me|Now I|Good,|Okay,)[^\n]*?(?:\.|\n)\s*)+/i, "").trim();
+        text = clean(r.text).replace(/^(?:(?:(?:I'll|I will|I have|I've|Let me|Now I|Good,|Okay,)[^\n]*?|Here(?: is|'s) what I found[^\n]*?)(?:\.|:|\n)\s*)+/i, "").trim();
         if (text && r.sources && r.sources.length) text += "\n\nWhere Laura looked:\n" + r.sources.map((x) => "- " + x.url).join("\n");
       }
     } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute." }, 502); }

@@ -94,7 +94,7 @@ def page(path, title, desc, body, cur="", robots=""):
 <script src="/js/site.js?v={VER}" defer></script>
 <script src="/js/laura.js?v={LV}" defer></script>
 <script src="/js/laura3d.js?v={L3}" defer></script>
-<script src="/js/welcome.js?v=2" defer></script>
+<script src="/js/welcome.js?v=3" defer></script>
 </body>
 </html>
 '''
@@ -541,12 +541,11 @@ HV10 = f'''<section class="hx" data-scene data-step="0">
    <p class="mfoot"><a class="btn y" data-more href="/websites/"><span data-mlab>See how we do it</span> {AR}</a><small>A picture of what we build. Not a promise of results.</small></p>
   </div></div>
   <div class="hxpanel">
-   <h1>Type your business. <span class="hl">Watch it get found.</span></h1>
-   <form class="hxf" autocomplete="off"><input name="n" maxlength="30" placeholder="e.g. Jay's Barbers" aria-label="Your business name"><button class="btn y" type="submit">Build it {AR}</button></form>
-   <div class="hxbar"><i></i></div>
-   <div class="hxchips" role="group" aria-label="Or pick one to try"><span>Or try:</span><button type="button" data-pick="barber" data-pn="Your Barber Shop">Barber</button><button type="button" data-pick="cafe" data-pn="Your Café">Café</button><button type="button" data-pick="plumber" data-pn="Your Plumbing Co">Plumber</button><button type="button" data-pick="groomer" data-pn="Your Dog Groomers">Dog groomer</button><button type="button" data-pick="clothing" data-pn="Your Clothing Brand">Clothing brand</button><button type="button" data-pick="shop" data-pn="Your Gift Shop">Gift shop</button><button type="button" data-pick="florist" data-pn="Your Flower Shop">Florist</button><button type="button" data-pick="cleaner" data-pn="Your Cleaning Co">Cleaner</button><button type="button" data-pick="street" data-pn="Your Business">Anything else</button></div>
-   <div class="hxend"><p><b>That took 10 seconds.</b> The real one takes 10 working days. Tap anything that popped up to see how we do it.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Type your business again</button></div></div>
-   <small class="hxn0">A demo. Nothing you type is saved or sent.</small>
+   <div class="cwh"><h1>Welcome to <span class="hl">Clairson.</span></h1>
+   <p class="cwh-l">We help UK businesses get found and get customers.</p>
+   <div class="cwh-g"><a href="/websites/" style="--d:.15s"><i>🌐</i><b>Websites</b><small>Built and kept up to date</small></a><a href="/social-media/" style="--d:.3s"><i>🎬</i><b>Social media</b><small>Posts and short videos</small></a><a href="/ads/" style="--d:.45s"><i>📣</i><b>Ads</b><small>Facebook, Instagram, TikTok, Google</small></a><a href="/laura/" style="--d:.6s"><i>🤖</i><b>Laura Pro</b><small>Your AI crew, £39 a month</small></a></div>
+   <div class="cwh-b"><button class="btn y" type="button" data-cwfit>✨ Find what fits you</button><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div></div>
+   <div hidden aria-hidden="true">   <p>Type your business.</p>   <form class="hxf" autocomplete="off"><input name="n" maxlength="30" placeholder="e.g. Jay's Barbers" aria-label="Your business name"><button class="btn y" type="submit">Build it {AR}</button></form>   <div class="hxbar"><i></i></div>   <div class="hxchips" role="group" aria-label="Or pick one to try"><span>Or try:</span><button type="button" data-pick="barber" data-pn="Your Barber Shop">Barber</button><button type="button" data-pick="cafe" data-pn="Your Café">Café</button><button type="button" data-pick="plumber" data-pn="Your Plumbing Co">Plumber</button><button type="button" data-pick="groomer" data-pn="Your Dog Groomers">Dog groomer</button><button type="button" data-pick="clothing" data-pn="Your Clothing Brand">Clothing brand</button><button type="button" data-pick="shop" data-pn="Your Gift Shop">Gift shop</button><button type="button" data-pick="florist" data-pn="Your Flower Shop">Florist</button><button type="button" data-pick="cleaner" data-pn="Your Cleaning Co">Cleaner</button><button type="button" data-pick="street" data-pn="Your Business">Anything else</button></div>   <div class="hxend"><p><b>That took 10 seconds.</b> The real one takes 10 working days. Tap anything that popped up to see how we do it.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free 15-minute call {AR}</a><button class="btn o" type="button" data-again>Type your business again</button></div></div>   <small class="hxn0">A demo. Nothing you type is saved or sent.</small></div>
   </div>
  </div>
 </section>'''

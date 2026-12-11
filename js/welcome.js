@@ -24,6 +24,11 @@
   '#cw-chip{position:fixed;right:18px;bottom:92px;z-index:70;background:#0d1230;color:#fff;border:1px solid #FFD43B;border-radius:99px;padding:8px 14px;font:600 13.5px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3)}'+
   '@media (max-width:640px){#cw-in .cw-g{grid-template-columns:repeat(2,minmax(0,1fr))}#cw-p,#cw-chip{right:12px;bottom:84px}}'+
   '@media (prefers-reduced-motion:reduce){#cw-in .cw-s,#cw-in .cw-t{animation:none;opacity:1;transform:none}#cw-p{transition:none}}';
+  css+='.cwh h1{margin-bottom:6px}.cwh-l{margin:0 0 16px;opacity:.85;font-size:17px}.cwh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}'+
+  '.cwh-g a{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:inherit;text-decoration:none;opacity:0;transform:translateY(14px);animation:cwi .55s forwards;animation-delay:var(--d);transition:background .2s,border-color .2s}'+
+  '.cwh-g a:hover{background:rgba(255,212,59,.14);border-color:#FFD43B}.cwh-g i{font-style:normal;font-size:24px}.cwh-g b{font-size:16px}.cwh-g small{opacity:.72;font-size:12.5px;line-height:1.35}'+
+  '.cwh-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.cwh-b .btn{flex:1 1 auto;justify-content:center}'+
+  '@media (prefers-reduced-motion:reduce){.cwh-g a{animation:none;opacity:1;transform:none}}';
   var st=d.createElement('style');st.textContent=css;d.head.appendChild(st);
   var Q=[['What do you need most?',[['customers','More customers'],['website','A new or better website'],['social','Social media and videos'],['ads','Ads that bring people in'],['unsure','Not sure yet']]],
          ['Who should do the work?',[['diy','Me, with smart help'],['done','You, do it all for me'],['mix','A bit of both']]],
@@ -36,7 +41,7 @@
     call:['Start with a free call','15 minutes on Google Meet. We look at what you have and tell you honestly what fits: Laura Pro, Growth or something custom.',[CALL,'Book a free 15-minute call','y'],['/laura/','Or try Laura Pro free','l']]};
   var A=[],step=0,P=null;
   function hidePro(h){var e=d.getElementById('lpro');if(e)e.style.visibility=h?'hidden':''}
-  function chip(){var c=d.getElementById('cw-chip');if(c)return;c=d.createElement('button');c.id='cw-chip';c.type='button';c.textContent='✨ Find what fits you';c.onclick=function(){c.remove();A=[];step=0;open()};d.body.appendChild(c)}
+  function chip(){return;var c=d.getElementById('cw-chip');if(c)return;c=d.createElement('button');c.id='cw-chip';c.type='button';c.textContent='✨ Find what fits you';c.onclick=function(){c.remove();A=[];step=0;open()};d.body.appendChild(c)}
   function open(){if(!P){P=d.createElement('div');P.id='cw-p';P.setAttribute('role','dialog');P.setAttribute('aria-label','Find what fits you');d.body.appendChild(P)}draw();hidePro(true);requestAnimationFrame(function(){P.classList.add('cw-show')})}
   function close(){if(!P)return;P.classList.remove('cw-show');set('cw-closed',String(Date.now()));hidePro(false);setTimeout(function(){P&&P.remove();P=null;chip()},400)}
   function draw(){var head='<div class="cw-h"><span class="cw-av"></span><b>Laura</b><button class="cw-x" type="button" aria-label="Close">×</button></div>';
@@ -52,10 +57,8 @@
       '</div><p class="cw-s" style="animation-delay:3.2s;margin-top:26px;color:#FFD43B;opacity:1">Let’s find what fits you</p><span class="cw-bar"></span>';
     d.body.appendChild(o);var end=function(){if(!o.parentNode)return;o.classList.add('cw-out');setTimeout(function(){o.remove();done()},600)};
     o.querySelector('.cw-k').onclick=end;var t=setTimeout(end,7000);d.addEventListener('keydown',function e(ev){if(ev.key==='Escape'){clearTimeout(t);end();d.removeEventListener('keydown',e)}})}
-  function start(){var seen=get('cw-intro'),closed=+get('cw-closed')||0,fitDone=get('cw-fit');
-    if(!seen&&!reduce){set('cw-intro','1');intro(function(){setTimeout(open,400)});return}
-    set('cw-intro','1');
-    if(fitDone||Date.now()-closed<7*864e5){chip();return}
-    setTimeout(open,2500)}
+  window.cwOpen=function(){A=[];step=0;open()};
+  function start(){[].forEach.call(d.querySelectorAll('[data-cwfit]'),function(b){b.addEventListener('click',function(){window.cwOpen()})});
+    var seen=get('cw-intro');set('cw-intro','1');if(seen||get('cw-fit'))return;setTimeout(function(){if(!P)open()},4000)}
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start);else start();
 })();

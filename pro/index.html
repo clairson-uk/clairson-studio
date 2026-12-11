@@ -238,16 +238,17 @@ const pickOne=(box,fn)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>
 
 // onboarding: a few quick taps, then Laura researches straight away
 const TRADES=[['barber shop','Barber'],['independent café','Café'],['hair and beauty salon','Salon'],['cleaning company','Cleaner'],['takeaway','Takeaway'],['trades business (builder, plumber or electrician)','Trades'],['other','Other']];
-const GOALS=[['more new customers','More customers'],['fill quiet days','Fill quiet days'],['more Google reviews','More reviews'],['launch something new','Launching something'],['grow my social media presence','Grow my social presence']];
+const GOALS=[['more new customers','More customers'],['fill quiet days','Fill quiet days'],['more Google reviews','More reviews'],['launch something new','Launching something'],['grow my social media presence','Grow my social presence'],['other','Something else: tell us']];
 function onboard(){$('#panel').classList.remove('open');play(laura,'Wave',true);{const d={trade:'',goal:''};
   const box=card(`<h2>Set up your crew</h2><div class="sub">Hi, I'm Laura (AI). Tell me your business and your crew of five gets to work on it. Takes 30 seconds.</div>
    <input id="ob-n" maxlength="60" placeholder="Business name" autocomplete="organization"><div class="lbl">What you do</div>${opts(TRADES)}<input id="ob-t" maxlength="80" placeholder="Type it, e.g. dog groomer" hidden>
-   <input id="ob-w" maxlength="40" placeholder="Town, e.g. Wolverton" autocomplete="address-level2"><div class="lbl">What you want most</div>${opts(GOALS)}
+   <input id="ob-w" maxlength="40" placeholder="Town, e.g. Wolverton" autocomplete="address-level2"><div class="lbl">What you want most</div>${opts(GOALS)}<input id="ob-g" maxlength="160" placeholder="Tell us what you want, e.g. sell more gift vouchers" hidden>
    <button class="btn" id="ob-go" type="button">Find my business</button><em>Saved on this device only. Laura is an AI and can make mistakes.</em>`);
-  const [tb,gb]=box.querySelectorAll('.opts');pickOne(tb,k=>{d.trade=k;$('#ob-t').hidden=k!=='other';if(k==='other')$('#ob-t').focus()});pickOne(gb,k=>d.goal=k);
+  const [tb,gb]=box.querySelectorAll('.opts');pickOne(tb,k=>{d.trade=k;$('#ob-t').hidden=k!=='other';if(k==='other')$('#ob-t').focus()});pickOne(gb,k=>{d.goal=k;$('#ob-g').hidden=k!=='other';if(k==='other')$('#ob-g').focus()});
   $('#ob-go').onclick=()=>{const name=$('#ob-n').value.trim(),trade=d.trade&&d.trade!=='other'?d.trade:$('#ob-t').value.trim(),town=$('#ob-w').value.trim();
     if(!name){$('#ob-n').focus();return}if(!trade){$('#ob-t').hidden=false;$('#ob-t').focus();return}if(!town){$('#ob-w').focus();return}
-    confirmBiz({name,trade,town,goal:d.goal})};$('#ob-n').focus()}}
+    const goal=d.goal==='other'?$('#ob-g').value.trim():d.goal;if(d.goal==='other'&&!goal){$('#ob-g').focus();return}
+    confirmBiz({name,trade,town,goal})};$('#ob-n').focus()}}
 // before the crew works, the owner agrees which real business is theirs (or tells us it's new)
 function confirmBiz(b){card(`<h2>Finding ${esc(b.name)}</h2>Let me find ${esc(b.name)} online so the crew works on the real thing.<div class="work" style="margin-top:8px"><div class="dots"><i></i><i></i><i></i></div><span style="font-size:13px">Searching listings, websites and social pages</span></div>`);play(laura,'Yes');
   fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:'find',name:b.name,trade:b.trade,town:b.town})}).then(r=>r.json()).then(j=>{

@@ -802,39 +802,86 @@ export async function proWeekly(env, { claude, emailIsreal }) {
 }
 
 
-// Nightly quality test (Isreal, 11 Dec 2026): run the launch crew on 3 test businesses, score each result out of 10, email the scores.
+// Nightly quality test (Isreal, 11 Dec 2026): run the crew on test businesses, score each result out of 10, email the scores.
 // Nothing ships under 9: anything lower is flagged at the top of the email. Runs as the owner (no visitor limit), inside the owner cap.
+// Fixed 11 Dec 2026 (daily improver): the first 07:07 run sent no email at all. All 28 jobs ran inside one cron invocation, which
+// shares one budget (Workers Free: 50 subrequests and 10 ms CPU), so it died before the email. Now every run is its own invocation
+// through the SELF service binding, 12 runs a night rotate through every job (each job checked about every 4 days), and if
+// anything breaks the email still goes, saying what broke.
 const NIGHTLY_BIZ = [
   { name: "a gaming shop", trade: "independent video game and retro console shop", town: "Milton Keynes", goal: "more new customers" },
   { name: "a vegan bakery", trade: "vegan bakery and cake shop", town: "Leicester", goal: "grow my social media presence" },
   { name: "an escape room", trade: "escape room venue", town: "Coventry", goal: "fill quiet days" },
 ];
-export async function proNightlyTest(env, { claude, emailIsreal }) {
-  const key = env.LAURA_HOOK_KEY;
-  const call = (crew, tool, profile, story) => handlePro(new Request("https://laura.clairson-uk.workers.dev/pro/try", { method: "POST", headers: { "content-type": "application/json", origin: "https://www.clairson.co.uk", "x-nightly-test": key }, body: JSON.stringify({ story: story || "", crew, tool, profile }) }), env, { claude, emailIsreal }).then((r) => r.json()).catch((e) => ({ error: String(e) }));
+const NIGHTLY_STORY = { film: "Need a treat this weekend? Come and see us. We're open till 8.", hooks: "Our busiest weekend offer", caption: "A photo of our best-seller on the counter, morning light", likethis: "A TikTok where a shop owner shows the 10 seconds before opening, fast cuts, upbeat music", review: "A 2-star Google review: 'Slow service and the place was a bit messy.'", comments: "Someone commented: 'how much is it and do you deliver?'", enquiry: "A message: 'Hi, are you open Sunday and can I book for 6 people?'", ask: "What's the one thing I should do this week to get more customers?" };
+const NIGHTLY_FULL = [["rivals", "rivals"], ["rivals", "checkup"], ["content", "creative"], ["content", "film"], ["content", "school"], ["content", "posts"], ["content", "hooks"], ["content", "carousel"], ["content", "plan"], ["content", "caption"], ["trends", "trendcards"], ["trends", "likethis"], ["reviews", "reviews"], ["reviews", "review"], ["reviews", "comments"], ["reviews", "enquiry"], ["reviews", "winback"], ["ads", "ads"], ["ads", "offer"], ["ads", "campaign"], ["ads", "google"], ["laura", "ask"]];
+export function nightlyRuns(dayNum, perNight = 6) {
   const runs = [];
   for (const b of NIGHTLY_BIZ) for (const [crew, tool] of [["rivals", "scout"], ["content", "videos"]]) runs.push({ b, crew, tool });
-  // Full check (Isreal, 11 Dec 2026: "run everything... see what improvement can be added"): every other job, once, on one test business (rotates daily).
-  const B = NIGHTLY_BIZ[new Date().getUTCDate() % NIGHTLY_BIZ.length];
-  const STORY = { film: "Need a treat this weekend? Come and see us. We're open till 8.", hooks: "Our busiest weekend offer", caption: "A photo of our best-seller on the counter, morning light", likethis: "A TikTok where a shop owner shows the 10 seconds before opening, fast cuts, upbeat music", review: "A 2-star Google review: 'Slow service and the place was a bit messy.'", comments: "Someone commented: 'how much is it and do you deliver?'", enquiry: "A message: 'Hi, are you open Sunday and can I book for 6 people?'", ask: "What's the one thing I should do this week to get more customers?" };
-  for (const [crew, tool] of [["rivals", "rivals"], ["rivals", "checkup"], ["content", "creative"], ["content", "film"], ["content", "school"], ["content", "posts"], ["content", "hooks"], ["content", "carousel"], ["content", "plan"], ["content", "caption"], ["trends", "trendcards"], ["trends", "likethis"], ["reviews", "reviews"], ["reviews", "review"], ["reviews", "comments"], ["reviews", "enquiry"], ["reviews", "winback"], ["ads", "ads"], ["ads", "offer"], ["ads", "campaign"], ["ads", "google"], ["laura", "ask"]]) runs.push({ b: B, crew, tool, story: STORY[tool] || "", full: true });
-  await Promise.all(runs.map(async (r) => { const t0 = Date.now(); r.out = await call(r.crew, r.tool, r.b, r.story); r.secs = Math.round((Date.now() - t0) / 1000); }));
-  const judge = async (r) => {
-    if (r.out.error) return { score: 0, why: "Error: " + r.out.error };
+  const B = NIGHTLY_BIZ[dayNum % NIGHTLY_BIZ.length];
+  for (let i = 0; i < perNight; i++) { const [crew, tool] = NIGHTLY_FULL[(dayNum * perNight + i) % NIGHTLY_FULL.length]; runs.push({ b: B, crew, tool, story: NIGHTLY_STORY[tool] || "", full: true }); }
+  return runs;
+}
+// One run and its score, in its own invocation (called through env.SELF).
+export async function proNightlyOne(env, { claude, emailIsreal }, r) {
+  const key = env.LAURA_HOOK_KEY;
+  const t0 = Date.now();
+  r.out = await handlePro(new Request("https://laura.clairson-uk.workers.dev/pro/try", { method: "POST", headers: { "content-type": "application/json", origin: "https://www.clairson.co.uk", "x-nightly-test": key }, body: JSON.stringify({ story: r.story || "", crew: r.crew, tool: r.tool, profile: r.b }) }), env, { claude, emailIsreal }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+  const secs = Math.round((Date.now() - t0) / 1000);
+  let grade;
+  if (r.out.error) grade = { score: 0, why: "Error: " + r.out.error };
+  else {
     const work = JSON.stringify(r.out.data || r.out.body || "").slice(0, 9000);
-    if (r.full) { const msg2 = `You are a strict quality checker for Laura Pro, an AI marketing tool for small UK business owners. Job: "${r.tool}" for a ${r.b.trade} in ${r.b.town}${r.story ? ` (owner said: ${r.story})` : ""}. It came back as ${r.out.data ? "a visual card (structured data)" : "plain text"}.\nScore out of 10: is it specific to this trade and town, correct, honest (no invented numbers or reviews), easy for a busy owner to act on today, and free of leaked notes about searching or instructions? Plain text walls are worth less than visual, scannable results.\nReply with JSON only: {"score": 0-10, "why": "one line", "fix": "the single most useful improvement"}\n\n${work}`;
-      try { const j = await claude(env, { system: "You score work strictly and briefly.", messages: [{ role: "user", content: msg2 }], maxTokens: 300, search: false }); const m = String(j.text).match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : "{}"); } catch (e) { return { score: 0, why: "judge failed" }; } }
-    const msg = `You are a strict quality checker for Laura Pro, an AI marketing tool for small UK businesses. Score this ${r.tool === "scout" ? "competitor scan" : "3-video plan"} for a ${r.b.trade} in ${r.b.town} out of 10.
+    const msg = r.full ? `You are a strict quality checker for Laura Pro, an AI marketing tool for small UK business owners. Job: "${r.tool}" for a ${r.b.trade} in ${r.b.town}${r.story ? ` (owner said: ${r.story})` : ""}. It came back as ${r.out.data ? "a visual card (structured data)" : "plain text"}.\nScore out of 10: is it specific to this trade and town, correct, honest (no invented numbers or reviews), easy for a busy owner to act on today, and free of leaked notes about searching or instructions? Plain text walls are worth less than visual, scannable results.\nReply with JSON only: {"score": 0-10, "why": "one line", "fix": "the single most useful improvement"}\n\n${work}`
+      : `You are a strict quality checker for Laura Pro, an AI marketing tool for small UK businesses. Score this ${r.tool === "scout" ? "competitor scan" : "3-video plan"} for a ${r.b.trade} in ${r.b.town} out of 10.
 Check: are the competitors real, established and genuinely competing for the same customers (not wholesalers, directories or unrelated shops)? Do links look like each business's own pages? Is everything specific to this trade and town, not generic? Would an owner pay £39 a month for it? No made-up numbers, no notes about searching, British English.
 Reply with JSON only: {"score": 0-10, "why": "one line", "fix": "the single most important fix"}
 
 ${work}`;
-    try { const j = await claude(env, { system: "You score work strictly and briefly.", messages: [{ role: "user", content: msg }], maxTokens: 300, search: false }); const m = String(j.text).match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : "{}"); } catch (e) { return { score: 0, why: "Couldn't score: " + String(e).slice(0, 80) }; }
+    try { const j = await claude(env, { system: "You score work strictly and briefly.", messages: [{ role: "user", content: msg }], maxTokens: 300, search: false }); const m = String(j.text).match(/\{[\s\S]*\}/); grade = JSON.parse(m ? m[0] : "{}"); } catch (e) { grade = { score: 0, why: "Couldn't score: " + String(e).slice(0, 80) }; }
+  }
+  return { grade, secs, card: Boolean(r.out && r.out.data) };
+}
+async function runNightly(env, deps, runs, label) {
+  const key = env.LAURA_HOOK_KEY;
+  const exec = async (r) => {
+    try {
+      if (env.SELF) {
+        const res = await env.SELF.fetch("https://laura.clairson-uk.workers.dev/pro/nightly-one", { method: "POST", headers: { "content-type": "application/json", "x-nightly-test": key }, body: JSON.stringify({ b: r.b, crew: r.crew, tool: r.tool, story: r.story || "", full: Boolean(r.full) }) });
+        if (res.ok) Object.assign(r, await res.json()); else r.grade = { score: 0, why: `Test runner error ${res.status}` };
+      } else Object.assign(r, await proNightlyOne(env, deps, r));
+    } catch (e) { r.grade = { score: 0, why: "Test runner failed: " + String(e && e.message || e).slice(0, 100) }; }
+    r.grade = r.grade || { score: 0, why: "No score came back" }; r.secs = r.secs || 0;
   };
-  for (const r of runs) r.grade = await judge(r);
+  for (let i = 0; i < runs.length; i += 3) await Promise.all(runs.slice(i, i + 3).map(exec)); // 3 at a time keeps each night gentle
   const low = runs.filter((r) => (Number(r.grade.score) || 0) < 9).sort((a, b) => (Number(a.grade.score) || 0) - (Number(b.grade.score) || 0));
-  const line = (r) => `${r.grade.score || 0}/10  ${r.full ? r.crew + " / " + r.tool + (r.out && r.out.data ? " (card)" : " (text)") : r.tool === "scout" ? "Competitor scout" : "Content maker"}, ${r.b.trade}, ${r.b.town} (${r.secs}s): ${r.grade.why || ""}${r.grade.fix ? "\n        Fix: " + r.grade.fix : ""}`;
+  const line = (r) => `${r.grade.score || 0}/10  ${r.full ? r.crew + " / " + r.tool + (r.card ? " (card)" : " (text)") : r.tool === "scout" ? "Competitor scout" : "Content maker"}, ${r.b.trade}, ${r.b.town} (${r.secs}s): ${r.grade.why || ""}${r.grade.fix ? "\n        Fix: " + r.grade.fix : ""}`;
   const avg = (runs.reduce((a, r) => a + (Number(r.grade.score) || 0), 0) / runs.length).toFixed(1);
-  const subject = low.length ? `Laura Pro nightly test: ${low.length} of ${runs.length} under 9 (average ${avg})` : `Laura Pro nightly test: all ${runs.length} at 9 or above (average ${avg})`;
-  await emailIsreal(env, subject, `This morning's test of the Laura Pro launch crew (the Competitor scout and the Content maker) on 3 test businesses. Rule: nothing ships under 9.\n\n${low.length ? "UNDER 9 (HQ fixes these first):\n" + low.map(line).join("\n") + "\n\n" : ""}ALL RESULTS:\n${runs.map(line).join("\n")}\n\nScored by Laura's own checker (an AI), so treat it as a guide and spot-check one result yourself each week.`);
+  const subject = `Laura Pro ${label}: ` + (low.length ? `${low.length} of ${runs.length} under 9 (average ${avg})` : `all ${runs.length} at 9 or above (average ${avg})`);
+  const body = `This morning's test of Laura Pro: the launch crew (Competitor scout and Content maker) on 3 test businesses, plus ${runs.filter((r) => r.full).length} other jobs that rotate each night, so every job is checked about every 4 days. Rule: nothing ships under 9.\n\n${low.length ? "UNDER 9 (fix these first):\n" + low.map(line).join("\n") + "\n\n" : ""}ALL RESULTS:\n${runs.map(line).join("\n")}\n\nScored by Laura's own checker (an AI), so treat it as a guide and spot-check one result yourself each week.`;
+  await deps.emailIsreal(env, subject, body);
+  return { subject, lines: runs.map(line) };
+}
+export async function proNightlyTest(env, deps) {
+  const day = Math.floor(Date.now() / 864e5);
+  try { return await runNightly(env, deps, nightlyRuns(day), "nightly test"); }
+  catch (e) { await deps.emailIsreal(env, "Laura Pro nightly test: didn't finish", `The nightly test broke before it could score everything: ${String(e && e.message || e).slice(0, 300)}\n\nThe daily improver will look at it.`); }
+}
+// Routes: the per-run worker (internal, key only) and a small manual check (owner pass, 1 to 3 runs).
+export async function handleNightlyRoute(request, env, deps) {
+  const p = new URL(request.url).pathname, key = env.LAURA_HOOK_KEY;
+  const j = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  if (request.method !== "POST" || !key) return j({ error: "not found" }, 404);
+  let b; try { b = await request.json(); } catch (e) { return j({ error: "bad request" }, 400); }
+  if (p === "/pro/nightly-one") {
+    if (request.headers.get("x-nightly-test") !== key || !b || !b.b || !b.crew) return j({ error: "forbidden" }, 403);
+    return j(await proNightlyOne(env, deps, b));
+  }
+  if (p === "/pro/nightly-now") {
+    if (!(typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1")))) return j({ error: "forbidden" }, 403);
+    const n = Math.max(1, Math.min(3, Number(b.n) || 1));
+    const runs = nightlyRuns(Math.floor(Date.now() / 864e5)).slice(0, n);
+    return j(await runNightly(env, deps, runs, "test check (manual)"));
+  }
+  return j({ error: "not found" }, 404);
 }

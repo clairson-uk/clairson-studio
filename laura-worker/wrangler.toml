@@ -34,6 +34,11 @@ database_id = "2d93fa75-e4f2-48c0-9012-53d63f470fbb"
 migrations_dir = "migrations"
 
 # Lead and weekly digest emails, sent only to Isreal's verified inbox.
+# The nightly test runs each job in its own invocation through this binding to itself (11 Dec 2026).
+[[services]]
+binding = "SELF"
+service = "laura"
+
 [[send_email]]
 name = "MAIL"
 destination_address = "clairson.uk@gmail.com"

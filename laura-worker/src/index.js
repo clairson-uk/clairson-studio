@@ -16,7 +16,7 @@ import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
 import { lauraVoice, serveAudio, coachVoice } from "./voice.js";
-import { handlePro, proWeekly, refreshTrends, improvePro, proNightlyTest } from "./pro.js";
+import { handlePro, proWeekly, refreshTrends, improvePro, proNightlyTest, handleNightlyRoute } from "./pro.js";
 import { libFromChats } from "./library.js";
 
 const MAX_TURNS = 24;
@@ -418,6 +418,7 @@ export default {
     if (url.pathname === "/health") return json({ ok: Boolean(env.ANTHROPIC_API_KEY) }, 200, h);
     if (url.pathname === "/hq" || url.pathname.startsWith("/hq/")) return handleHq(request, env, emailIsreal);
     if (url.pathname === "/pro/voice") return request.method === "OPTIONS" ? new Response(null, { headers: { "access-control-allow-origin": request.headers.get("origin") || "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } }) : coachVoice(request, env);
+    if (url.pathname === "/pro/nightly-one" || url.pathname === "/pro/nightly-now") return handleNightlyRoute(request, env, { claude, emailIsreal });
     if (url.pathname === "/pro" || url.pathname.startsWith("/pro/")) return handlePro(request, env, { claude, emailIsreal });
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
     if (request.method === "POST" && url.pathname === "/twilio/inbound") {

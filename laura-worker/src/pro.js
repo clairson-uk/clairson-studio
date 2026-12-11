@@ -340,15 +340,20 @@ async function videoTitle(u) {
   try { const r = await fetch(api + encodeURIComponent(u), { signal: AbortSignal.timeout(4000) }); if (!r.ok) return null; const j = await r.json(); return j && j.title ? { title: String(j.title).slice(0, 220), by: String(j.author_name || "").slice(0, 60) } : null; } catch (e) { return null; }
 }
 async function checkHooks(env, claude, profile, hooks) {
+  const st = { given: hooks.filter((x) => x.proof && x.proof.link).map((x) => String(x.proof.link).slice(0, 90)) };
   hooks.forEach((x) => { if (x.proof && !VIDEO_URL.test(String(x.proof.link || ""))) x.proof = null; });
+  st.videos = hooks.filter((x) => x.proof).length;
   const seen = await Promise.all(hooks.map((x) => (x.proof ? videoTitle(x.proof.link) : null)));
   hooks.forEach((x, i) => { if (x.proof && !seen[i]) x.proof = null; else if (x.proof) x.proof.title = seen[i].title, x.proof.by = seen[i].by; });
+  st.real = hooks.filter((x) => x.proof).length;
   const list = hooks.map((x, i) => `${i}. Line: "${x.say}"${x.proof ? ` | Real video by ${x.proof.by || "?"}, titled: "${x.proof.title}" | Said to open with: "${x.proof.opened_with || ""}"` : " | No video"}`).join("\n");
   try {
     const r = await claude(env, { system: "You check marketing work strictly and briefly. Reply with JSON only.", messages: [{ role: "user", content: `<business_profile>\n${profileText(profile)}\n</business_profile>\n\n<hooks>\n${list}\n</hooks>\n\nFor each hook: "match" is true only if the real video's title clearly shows the same kind of opening or the same topic as the line (a different trade or an unrelated topic is false; no video is false). "specific" is true only if the line uses a real detail from this profile and would sound wrong for a different business. If "specific" is false, "say" is the line rewritten under 12 words using a real profile detail, never inventing numbers or prices; otherwise "say" is empty. Reply: {"hooks": [{"i": 0, "match": true, "specific": true, "say": ""}]}` }], maxTokens: 1200, search: false });
     const m = String(r.text || "").match(/\{[\s\S]*\}/); const j = JSON.parse(m ? m[0] : "{}");
     (j.hooks || []).forEach((v) => { const x = hooks[v.i]; if (!x) return; if (x.proof && v.match !== true) x.proof = null; if (v.specific === false && typeof v.say === "string" && v.say.trim()) x.say = v.say.trim().replace(/\s*[\u2013\u2014]\s*/g, ", "); });
   } catch (e) { hooks.forEach((x) => { x.proof = null; }); }
+  st.matched = hooks.filter((x) => x.proof).length;
+  return st;
 }
 export async function handlePro(request, env, { claude: claude0, emailIsreal }) {
   const GEO = geoNote(request);
@@ -627,12 +632,13 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       if (Array.isArray(data.competitors)) { const solid = data.competitors.filter((c) => c.link || c.trust_level !== "unclear"); if (solid.length >= 3) data.competitors = solid; }
       (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; v.examples = (v.examples || []).filter((x) => x && ok(x.link)); });
       if (data.examples) data.examples = data.examples.filter((x) => x && ok(x.link));
+      if (owner && data.hooks) data.rawProof = data.hooks.map((x) => x.proof && x.proof.link || "").filter(Boolean).map((u) => u.slice(0, 90));
       (data.hooks || []).forEach((x) => { if (x.proof && !ok(x.proof.link)) x.proof = null; });
       (data.trends || []).forEach((t) => { t.examples = (t.examples || []).filter((x) => x && ok(x.link)); });
       (data.types || []).forEach((t) => { if (t.example && !ok(t.example.link)) t.example.link = ""; });
       (data.checks || []).forEach((c) => { if (c.link && !ok(c.link)) c.link = ""; });
       if (data.deals) data.deals = data.deals.filter((x) => x && ok(x.link));
-      if (kind === "hooks" && Array.isArray(data.hooks)) await checkHooks(env, claude, profile, data.hooks);
+      if (kind === "hooks" && Array.isArray(data.hooks)) { const st = await checkHooks(env, claude, profile, data.hooks); if (owner) data.check = st; }
     } else if (data) { if (data.deals) data.deals = []; if (data.examples) data.examples = []; (data.hooks || []).forEach((x) => { x.proof = null; }); (data.trends || []).forEach((t) => { t.examples = []; }); (data.types || []).forEach((t) => { if (t.example) t.example.link = ""; }); (data.checks || []).forEach((c) => { c.link = ""; }); (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => { if (v.example) v.example.link = ""; v.examples = []; }); }
     if (!owner && chat) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, who + ":chat").run().catch(() => {});
     if (!owner && !chat) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES ('free', ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(who).run().catch(() => {});

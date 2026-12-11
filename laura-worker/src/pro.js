@@ -266,7 +266,7 @@ function pickTypes(lastBody) {
   while (picks.length < 5 && pool.length) picks.push(pool.splice(crypto.getRandomValues(new Uint32Array(1))[0] % pool.length, 1)[0]);
   return picks;
 }
-const VISITOR_LIMIT = 0; // 0 = off while Isreal is the only one testing. Set to 5 when Laura Pro goes live.
+const VISITOR_LIMIT = 5; // 5 free jobs per visitor in total, then they pay (Isreal, 11 Dec 2026, 03:04: everyone can try it, no 7-day trial).
 const FRESH_KINDS = ["posts", "trends", "video", "caption", "google", "offer", "seasonal", "plan", "winback", "ads", "campaign", "reviews", "hooks", "carousel", "strategy", "creative", "school"];
 const TREND_KINDS = ["posts", "trends", "video", "plan", "seasonal", "checkin", "campaign"];
 const TREND_DAYS = 3;
@@ -425,10 +425,11 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const owner = request.headers.get("x-nightly-test") === key || (typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1")));
     const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
+    const nFree = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = 'free' AND who = ?", w)) || {}).n || 0;
     if (owner) { if ((await n(who)) >= 150) return reply({ error: "That's 150 owner test jobs today, the cap that protects Laura's AI credit. It resets at midnight.", limit: true }, 429); }
     // Per-visitor limit is OFF until launch (Isreal, 11 Dec 2026, 01:26: "don't even put that setting there yet until we make it live").
     // At launch set VISITOR_LIMIT back to 5. The 200-a-day total below stays on as the safety net for the AI credit.
-    else if (VISITOR_LIMIT && (await n(who)) >= VISITOR_LIMIT) return reply({ error: `That's your ${VISITOR_LIMIT} free jobs for today. Come back tomorrow, or book a call and we'll do it for you.`, limit: true }, 429);
+    else if (VISITOR_LIMIT && (await nFree(who)) >= VISITOR_LIMIT) return reply({ error: `That's your ${VISITOR_LIMIT} free jobs used. To keep your crew working, join Laura Pro: £39 a month, no set-up fee, cancel any time.`, limit: true, paywall: true }, 429);
     if (!owner && (await n("try:all")) >= 200) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
     const wantsTrends = kind === "trendcards" || kind === "videos";
@@ -478,8 +479,9 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
       if (data.examples) data.examples = data.examples.filter((x) => x && ok(x.link));
       (data.hooks || []).forEach((x) => { if (x.proof && !ok(x.proof.link)) x.proof = null; });
     } else if (data) { if (data.examples) data.examples = []; (data.hooks || []).forEach((x) => { x.proof = null; }); (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => { if (v.example) v.example.link = ""; v.examples = []; }); }
+    if (!owner) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES ('free', ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(who).run().catch(() => {});
     for (const w of owner ? [who, "try:" + kind] : [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
-    return reply({ kind, data, body: text || null, left: Math.max(0, 5 - (await n(who))) });
+    return reply({ kind, data, body: text || null, left: owner ? null : Math.max(0, VISITOR_LIMIT - (await nFree(who))) });
   }
 
   if (request.method === "GET" && p === "/pro") return (await memberFromCookie(request, env)) ? html(APP()) : html(loginPage());

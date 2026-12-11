@@ -116,8 +116,45 @@ def steps(items, n=None):
     n = n or len(items)
     return f'<div class="steps" style="--n:{n}">' + "".join(f'<div class="st rv d{min(i,3)}"><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(items)) + '</div>'
 
-def feats(items):
-    return '<div class="feat">' + "".join(f'<div class="card rv d{i%3}">{ic(k)}<h3>{h}</h3><p>{p}</p></div>' for i, (k, h, p) in enumerate(items)) + '</div>'
+def feats(items, slug=None):
+    if not slug:
+        return '<div class="feat">' + "".join(f'<div class="card rv d{i%3}">{ic(k)}<h3>{h}</h3><p>{p}</p></div>' for i, (k, h, p) in enumerate(items)) + '</div>'
+    # "What you get" as a showcase you tap through: each feature shows itself on a phone or card (Isreal, 11 Dec 2026, 22:04)
+    ph = {"websites": "barber", "ads": "cafe", "social-media": "florist", "strategy": "shop"}.get(slug, "shop")
+    I = lambda f: f"/img/crew/{f}.jpg"
+    def vis(k, h, idx):
+        hl = h.lower()
+        if "budget" in hl: return '<div class="sw-pay"><div class="sw-flow"><span>💳<small>Your card</small></span><i></i><span>📣<small>Facebook, Google, TikTok</small></span></div><b>Straight to the platform</b><small>We never hold your ad money</small></div>'
+        if hl == "your accounts": return '<div class="sw-acc"><div><span>📸</span>@yourshop<em>Owner: you</em></div><div><span>🎵</span>@yourshop<em>Owner: you</em></div><div><span>👍</span>Your Shop<em>Owner: you</em></div><small>Everything stays in your name</small></div>'
+        if "made for customers" in hl: return '<div class="sw-ppl"><span>👩</span><span>👨‍👧</span><span>🧑‍🎓</span><span>👵</span><b>Written for the people who buy</b></div>'
+        if "channels" in hl: return '<div class="sw-chn"><div class="f"><span>📍 Google</span><em>First</em></div><div class="n"><span>📸 Instagram</span><em>Next</em></div><div class="l"><span>🎵 TikTok</span><em>Later</em></div><small>Where to show up first</small></div>'
+        if "30 days" in hl: return '<div class="sw-30"><div class="d"><i>✓</i>Week 1<small>Profiles fixed</small></div><div class="d"><i>✓</i>Week 2<small>First posts out</small></div><div class="d n"><i>3</i>Week 3<small>First video</small></div><div class="d"><i>4</i>Week 4<small>Look at the numbers</small></div></div>'
+        if "launch" in hl: return '<div class="sw-30"><div class="d"><i>1</i>Name and offer<small>What you sell, to who</small></div><div class="d n"><i>2</i>Get found<small>Google, socials, site</small></div><div class="d"><i>3</i>Opening push<small>Posts and a small ad</small></div></div>'
+        if k == "phone": return f'<div class="sw-ph"><div class="sw-sc"><div class="sw-hero" style="background-image:url({I(ph)})"><b>Your shop</b></div><span class="sw-bt">📞 Call now</span><span class="sw-ln"></span><span class="sw-ln s"></span></div></div><div class="sw-lap"><div style="background-image:url({I(ph)})"></div></div>'
+        if k == "clock": return '<div class="sw-speed"><svg viewBox="0 0 120 70"><path d="M10 65a50 50 0 0 1 100 0" class="tr"/><path d="M10 65a50 50 0 0 1 100 0" class="fl"/></svg><b>Fast</b><small>Loads in about a second</small></div>'
+        if k == "target" and slug == "ads": return f'<div class="sw-map" style="background-image:url({I("shop")})"><span class="sw-ring"></span><span class="sw-ring r2"></span><span class="sw-pin">📍</span><small>People near you, likely to buy</small></div>'
+        if k == "target": return f'<div class="sw-ph"><div class="sw-sc"><div class="sw-hero" style="background-image:url({I(ph)})"><b>Fresh cuts</b></div><span class="sw-pr">From £15</span><span class="sw-bt big">Book now</span><span class="sw-tap"></span></div></div>'
+        if k == "star": return '<div class="sw-rev"><div class="sw-stars">★★★★★</div><b>Your real reviews</b><small>Shown where people decide, next to your prices and the book button</small></div>'
+        if k == "pin": return f'<div class="sw-gm"><div class="sw-gc"><img src="{I(ph)}" alt=""><div><b>Your shop</b><small class="y">★★★★★ · Open now</small><small class="b"><span>📞 Call</span><span>🧭 Directions</span></small></div></div><span class="sw-pin2">📍</span></div>'
+        if k == "key": return '<div class="sw-dom"><div class="sw-url"><span>🔒</span>yourshop.co.uk</div><b>Yours to keep</b><small>Your name on the domain</small></div>'
+        if k == "video": return f'<div class="sw-ph"><div class="sw-sc vid" style="background-image:url({I(ph)})"><span class="sw-play">▶</span><span class="sw-cap">New this week</span><span class="sw-side">♥<br>💬<br>↗</span></div></div>'
+        if k == "web": return f'<div class="sw-ph"><div class="sw-sc"><div class="sw-hero" style="background-image:url({I(ph)})"><b>£3 off today</b></div><span class="sw-in">Your name</span><span class="sw-in">Phone</span><span class="sw-bt">Send</span></div></div>'
+        if k == "chart": return '<div class="sw-ch"><div class="sw-bars"><i style="--h:35%"></i><i style="--h:55%"></i><i style="--h:48%"></i><i style="--h:72%"></i><i style="--h:90%"></i></div><small>Spent · clicked · got in touch, every month</small></div>'
+        if k == "users" and slug == "strategy": return '<div class="sw-ppl"><span>🧑‍🍳</span><span>👩‍💼</span><span>👨‍🔧</span><span>👵</span><b>Who buys, and why</b></div>'
+        if k == "users": return '<div class="sw-call"><span class="sw-av">📞</span><b>One named contact</b><small>A call every two weeks</small></div>'
+        if k == "layers":
+            cells = "".join(('<i class="p">%d</i>' % d) if d in (1,3,5,8,10,12) else ('<i>%d</i>' % d) for d in range(1,15))
+            return f'<div class="sw-cal"><div class="sw-cg">{cells}</div><small>A month of posts, planned around your busy times</small></div>'
+        if k == "chat": return '<div class="sw-cm"><div class="q">Are you open Sunday?</div><div class="a">Yes, 10 till 4. See you then 👋</div><small>Replies handled for you</small></div>'
+        if k == "check": return '<div class="sw-real"><span>✓</span><b>Real people only</b><small>No bought followers, ever</small></div>'
+        if k == "search": return '<div class="sw-sr"><div class="sw-sb">🔍 <span>barber near me</span></div><div class="sw-rs"><i></i><i class="me"></i><i></i></div></div>'
+        if k == "spark": return '<div class="sw-msg"><span>Walk in.</span><span>Walk out sharp.</span><small>The few words that make you the obvious choice</small></div>'
+        if k == "video": return ''
+        return f'<div class="sw-ph"><div class="sw-sc"><div class="sw-hero" style="background-image:url({I(ph)})"><b>{h}</b></div></div></div>'
+    tabs = "".join(f'<button type="button" class="sw-t{" on" if i==0 else ""}" data-sw="{i}">{ic(k)}<span><b>{h}</b><small>{p}</small></span></button>' for i, (k, h, p) in enumerate(items))
+    stage = "".join(f'<div class="sw-s" data-ss="{i}"{"" if i==0 else " hidden"}>{vis(k,h,i)}</div>' for i, (k, h, p) in enumerate(items))
+    return f'<div class="swc rv"><div class="sw-l">{tabs}</div><div class="sw-st"><div class="sw-bg"></div>{stage}<div class="sw-dots">{"".join("<i></i>" for _ in items)}</div></div></div>'
+
 
 MARQ = '<div class="mq" aria-label="Where we put your business"><div class="mqt">' + "".join(f"<span>{x}</span>" for x in ["Google Search", "Google Maps", "Facebook", "Instagram", "TikTok", "WhatsApp", "Your own website"] * 2) + "</div></div>"
 
@@ -684,7 +721,7 @@ for slug, s in SP.items():
  <div class="rv"><span class="eyebrow">Why it matters</span><h2>{ {"websites":"Your website is your first impression.","ads":"Ads work when the whole journey works.","social-media":"Quiet pages lose customers.","strategy":"Doing more isn't the answer. Doing the right things is."}[slug] }</h2><p class="why">{s["why"]}</p></div>
  <div class="rv d1 {"shwide" if slug in SHOW_GAL else ""}">{gal}</div>
 </div></section>
-<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What you get</span><h2>Everything done properly.</h2></div><p class="lede rv d1">No jargon, no padding. Here's exactly what's included.</p></div>{feats(s["feats"])}</div></section>
+<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">What you get</span><h2>Everything done properly.</h2></div><p class="lede rv d1">No jargon, no padding. Here's exactly what's included.</p></div>{feats(s["feats"], slug)}<link rel="stylesheet" href="/css/show.css?v=2"><script src="/js/show.js?v=1" defer></script></div></section>
 <section class="band"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">How it works</span><h2>From first call to live.</h2></div></div>{steps(s["steps"],4)}</div></section>
 <section class="band night"><div class="wrap split">
  <div class="rv"><span class="eyebrow">Which plan</span><h2>{ {"websites":"Where websites fit.","ads":"Where ads fit.","social-media":"Where social media fits.","strategy":"Where strategy fits."}[slug] }</h2><p class="lede">{s["plan"]}</p><div class="row"><a class="btn y" href="/pricing/">Compare plans {AR}</a></div></div>

@@ -94,6 +94,7 @@ def page(path, title, desc, body, cur="", robots=""):
 <script src="/js/site.js?v={VER}" defer></script>
 <script src="/js/laura.js?v={LV}" defer></script>
 <script src="/js/laura3d.js?v={L3}" defer></script>
+<script src="/js/welcome.js?v=2" defer></script>
 </body>
 </html>
 '''

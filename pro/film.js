@@ -121,7 +121,7 @@
 
   function recView(c, top) {
     const have = S.takes[S.i];
-    shell(top + `<video id="fa-v" playsinline ${have ? 'controls' : 'muted autoplay'}></video>` + info(c) + (have
+    shell(top + `<div style="position:relative"><video id="fa-v" playsinline ${have ? 'controls' : 'muted autoplay'}></video>${!have && c.say ? `<div id="fa-tp" style="position:absolute;left:8px;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:10px 12px;font:800 22px/1.25 Inter,system-ui,sans-serif;text-align:center">${E(c.say)}</div>` : ''}<div id="fa-cd" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:900 110px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.7)"></div></div>` + info(c) + (have
       ? `<div class="btns"><button class="b g" id="fa-rt" type="button">Retake</button><button class="b" id="fa-n" type="button">${S.i + 1 === S.clips.length ? 'Keep it. Finish' : 'Keep it. Next clip'}</button></div>`
       : `<div class="btns"><button class="b g" id="fa-fl" type="button">Flip camera</button><button class="b r" id="fa-rec" type="button">Record</button></div><p class="dim">${S.i ? '<a href="#" id="fa-b" style="color:#FFD43B">Back</a> · ' : ''}<a href="#" id="fa-sk" style="color:#FFD43B">Skip this clip</a></p>`));
     const v = $('#fa-v');
@@ -130,8 +130,13 @@
     $('#fa-fl').onclick = async () => { S.facing = S.facing === 'environment' ? 'user' : 'environment'; await cam(); clip(); };
     $('#fa-sk').onclick = e => { e.preventDefault(); go(1); }; if ($('#fa-b')) $('#fa-b').onclick = e => { e.preventDefault(); go(-1); };
     const b = $('#fa-rec');
+    // Teleprompter (Isreal, 11 Dec 2026): the line sits on top of the camera, and a 3-2-1 countdown gives them a breath before recording.
     b.onclick = () => {
       if (S.rec && S.rec.state === 'recording') return S.rec.stop();
+      if (b.dataset.counting) return; b.dataset.counting = 1; const cd = $('#fa-cd'); let n = 3; cd.style.display = 'flex'; cd.textContent = n;
+      const iv = setInterval(() => { n--; if (n > 0) { cd.textContent = n; return; } clearInterval(iv); cd.style.display = 'none'; delete b.dataset.counting; startRec(); }, 800);
+    };
+    const startRec = () => {
       const mt = MIME(), parts = [], t0 = performance.now(), at = S.i; let tick;
       try { S.rec = new MediaRecorder(S.stream, mt ? { mimeType: mt, videoBitsPerSecond: 6e6 } : undefined); } catch (e) { b.textContent = 'Recording isn\'t supported here'; b.disabled = true; return; }
       S.rec.ondataavailable = e => e.data && e.data.size && parts.push(e.data);

@@ -356,6 +356,23 @@ async function checkHooks(env, claude, profile, hooks) {
   st.matched = hooks.filter((x) => x.proof).length;
   return st;
 }
+// A reply cut off part-way (long monthly plans) or with words before it must never reach the owner as raw code
+// (Isreal's screenshot, 11 Dec 2026, 11:23). Keep everything up to the last complete item and close the brackets.
+function fixJson(t) {
+  const s = String(t || ""), i = s.indexOf("{"); if (i < 0) return null;
+  const st = []; let inS = false, esc = false, lastOk = -1;
+  for (let k = i; k < s.length; k++) {
+    const c = s[k];
+    if (inS) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inS = false; continue; }
+    if (c === '"') inS = true; else if (c === "{" || c === "[") st.push(c); else if (c === "}" || c === "]") { st.pop(); if (!st.length) { try { return JSON.parse(s.slice(i, k + 1)); } catch (e) { return null; } } lastOk = k; } else if (c === ",") lastOk = k - 1;
+  }
+  if (lastOk < 0) return null;
+  // rebuild the open brackets up to lastOk, then close them
+  const cut = s.slice(i, lastOk + 1), st2 = []; inS = false; esc = false;
+  for (const c of cut) { if (inS) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inS = false; continue; } if (c === '"') inS = true; else if (c === "{" || c === "[") st2.push(c); else if (c === "}" || c === "]") st2.pop(); }
+  const close = st2.reverse().map((c) => (c === "{" ? "}" : "]")).join("");
+  try { return JSON.parse(cut.replace(/,\s*$/, "") + close); } catch (e) { return null; }
+}
 export async function handlePro(request, env, { claude: claude0, emailIsreal }) {
   const GEO = geoNote(request);
   const claude = (e, o) => claude0(e, o && typeof o.system === "string" ? { ...o, system: o.system + GEO } : o);
@@ -418,9 +435,9 @@ Never invent a view count, a link or an opening line.` },
       carousel: { tokens: 3000, prompt: `Plan one Instagram or Facebook photo carousel for this owner (the topic in the owner note, or the most useful one for their goal). 5 to 7 slides: slide 1 stops the scroll, the middle slides teach or show one thing each, the last slide asks for one clear action. Reply with JSON only, inside <json></json>, shaped exactly:
 {"title": "", "why": "why this carousel works for their customers, one line", "slides": [{"headline": "big words on the slide, under 8", "body": "one short line under it, or empty", "picture": {"what": "the photo to take for this slide, one line", "shot": "close, mid, wide or overhead", "setting": "inside or outside"}}], "caption": "first line holds the trade and town", "hashtags": ["3 to 5, include the town"], "best_time": "day and time, as a general starting point", "how": ["4 short steps to make it on a phone: take the photos, add the words in Instagram or Canva, order the slides, post"]}
 Never invent prices, reviews or results; use gaps like [your price].` },
-      plan: { tokens: 4200, prompt: `Make a 30-day content plan for this owner, built round their goal. 4 posting days a week, so about 17 to 18 posts across 4 weeks and a bit, mixing short videos, photo posts, carousels and stories. Each week has a theme. Reply with JSON only, inside <json></json>, shaped exactly:
+      plan: { tokens: 7000, prompt: `Make a 30-day content plan for this owner, built round their goal. 4 posting days a week, so about 17 to 18 posts across 4 weeks and a bit, mixing short videos, photo posts, carousels and stories. Each week has a theme. Reply with JSON only, inside <json></json>, shaped exactly:
 {"rhythm": "which days of the week they post and why, one line", "weeks": [{"week": 1, "theme": "", "posts": [{"day": "Mon, Tue, Wed, Thu, Fri, Sat or Sun", "format": "Video, Photo, Carousel or Story", "idea": "what the post is, one line", "hook": "the first line or first spoken words, under 10 words"}]}], "batch": "how to film or shoot a whole week in one sitting, one or two lines"}
-5 weeks (week 5 has only 2 or 3 posts). Plain, specific to this business and town.` },
+5 weeks (week 5 has only 2 or 3 posts). Plain, specific to this business and town. Keep every "idea" to one short line under 25 words: no Scene block and no filming steps here (the video planner does that), or the plan gets cut off. Mix the weeks: at most one week can lean on a holiday or season; the rest work any time of year.` },
       caption: { tokens: 2200, prompt: `The owner describes a photo or video in the owner note. Write 3 different captions for it: one short and punchy, one that tells a small story, one that asks a question to get comments. The first line of each holds the trade and town words people search. Reply with JSON only, inside <json></json>, shaped exactly:
 {"picture": "the photo as you understood it, one line", "setting": "inside or outside", "shot": "close, mid or wide", "captions": [{"style": "Short and punchy, Little story or Ask a question", "text": "the caption, line breaks as \\n", "hashtags": ["3 to 5, include the town"]}], "tip": "one line on when to post it or what to reply to the first comments"}
 Never invent prices, reviews or results.` },
@@ -619,12 +636,12 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       for (let go = 0; go < 2 && !data && text.length < 300; go++) {
         const pics = kind === "likethis" && Array.isArray(b.pics) ? b.pics.filter((d) => typeof d === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d) && d.length < 600000).slice(0, 4) : [];
         const content = pics.length ? [...pics.map((d) => ({ type: "image", source: { type: "base64", media_type: d.slice(5, d.indexOf(";")), data: d.slice(d.indexOf(",") + 1) } })), { type: "text", text: userMsg + "\n\nThe owner uploaded " + pics.length + " picture(s) of the video they saw (stills from the clip, or screenshots). Look at them closely: what is shown, the framing, the words on screen, the mood. Build their own version from what you see." }] : userMsg;
-        const r = await claude(env, { onStep: (k, v) => { if (k === "search") nSearch++; if (stepper) stepper(k, v); }, system: SYSTEM, messages: [{ role: "user", content }], maxTokens: fu ? 1800 : (tool.tokens || { plan: 3800, campaign: 3800, strategy: 3400, creative: 2800, film: 2800, posts: 3000, trends: 3000 }[kind] || 2200), search: !fu && (Boolean(tool.search) || !["comments", "enquiry", "mediakit", "caption", "film", "review", "winback", "ask"].includes(kind)), searches: Math.max(tool.searches || 2, profile.kind === "creator" ? 5 : 4) });
+        const r = await claude(env, { onStep: (k, v) => { if (k === "search") nSearch++; if (stepper) stepper(k, v); }, system: SYSTEM, messages: [{ role: "user", content }], maxTokens: fu ? 1800 : (tool.tokens || { plan: 6000, campaign: 5000, strategy: 4200, creative: 2800, film: 2800, posts: 3000, trends: 3000 }[kind] || 2200), search: !fu && (Boolean(tool.search) || !["comments", "enquiry", "mediakit", "caption", "film", "review", "winback", "ask"].includes(kind)), searches: Math.max(tool.searches || 2, profile.kind === "creator" ? 5 : 4) });
         sources = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || []), ...ytLinks])].filter(Boolean).slice(0, 80);
         if (card) {
           const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);
           try { data = JSON.parse(m ? m[1] : ""); } catch (e) { data = null; }
-          if (!data) { data = rescueJson(r.text); if (data) console.log("card rescued", kind, r.stop); }
+          if (!data) { data = rescueJson(r.text) || fixJson(r.text); if (data) console.log("card rescued", kind, r.stop); }
           if (data) { const fix = (o) => typeof o === "string" ? o.replace(/\s*[–—]\s*/g, ", ") : Array.isArray(o) ? o.map(fix) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fix(v)])) : o; data = fix(data); }
           if (!data) text = clean(String(r.text || "").replace(/<\/?json>/g, "")).replace(/^(?:(?:(?:I'll|I will|I have|I've|Let me|Now I|Good,|Okay,)[^\n]*?|Here(?: is|'s) what I found[^\n]*?)(?:\.|:|\n)\s*)+/i, "").trim();
         } else {

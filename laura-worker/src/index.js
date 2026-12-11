@@ -151,10 +151,18 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
     const r = await fetch(API, {
       method: "POST", signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ ...body, messages: convo, ...(onStep ? { stream: true } : {}) }),
+      body: JSON.stringify({ ...body, _busy: undefined, messages: convo, ...(onStep ? { stream: true } : {}) }),
     });
     if (!r.ok) {
       const t = await r.text().catch(() => "");
+      // Busy or rate-limited: wait and try again, up to twice (daily improver, 11 Dec 2026: 9 of 12 nightly jobs failed with
+      // "couldn't finish", the later batches in 1 second, which fits the AI's per-minute limit, not a broken job).
+      if ([429, 500, 502, 503, 529].includes(r.status) && !/credit balance|billing|insufficient/i.test(t) && (body._busy = (body._busy || 0) + 1) <= 2) {
+        const ra = Number(r.headers.get("retry-after")) || 0;
+        const wait = Math.min(Math.max(ra * 1000, body._busy * 4000), 12000);
+        console.log("AI busy", r.status, "retry", body._busy, "after", wait, "ms");
+        await new Promise((ok) => setTimeout(ok, wait)); round--; continue;
+      }
       if (r.status === 400 && body.thinking && /thinking/i.test(t)) { console.log("thinking field rejected, retrying without", t.slice(0, 160)); delete body.thinking; round--; continue; }
       if (/credit balance|billing|insufficient/i.test(t)) await alertOnce(env, "credit", "URGENT: Laura has run out of AI credit",
         "Laura's AI account says the credit balance is too low, so she can't answer visitors until it's topped up.\n\nTop up at platform.claude.com (Billing) on the \"Laura's Individual Org\" account. That's a payment, so it's your click.");

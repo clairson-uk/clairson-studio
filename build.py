@@ -6,6 +6,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 VER = hashlib.md5(open(os.path.join(ROOT,"css/site.css"),"rb").read()+open(os.path.join(ROOT,"js/site.js"),"rb").read()).hexdigest()[:8]
 BOOK = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X"  # Google Calendar booking page (Mon to Sat, 3pm to 7pm), made 5 Dec 2026
 LV = hashlib.md5(open(os.path.join(ROOT,"css/laura.css"),"rb").read()+open(os.path.join(ROOT,"js/laura.js"),"rb").read()).hexdigest()[:8]  # Laura chat  # busts browser cache when styles change
+L3 = hashlib.md5(open(os.path.join(ROOT,"js/laura3d.js"),"rb").read()).hexdigest()[:8]  # Laura in 3D beside the chat button
 EMAIL = "clairson.uk@gmail.com"
 PHONE = "07537 175345"
 TEL = "+447537175345"
@@ -92,6 +93,7 @@ def page(path, title, desc, body, cur="", robots=""):
 {FOOT}
 <script src="/js/site.js?v={VER}" defer></script>
 <script src="/js/laura.js?v={LV}" defer></script>
+<script src="/js/laura3d.js?v={L3}" defer></script>
 </body>
 </html>
 '''

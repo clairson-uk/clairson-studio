@@ -531,15 +531,21 @@ function grabPics(files){const box=$('#upv');[...files].slice(0,4).forEach(f=>{c
   else{const r=new FileReader();r.onload=()=>shrink(r.result,add);r.readAsDataURL(f)}})}
 // Laura mentions one thing the owner is missing, gently: from their sign-up answers, at most every 3 days, one gap at a time, never for creators
 // (Isreal, 11 Dec 2026, 18:48: "Laura can be the person advertising our growth... but not forcing it").
-function gapNote(){if(!biz||biz.kind==='creator')return'';const st=store.get('gapStart');if(!st){store.set('gapStart',Date.now());return''}if(Date.now()-st<864e5)return'';const last=store.get('gapAt')||0;if(Date.now()-last<3*864e5)return'';
+function gapNote(){if(!biz)return'';const st=store.get('gapStart');if(!st){store.set('gapStart',Date.now());return''}if(Date.now()-st<864e5)return'';const last=store.get('gapAt')||0;if(Date.now()-last<3*864e5)return'';
   const L=String(biz.link||biz.website||'').toLowerCase(),P=String(biz.platforms||'').toLowerCase(),G=[];
   if(!L||/instagram|tiktok|facebook|linktr|wa\.me|whatsapp/.test(L))G.push(['site','No website yet? Our team can build one for you, kept up to date.','https://www.clairson.co.uk/websites/','See websites']);
   if(P&&!/google/.test(P))G.push(['gbp',"You didn't mention a Google profile. That's where most locals find shops like yours.",'found','Set it up with Get found']);
   if(P&&!/insta|facebook|tiktok|\bfb\b|\big\b/.test(P))G.push(['soc','No social media yet? Our team can run it for you, or your crew can plan your first posts.','https://www.clairson.co.uk/social-media/','See how']);
+  if(biz.kind==='creator'){G.length=0;
+    if(!L||/instagram|tiktok|facebook|youtube|linktr|beacons|stan\.store/.test(L))G.push(['site','No site of your own yet? A simple website with your media kit makes it easier for brands to say yes. Our team can build it.','https://www.clairson.co.uk/websites/','See websites']);
+    G.push(['ads','Got a video that is doing well? Our team can turn it into an ad and push it further.','https://www.clairson.co.uk/ads/','See ads']);
+    if(!/youtube/.test(P)||!/tiktok/.test(P)||!/insta/.test(P))G.push(['soc',"You're not on every platform yet. Our team can repost and run your other channels for you.",'https://www.clairson.co.uk/social-media/','See how'])}
+  else{
   const B=String(biz.book||'').toLowerCase(),H=String(biz.help||'').toLowerCase();
   if(B&&!/online booking|booking link|online shop|booksy|fresha|treatwell|calendly|shopify|etsy/.test(B))G.push(['book','People can only book by calling or walking in. A website with online booking takes bookings while you sleep.','https://www.clairson.co.uk/websites/','See websites']);
   G.push(['ads','Want more people through the door faster? Our team can run your ads on Facebook, Instagram, TikTok or Google.','https://www.clairson.co.uk/ads/','See ads']);
   if(/done for me/.test(H))G.unshift(['grow','You said you want it all done for you. Growth is our team running your website, social media and ads, £1,495 a month.','https://www.clairson.co.uk/pricing/','See Growth']);
+  }
   if(!G.length)return'';const n=(store.get('gapN')||0)%G.length,g=G[n];store.set('gapN',n+1);store.set('gapAt',Date.now());
   return `<div class="gapn">💡 ${esc(g[1])} <a href="${g[2]==='found'?'#':g[2]}" ${g[2]==='found'?'data-gap="found"':'target="_blank" rel="noopener"'}>${esc(g[3])} ›</a></div>`}
 function gapWire(){const a=document.querySelector('[data-gap="found"]');if(a)a.onclick=e=>{e.preventDefault();run('reviews','profiles')}}

@@ -343,6 +343,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       rivals: ["scout", "rivals", "checkup"],
       content: ["videos", "creative", "film", "school", "posts", "hooks", "carousel", "plan", "caption"],
       trends: ["trendcards", "likethis"],
+      laura: ["ask"],
       reviews: ["reviews", "review", "comments", "enquiry", "winback"],
       ads: ["ads", "offer", "campaign", "google"],
     };

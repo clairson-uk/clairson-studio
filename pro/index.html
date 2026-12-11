@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Laura Pro: your AI marketing crew · Clairson</title>
 <meta name="description" content="Laura Pro: your own AI marketing crew on your own high street. They find your competitors, plan your videos with real examples, spot trends, handle reviews and plan ads.">
-<link rel="stylesheet" href="/css/laura.css?v=6371ac5e">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f24;color:#eef;font:15px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #scene{position:fixed;inset:0;touch-action:none}
@@ -226,7 +225,7 @@ function dress(p){if(!gl||p.model)return;const r=THREE.SkeletonUtils.clone(gl.sc
 function play(p,n,once){if(!p||!p.acts||!p.acts[n])return;if(p.cur===n&&!once)return;const a=p.acts[n];a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat);a.fadeIn(.25).play();if(p.curA&&p.curA!==a)p.curA.fadeOut(.25);p.cur=n;p.curA=a;if(once)setTimeout(()=>{if(p.cur===n)play(p,'Idle')},1800)}
 // the crew stand in front of the owner's shop, facing the street
 CREW.forEach((c,i)=>{const z=-7+i*3.5,x=4.4-Math.abs(i-2)*.45;c.p=bot(c.col,x,z,-Math.PI/2+(i-2)*.12);c.p.hit.userData.crew=c.id});
-const laura=bot('#FFD43B',-4.5,9,Math.PI*.8);laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=4.1;laura.g.add(halo);
+const laura=bot('#FFD43B',-4.5,9,Math.PI*.8);byId.laura={id:'laura',n:'Laura (AI)',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=4.1;laura.g.add(halo);
 let view='third';
 const me=bot('#f4f4f8',0,24,Math.PI,{noPick:true,trim:'#1f3554'});me.hit.userData.me=1;picks.push(me.hit);
 // neighbours out shopping, so the street feels alive (no rings: they are not part of your crew)
@@ -272,10 +271,13 @@ function meet(id){const c=byId[id];document.querySelectorAll('#dock button').for
     if(story){let pick='reviews';pickOne(box,k=>{pick=k;$('#story').placeholder=c.ask[k]||'Tell me the full story: what happened, who, when';$('#story').focus()});$('#go').onclick=()=>{const s=$('#story').value.trim();if(c.ask[pick]&&!s){$('#story').focus();return}run(id,pick,s)}}
     else pickOne(box,k=>{if(c.ask[k]){say(c.p,`<b style="color:${c.col}">${esc(c.n)}</b>${esc(c.ask[k])}<textarea id="story"></textarea><button class="btn" id="go" type="button">Do it</button>`);$('#story').focus();$('#go').onclick=()=>{const s=$('#story').value.trim();if(!s){$('#story').focus();return}run(id,k,s)}}else run(id,k)})})}
 function lauraHi(){if(!biz)return onboard();walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>${biz?esc('Your crew is ready, '+biz.name+'. Tap anyone, or ask me anything.'):'Tell me about your business and I\'ll get the crew going.'}<div class="opts"><button type="button" id="lc">Chat with me</button><button type="button" id="le">${biz?'Change my business':'Start'}</button></div><em>Laura is an AI and can make mistakes.</em>`);
-  $('#lc').onclick=()=>{if(window.lauraOpen)window.lauraOpen()};$('#le').onclick=()=>{biz=null;store.set('biz',null);bizChip();onboard()}})}
+  $('#lc').onclick=lauraAsk;$('#le').onclick=()=>{biz=null;store.set('biz',null);bizChip();onboard()}})}
 $('#bizc').onclick=()=>{biz=null;store.set('biz',null);results.length=0;paintSign('Your business');bizChip();onboard()};
 
 // ---------- jobs: the crew does the work, shown as visuals ----------
+function lauraAsk(){if(!biz)return onboard();hush();const B=$('#pbody');$('#panel').classList.add('open');$('#panel').style.setProperty('--c','#FFD43B');$('#ptitle').innerHTML='<span style="color:#FFD43B">Laura (AI)</span>: ask me anything';$('#pwho').textContent='For '+biz.name+', '+biz.town;$('#tabs').innerHTML='';
+  B.innerHTML=`<div class="card hi"><p style="font-size:16px;margin:0 0 8px">I know ${esc(biz.name)} and everything your crew has made. Ask me anything about getting more customers.</p><textarea id="la-q" rows="3" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;background:#11162e;color:#fff;border:1px solid rgba(255,255,255,.22);font:15px Inter,system-ui,sans-serif" placeholder="e.g. Why aren't people booking from Instagram?"></textarea><div class="opts" style="margin-top:8px">${['What should I post this week?','How do I get more reviews?','Which crew member should I use first?'].map(x=>`<button type="button" class="la-s">${x}</button>`).join('')}</div><button class="btn" type="button" id="la-go" style="margin-top:8px">Ask Laura</button><p style="font-size:12px;opacity:.6">Laura is an AI and can get things wrong.</p></div>`;
+  const go=v=>{v=(v||'').trim();if(!v)return $('#la-q').focus();run('laura','ask',v+(results.length?'\nWhat the crew made for me so far: '+results.slice(0,6).map(j=>j.label).join(', '):''))};$('#la-go').onclick=()=>go($('#la-q').value);B.querySelectorAll('.la-s').forEach(b=>b.onclick=()=>go(b.textContent));setTimeout(()=>{const q=$('#la-q');if(q)q.focus()},50)}
 function run(id,tool,story,followup,parent){const c=byId[id];hush();if(!biz)return onboard();busy[id]=1;dockBusy();
   const job=parent||{id:Date.now(),crew:id,tool,label:(c.jobs.find(j=>j[0]===tool)||[0,c.n])[1],thread:[],t0:performance.now(),loading:1,story:story||''};if(!parent)results.unshift(job);else job.thread.push({me:followup.ask},{ai:null});
   openPanel(job);walkTo([c.p.g.position.x-2.6,0,c.p.g.position.z],0,()=>{me.g.rotation.y=Math.PI/2;play(c.p,'Yes')});
@@ -539,6 +541,5 @@ window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={sceneShot,run,setBiz:b=>
 }
 </script>
 <script src="/pro/film.js?v=6"></script>
-<script src="/js/laura.js?v=6371ac5e" defer></script>
 </body>
 </html>

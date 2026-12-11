@@ -225,18 +225,19 @@ function dress(p){if(!gl||p.model)return;const r=THREE.SkeletonUtils.clone(gl.sc
 function play(p,n,once){if(!p||!p.acts||!p.acts[n])return;if(p.cur===n&&!once)return;const a=p.acts[n];a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat);a.fadeIn(.25).play();if(p.curA&&p.curA!==a)p.curA.fadeOut(.25);p.cur=n;p.curA=a;if(once)setTimeout(()=>{if(p.cur===n)play(p,'Idle')},1800)}
 // the crew stand in front of the owner's shop, facing the street
 CREW.forEach((c,i)=>{const z=-7+i*3.5,x=4.4-Math.abs(i-2)*.45;c.p=bot(c.col,x,z,-Math.PI/2+(i-2)*.12);c.p.hit.userData.crew=c.id});
-const laura=bot('#FFD43B',-4.5,9,Math.PI*.8,{h:2.9,trim:'#ff5fa2'});byId.laura={id:'laura',n:'Laura (AI)',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=3.35;laura.g.add(halo);
+const laura=bot('#1c1c22',-4.5,9,Math.PI*.8,{h:2.9,trim:'#f4f1ea'});byId.laura={id:'laura',n:'Laura (AI)',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=3.35;laura.g.add(halo);
 // Laura looks different from the crew (Isreal, 11 Dec 2026: "mini female Laura... the life of the party, always moving"):
 // smaller, a ponytail and bow, a skirt and a headset, and she wanders the street, dances and waves at people.
 function lauraLook(){if(!laura.model||laura.look)return;laura.look=1;const m=laura.model,head=m.getObjectByName('Head'),hips=m.getObjectByName('Hips');if(!head)return;
-  laura.g.updateMatrixWorld(true);const hp=new THREE.Vector3();head.getWorldPosition(hp);const ws=new THREE.Vector3();head.getWorldScale(ws);const g0=laura.g.position.clone(),ry=laura.g.rotation.y;
+  laura.g.updateMatrixWorld(true);const hp=new THREE.Vector3();head.getWorldPosition(hp);const ws=new THREE.Vector3();head.getWorldScale(ws);const g0=laura.g.position.clone(),ry=laura.g.rotation.y+Math.PI;
   // place a ball by its offset from the head in Laura's own frame (x right, y up, z forward), in world units
   const ball=(par,ox,oy,oz,r,c)=>{const v=new THREE.Vector3(ox,oy,oz).applyAxisAngle(new THREE.Vector3(0,1,0),ry).add(hp);par.worldToLocal(v);const o=new THREE.Mesh(new THREE.SphereGeometry(r/ws.x,14,10),c);o.position.copy(v);o.castShadow=true;par.add(o);return o};
-  const hair=new THREE.MeshStandardMaterial({color:'#6b4226',roughness:.6}),pink=new THREE.MeshStandardMaterial({color:'#ff5fa2',roughness:.4,emissive:'#3a0f22'});
-  [[.62,-.42,.17],[.42,-.6,.15],[.2,-.7,.13],[0,-.74,.11]].forEach(a=>ball(head,0,a[0],a[1],a[2],hair));
-  ball(head,-.13,.82,-.32,.1,pink);ball(head,.13,.82,-.32,.1,pink);ball(head,0,.8,-.32,.06,pink);
-  ball(head,.5,.25,.1,.07,new THREE.MeshStandardMaterial({color:'#222'}));ball(head,.42,.05,.34,.05,pink);
-  if(hips){const w2=new THREE.Vector3();hips.getWorldScale(w2);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.3/w2.x,.55/w2.x,.42/w2.x,18,1,true),new THREE.MeshStandardMaterial({color:'#ff5fa2',side:THREE.DoubleSide,roughness:.5}));const hpw=new THREE.Vector3();hips.getWorldPosition(hpw);hpw.y-=.05;hips.worldToLocal(hpw);sk.position.copy(hpw);hips.add(sk)}}
+  // Laura's look from her photos: long brown hair with caramel ends, black blazer, white top, gold chain, and her face on the screen
+  const hair=new THREE.MeshStandardMaterial({color:'#5a3a24',roughness:.7}),hair2=new THREE.MeshStandardMaterial({color:'#a8743f',roughness:.7}),gold=new THREE.MeshStandardMaterial({color:'#d9a62e',metalness:.9,roughness:.25});
+  ball(head,0,.62,-.12,.5,hair);[[-.42,.2,-.18,.24,hair],[.42,.2,-.18,.24,hair],[-.46,-.12,-.2,.22,hair2],[.46,-.12,-.2,.22,hair2],[0,.25,-.45,.42,hair],[0,-.15,-.5,.36,hair2],[-.3,-.4,-.35,.2,hair2],[.3,-.4,-.35,.2,hair2]].forEach(a=>ball(head,a[0],a[1],a[2],a[3],a[4]));
+  [-.48,.48].forEach(x=>ball(head,x,.05,.12,.05,gold));
+  new THREE.TextureLoader().load('/img/laura-face.jpg',tx=>{tx.encoding=THREE.sRGBEncoding;const fc=new THREE.Mesh(new THREE.CircleGeometry(.36/ws.x,32),new THREE.MeshBasicMaterial({map:tx}));const v=new THREE.Vector3(0,.3,.93).applyAxisAngle(new THREE.Vector3(0,1,0),ry).add(hp);head.worldToLocal(v);fc.position.copy(v);const q=new THREE.Quaternion();head.getWorldQuaternion(q);fc.quaternion.copy(q.invert()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry));head.add(fc);laura.face=fc});
+  if(hips){const w2=new THREE.Vector3();hips.getWorldScale(w2);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.3/w2.x,.55/w2.x,.42/w2.x,18,1,true),new THREE.MeshStandardMaterial({color:'#1c1c22',side:THREE.DoubleSide,roughness:.5}));const hpw=new THREE.Vector3();hips.getWorldPosition(hpw);hpw.y-=.05;hips.worldToLocal(hpw);sk.position.copy(hpw);hips.add(sk)}}
 const lauraT={t:3,tgt:null};
 function lauraLife(dt){if(!laura.model)return;lauraLook();if(bubAt===laura||($('#panel')&&$('#panel').classList.contains('open'))){return}
   const g=laura.g,L=lauraT;if(L.tgt){const dx=L.tgt.x-g.position.x,dz=L.tgt.z-g.position.z,D=Math.hypot(dx,dz);if(D<.3){L.tgt=null;L.t=3+Math.random()*4;play(laura,['Dance','Wave','ThumbsUp','Jump','Yes','Dance'][Math.floor(Math.random()*6)],true)}else{const sp=Math.min(3.2,D);g.position.x+=dx/D*sp*dt;g.position.z+=dz/D*sp*dt;g.rotation.y=turnTo(g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-8*dt));play(laura,'Walking')}return}
@@ -605,7 +606,7 @@ let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
 bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura · your marketing assistant <span style="font-size:10px;background:#FFD43B33;color:#FFD43B;border-radius:6px;padding:1px 5px;vertical-align:middle">AI</span></b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Tap anyone in your crew to put them to work.<div class="opts"><button type="button" id="nb">Not you? Start again</button></div>`);$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
-window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={laura:()=>laura,sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
+window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={laura:()=>laura,cam:()=>[cam,ctl],sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>
 <script src="/pro/film.js?v=6"></script>

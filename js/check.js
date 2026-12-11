@@ -39,7 +39,12 @@
   }
   function me(text){var m=d.createElement('div');m.className='m u';m.textContent=text;chat.appendChild(m);scrollDown()}
 
-  function ask(){
+  // Back goes one question back, not off the page (Isreal, 11 Dec 2026)
+  var popping=false,pushed=0;
+  function goBack(fromPop){if(step<=0)return;var ms=chat.querySelectorAll('.m');for(var k=0;k<3&&ms.length-1-k>=0;k++)ms[ms.length-1-k].remove();step--;delete A[Q[step].id];if(!fromPop&&pushed>0){popping=true;pushed--;history.back();setTimeout(function(){popping=false},50)}ask(true)}
+  window.addEventListener('popstate',function(){if(popping)return;if(step>0&&step<Q.length){pushed=Math.max(0,pushed-1);goBack(true)}});
+  function ask(back){
+    if(!back&&step>0&&step<Q.length){history.pushState({bc:step},'');pushed++}
     bar.style.width=Math.round(step/Q.length*100)+'%';
     if(step>=Q.length){opts.innerHTML='';return finish()}
     var q=Q[step];opts.innerHTML='';
@@ -48,7 +53,7 @@
         opts.innerHTML='<form class="bc-text"><input id="bc-in" placeholder="'+esc(q.ph)+'" autocomplete="address-level2" aria-label="'+esc(q.q)+'"><button class="btn y" type="submit">Next</button><button class="btn o" type="button" data-skip>Skip</button></form>';
         var f=opts.querySelector('form'),inp=d.getElementById('bc-in');inp.focus();
         f.addEventListener('submit',function(e){e.preventDefault();var v=inp.value.trim();if(!v){inp.focus();return}A[q.id]=v.slice(0,40);me(A[q.id]);step++;ask()});
-        f.querySelector('[data-skip]').addEventListener('click',function(){A[q.id]='';me('Skip');step++;ask()});
+        f.querySelector('[data-skip]').addEventListener('click',function(){A[q.id]='';me('Skip');step++;ask()});if(step>0){var bk2=d.createElement('button');bk2.type='button';bk2.className='btn o';bk2.textContent='‹ Back';bk2.addEventListener('click',function(){goBack(false)});f.appendChild(bk2)}
         return;
       }
       opts.innerHTML=q.opts.map(function(o){return '<button type="button" class="bcc" data-v="'+o[0]+'"'+(q.multi?' aria-pressed="false"':'')+'>'+esc(o[1])+'</button>'}).join('')+(q.multi?'<button type="button" class="btn y" data-done>Show my results</button>':'');
@@ -62,6 +67,7 @@
         A[q.id]=on.map(function(b){return b.dataset.v});
         me(on.length?on.map(function(b){return b.textContent}).join(', '):'None of these yet');step++;ask();
       });
+      if(step>0){var bk=d.createElement('button');bk.type='button';bk.className='btn o';bk.textContent='‹ Back';bk.style.marginTop='6px';bk.addEventListener('click',function(){goBack(false)});opts.appendChild(bk)}
       var first=opts.querySelector('button');if(first&&!rm)first.focus({preventScroll:true});
     });
   }

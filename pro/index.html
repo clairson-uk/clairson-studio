@@ -469,6 +469,7 @@ const PERSONA={rivals:['Sharp-eyed and a bit nosy. Notices everything.',['Mornin
  ads:['Careful with money, straight talker.',['Small and safe first, then we scale what works.','Let\'s not waste a pound.','One number tells us if it worked. Let\'s pick it.']]};
 function memLine(id){const r=results.filter(x=>x.crew===id&&!x.loading&&!x.error);const w=(biz&&biz.wins||[]);const best=w.slice().sort((a,b)=>(+b.views||0)-(+a.views||0))[0];
   const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+  if(id==='found'&&r.length&&Date.now()-r[0].id>3*864e5)return `Last look was ${ago(r[0].id)}. New events, groups and searches will be out there since. I always find fresh ones, never the same twice.`;
   if(r.length)return `Last time we did "${r[0].label}", ${ago(r[0].id)}.${best&&id==='content'?` Your best so far: ${best.what||'a post'}${best.views?' ('+best.views+' views)':''}.`:''}`;
   if(best)return `I remember ${best.what||'your best post'}${best.views?' got '+best.views+' views':''}. Let's do more like it.`;return ''}
 function knock(c,job){play(c.p,'Jump',true);const n=job.data?Object.values(job.data).filter(Array.isArray).reduce((a,x)=>a+x.length,0):0;

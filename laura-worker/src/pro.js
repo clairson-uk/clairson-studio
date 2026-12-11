@@ -568,6 +568,7 @@ If you could not confirm a trend is current from this month's results, set "gene
       await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(d1, who1).run().catch(() => {});
       const msg1 = `Today is ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })}. Do a short piece of market research for this ${q1.creator ? "content creator" : "business"} so its AI marketing crew understands it before doing any work. ${q1.creator ? "Creator" : "Business"}: ${q1.name}, ${q1.trade}, ${q1.town || "UK"}.${q1.customer ? " Best customers (owner's words): " + q1.customer + "." : ""}${q1.offer ? " What they sell: " + q1.offer + "." : ""}
 Search the web (their area and their trade) and write a brief in plain British English, no em or en dashes, under 220 words, as short labelled lines:
+Known for: 2 to 4 signature products or services, named plainly (for a Nigerian restaurant: jollof rice and chicken, suya, puff puff; for a barber: skin fades, beard trims). From the profile, their own pages or what searches show for them; else what this kind of business is usually known for.
 Customers: who buys from this kind of ${q1.creator ? "creator" : "business"} here and why.
 Buying moments: when they decide and buy (days, times, seasons, triggers), and so the best days and times to post.
 Local scene: what's around them (high street, events, other businesses), only what searches showed.
@@ -672,7 +673,12 @@ Research like the sharpest marketing manager in this exact trade. Use web search
 </research_mode>
 
 `;
-    let userMsg = `Today is ${date} (UK).\n\n${creatorNote}${bizNote}${profile.brief ? `<market_brief note="Laura's background research on this business at sign-up; use it, check anything time-sensitive">\n${profile.brief}\n</market_brief>\n\n` : ""}<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}${facts.address ? "\nAddress: " + facts.address : ""}${facts.found ? "\nWhat their own listing says (confirmed by the owner): " + facts.found : ""}\n</business_profile>\n\n` + (wins ? `<owner_results>\n${wins}\n</owner_results>\nThese are this owner's real results from earlier jobs. Do more of what brought views and customers, less of what didn't, and when it fits say in one short line which earlier result shaped this. Never invent results.\n\n` : "") + (facts.rivals ? `<competitors_found_earlier>\n${facts.rivals}\n</competitors_found_earlier>\nBuild on these competitors where it helps: what is working for them and how this owner beats it.\n\n` : "") +
+    // HQ quality rule (Isreal, 11 Dec 2026, 22:23: "you should be strengthening Laura... this should never happen"):
+    // every job knows what the business is known for and shows it, so no ad or post is ever generic.
+    const sigLine = (String(profile.brief || "").match(/Known for:\s*([^\n]+)/i) || [])[1] || "";
+    const signature = (sigLine || String(profile.offer || "")).replace(/\s+/g, " ").trim().slice(0, 200);
+    const sigNote = signature ? `<signature>What ${profile.name} is known for: ${signature}. Name these in every picture, hook and post where it fits. A picture shows the actual product or service, never a generic shot or just words.</signature>\n\n` : "";
+    let userMsg = `Today is ${date} (UK).\n\n${creatorNote}${bizNote}${sigNote}${profile.brief ? `<market_brief note="Laura's background research on this business at sign-up; use it, check anything time-sensitive">\n${profile.brief}\n</market_brief>\n\n` : ""}<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}${facts.address ? "\nAddress: " + facts.address : ""}${facts.found ? "\nWhat their own listing says (confirmed by the owner): " + facts.found : ""}\n</business_profile>\n\n` + (wins ? `<owner_results>\n${wins}\n</owner_results>\nThese are this owner's real results from earlier jobs. Do more of what brought views and customers, less of what didn't, and when it fits say in one short line which earlier result shaped this. Never invent results.\n\n` : "") + (facts.rivals ? `<competitors_found_earlier>\n${facts.rivals}\n</competitors_found_earlier>\nBuild on these competitors where it helps: what is working for them and how this owner beats it.\n\n` : "") +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trendcards" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input && !fu ? `<owner_note>\n${input}\n</owner_note>\n\n` : "");
     // What Clairson already knows about who is doing well in this trade (the shared library).
@@ -735,6 +741,8 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       // Wikimedia Commons, free to use with credit; shown as an example to swap for the owner's own photo.
       if (kind === "ads" && Array.isArray(data.ads)) {
         const seen = {};
+        const sig1 = signature.split(/,|\band\b|;/)[0].trim();
+        data.ads.forEach((a) => { a.picture = a.picture || {}; if (!a.picture.photo && sig1) a.picture.photo = sig1; if (sig1 && a.picture.what && !new RegExp(sig1.split(" ")[0], "i").test(a.picture.what)) a.picture.what = sig1 + ": " + a.picture.what; });
         await Promise.all(data.ads.map(async (a) => { const q = String((a.picture && (a.picture.photo || a.picture.what)) || "").replace(/[^\w\s'-]/g, " ").trim().split(/\s+/).slice(0, 4).join(" ");
           if (!q) return; const ph = seen[q] || (seen[q] = commonsPhoto(q)); const r = await ph; if (r && a.picture) a.picture.img = r; }));
         // different ads, different photos where we can

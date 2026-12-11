@@ -51,6 +51,7 @@ body.big #bub,body.big #panel,body.big #dock,body.big .top,body.big #plain{zoom:
 .note{margin-top:12px;font-size:12px;opacity:.75;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
 .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#FFD43B;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes d{50%{opacity:.2}}
 .work{display:flex;gap:10px;align-items:center;padding:14px;border-radius:14px;background:rgba(255,255,255,.04)}
+#start{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:35;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 140px);overflow:auto;background:rgba(9,11,28,.97);border:2px solid #FFD43B;border-radius:20px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none}#start.open{display:block}#start h2{margin:0 0 4px;font-size:21px}#start .sub{opacity:.8;font-size:14px;margin-bottom:6px}#start input,#start textarea{width:100%;margin-top:6px;padding:11px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:#11162e;color:#fff;font:15px Inter,system-ui,sans-serif}#start .btn{width:100%;padding:12px;font-size:15px}#start em{display:block;font-style:normal;opacity:.7;font-size:12px;margin-top:8px}
 #grow{position:fixed;left:10px;bottom:96px;z-index:24;width:min(300px,calc(100vw - 20px));background:rgba(9,11,28,.95);border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:12px 14px;display:none}#grow.open{display:block}#grow input{width:100%}
 @media(max-width:640px){.top{flex-wrap:wrap;row-gap:4px}#panel{top:auto;bottom:88px;height:62vh;right:6px;width:calc(100vw - 12px)}.brand span{display:none}.top{gap:4px}.chip{padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -66,11 +67,13 @@ body.big #bub,body.big #panel,body.big #dock,body.big .top,body.big #plain{zoom:
   <button class="chip" id="mus" type="button" aria-pressed="false" title="Music">Music off</button>
   <button class="chip" id="big" type="button" aria-pressed="false" title="Make the words bigger">Bigger text</button>
   <button class="chip" id="lst" type="button" title="See everything as a simple list">Simple list</button>
+  <button class="chip y" id="bizc" type="button">Set up your business</button>
   <button class="chip" id="shopc" type="button" title="Your shop grows the longer you're with us">Your shop</button>
   <a class="chip y" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0OHbphkLA897QZ0DhZma5_RBxSkOfN_ePWVm3QwXuNDxi-IYwCIcQvBNrCsu7O_GAUziU_Ha9X" target="_blank" rel="noopener">Want it done for you?</a>
 </div>
 <nav id="dock" aria-label="Your crew"></nav>
 <div class="bub" id="bub" hidden></div>
+<div id="start" role="dialog" aria-label="Set up your crew"></div>
 <aside id="panel" aria-live="polite"><button id="px" type="button" aria-label="Close">×</button><div id="phead"><h2 id="ptitle"></h2><div class="who" id="pwho"></div><div id="tabs"></div></div><div id="pbody"></div></aside>
 <div id="grow"><b>Your shop grows with you</b><div style="font-size:13px;opacity:.85;margin:4px 0 8px">A small upgrade every week, a big one every month. Slide to see where you'd be.</div><input type="range" id="gr" min="0" max="16" step="1" value="0" aria-label="Weeks with Clairson"><div id="grl" style="font-weight:700;margin-top:4px"></div><button class="btn ghost" id="grx" type="button">Close</button></div>
 
@@ -229,31 +232,33 @@ new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb',g=>{gl=g;people.
 // ---------- talking ----------
 const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false;bub._h=0}function hush(){bub.hidden=true;bubAt=null}
 const opts=arr=>'<div class="opts">'+arr.map(([k,l])=>`<button type="button" data-k="${esc(k)}">${esc(l)}</button>`).join('')+'</div>';
+function card(html){hush();const c=$('#start');c.innerHTML=html;c.classList.add('open');return c}
+function bizChip(){$('#bizc').textContent=biz?biz.name+': change':'Set up your business';$('#bizc').classList.toggle('y',!biz)}
 const pickOne=(box,fn)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.k)});
 
 // onboarding: a few quick taps, then Laura researches straight away
 const TRADES=[['barber shop','Barber'],['independent café','Café'],['hair and beauty salon','Salon'],['cleaning company','Cleaner'],['takeaway','Takeaway'],['trades business (builder, plumber or electrician)','Trades'],['other','Other']];
 const GOALS=[['more new customers','More customers'],['fill quiet days','Fill quiet days'],['more Google reviews','More reviews'],['launch something new','Launching something']];
-function onboard(){$('#panel').classList.remove('open');walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);const d={trade:'',goal:''};
-  say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Hi, I'm Laura. Tell me about your business and your crew gets to work straight away.
+function onboard(){$('#panel').classList.remove('open');play(laura,'Wave',true);{const d={trade:'',goal:''};
+  const box=card(`<h2>Set up your crew</h2><div class="sub">Hi, I'm Laura (AI). Tell me your business and your crew of five gets to work on it. Takes 30 seconds.</div>
    <input id="ob-n" maxlength="60" placeholder="Business name" autocomplete="organization"><div class="lbl">What you do</div>${opts(TRADES)}<input id="ob-t" maxlength="80" placeholder="Type it, e.g. dog groomer" hidden>
    <input id="ob-w" maxlength="40" placeholder="Town, e.g. Wolverton" autocomplete="address-level2"><div class="lbl">What you want most</div>${opts(GOALS)}
    <button class="btn" id="ob-go" type="button">Find my business</button><em>Saved on this device only. Laura is an AI and can make mistakes.</em>`);
-  const [tb,gb]=bub.querySelectorAll('.opts');pickOne(tb,k=>{d.trade=k;$('#ob-t').hidden=k!=='other';if(k==='other')$('#ob-t').focus()});pickOne(gb,k=>d.goal=k);
+  const [tb,gb]=box.querySelectorAll('.opts');pickOne(tb,k=>{d.trade=k;$('#ob-t').hidden=k!=='other';if(k==='other')$('#ob-t').focus()});pickOne(gb,k=>d.goal=k);
   $('#ob-go').onclick=()=>{const name=$('#ob-n').value.trim(),trade=d.trade&&d.trade!=='other'?d.trade:$('#ob-t').value.trim(),town=$('#ob-w').value.trim();
     if(!name){$('#ob-n').focus();return}if(!trade){$('#ob-t').hidden=false;$('#ob-t').focus();return}if(!town){$('#ob-w').focus();return}
-    confirmBiz({name,trade,town,goal:d.goal})}})}
+    confirmBiz({name,trade,town,goal:d.goal})};$('#ob-n').focus()}}
 // before the crew works, the owner agrees which real business is theirs (or tells us it's new)
-function confirmBiz(b){say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Let me find ${esc(b.name)} online so the crew works on the real thing.<div class="work" style="margin-top:8px"><div class="dots"><i></i><i></i><i></i></div><span style="font-size:13px">Searching listings, websites and social pages</span></div>`);play(laura,'Yes');
+function confirmBiz(b){card(`<h2>Finding ${esc(b.name)}</h2>Let me find ${esc(b.name)} online so the crew works on the real thing.<div class="work" style="margin-top:8px"><div class="dots"><i></i><i></i><i></i></div><span style="font-size:13px">Searching listings, websites and social pages</span></div>`);play(laura,'Yes');
   fetch(API+'/pro/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({crew:'find',name:b.name,trade:b.trade,town:b.town})}).then(r=>r.json()).then(j=>{
     const m=(j.data&&j.data.matches)||[];
-    say(laura,`<b style="color:#FFD43B">Is this you?</b>${m.length?'':'I couldn\'t find '+esc(b.name)+' online. That\'s fine if it\'s new.'}${m.map((x,i)=>`<div class="card" style="margin:7px 0;padding:9px 10px"><b style="font-size:14px">${esc(x.name)}</b><div style="font-size:12px;opacity:.75">${esc([x.trade,x.address,x.source].filter(Boolean).join(' · '))}</div><div style="font-size:12.5px;margin-top:3px">${esc(x.about||'')}</div>${safe(x.link)?`<a href="${safe(x.link)}" target="_blank" rel="noopener nofollow" style="font-size:12px;color:#9fd0ff">Check it</a>`:''}<br><button class="btn" type="button" data-m="${i}" style="margin-top:6px">Yes, that's mine</button></div>`).join('')}
+    const box=card(`<h2>Is this you?</h2>${m.length?'':'I couldn\'t find '+esc(b.name)+' online. That\'s fine if it\'s new.'}${m.map((x,i)=>`<div class="card" style="margin:7px 0;padding:9px 10px"><b style="font-size:14px">${esc(x.name)}</b><div style="font-size:12px;opacity:.75">${esc([x.trade,x.address,x.source].filter(Boolean).join(' · '))}</div><div style="font-size:12.5px;margin-top:3px">${esc(x.about||'')}</div>${safe(x.link)?`<a href="${safe(x.link)}" target="_blank" rel="noopener nofollow" style="font-size:12px;color:#9fd0ff">Check it</a>`:''}<br><button class="btn" type="button" data-m="${i}" style="margin-top:6px">Yes, that's mine</button></div>`).join('')}
       <div class="opts"><button type="button" id="cb-new">${m.length?'None of these. It\'s new or not online':'It\'s new, let me describe it'}</button><button type="button" id="cb-back">Change what I typed</button></div>${j.data&&j.data.note?`<em>${esc(j.data.note)}</em>`:''}`);
-    bub.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{const x=m[+el.dataset.m];go(Object.assign(b,{name:x.name||b.name,trade:x.trade||b.trade,address:x.address||'',link:x.link||'',found:x.about||''}))});
+    box.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{const x=m[+el.dataset.m];go(Object.assign(b,{name:x.name||b.name,trade:x.trade||b.trade,address:x.address||'',link:x.link||'',found:x.about||''}))});
     $('#cb-new').onclick=()=>describe(b);$('#cb-back').onclick=()=>onboard()}).catch(()=>describe(b))}
-function describe(b){say(laura,`<b style="color:#FFD43B">Tell me about it</b>So the crew can do proper work, two quick ones.<div class="lbl">What do you sell, and roughly for how much?</div><textarea id="ds-o" placeholder="e.g. full English £9.50, coffee £2.80, open 7am to 2pm"></textarea><div class="lbl">Who are your best customers?</div><input id="ds-c" placeholder="e.g. builders before work, mums after school run"><button class="btn" id="ds-go" type="button">That's it, start the crew</button>`);$('#ds-o').focus();
+function describe(b){card(`<h2>Tell me about it</h2>So the crew can do proper work, two quick ones.<div class="lbl">What do you sell, and roughly for how much?</div><textarea id="ds-o" placeholder="e.g. full English £9.50, coffee £2.80, open 7am to 2pm"></textarea><div class="lbl">Who are your best customers?</div><input id="ds-c" placeholder="e.g. builders before work, mums after school run"><button class="btn" id="ds-go" type="button">That's it, start the crew</button>`);$('#ds-o').focus();
   $('#ds-go').onclick=()=>{const o=$('#ds-o').value.trim();if(o.length<8){$('#ds-o').focus();return}go(Object.assign(b,{offer:o,customer:$('#ds-c').value.trim()}))}}
-function go(b){biz=b;store.set('biz',biz);paintSign(biz.name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(()=>run('rivals','scout'),700)}
+function go(b){biz=b;store.set('biz',biz);$('#start').classList.remove('open');bizChip();paintSign(biz.name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(()=>run('rivals','scout'),700)}
 
 function meet(id){const c=byId[id];document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));if(!biz)return onboard();
   walkTo(c.p.g.position,2.8,()=>{play(c.p,'Wave',true);const story=id==='reviews';
@@ -261,8 +266,9 @@ function meet(id){const c=byId[id];document.querySelectorAll('#dock button').for
     const box=bub.querySelector('.opts');
     if(story){let pick='reviews';pickOne(box,k=>{pick=k;$('#story').placeholder=c.ask[k]||'Tell me the full story: what happened, who, when';$('#story').focus()});$('#go').onclick=()=>{const s=$('#story').value.trim();if(c.ask[pick]&&!s){$('#story').focus();return}run(id,pick,s)}}
     else pickOne(box,k=>{if(c.ask[k]){say(c.p,`<b style="color:${c.col}">${esc(c.n)}</b>${esc(c.ask[k])}<textarea id="story"></textarea><button class="btn" id="go" type="button">Do it</button>`);$('#story').focus();$('#go').onclick=()=>{const s=$('#story').value.trim();if(!s){$('#story').focus();return}run(id,k,s)}}else run(id,k)})})}
-function lauraHi(){walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>${biz?esc('Your crew is ready, '+biz.name+'. Tap anyone, or ask me anything.'):'Tell me about your business and I\'ll get the crew going.'}<div class="opts"><button type="button" id="lc">Chat with me</button><button type="button" id="le">${biz?'Change my business':'Start'}</button></div><em>Laura is an AI and can make mistakes.</em>`);
-  $('#lc').onclick=()=>{if(window.lauraOpen)window.lauraOpen()};$('#le').onclick=()=>{biz=null;onboard()}})}
+function lauraHi(){if(!biz)return onboard();walkTo(laura.g.position,2.8,()=>{play(laura,'Wave',true);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>${biz?esc('Your crew is ready, '+biz.name+'. Tap anyone, or ask me anything.'):'Tell me about your business and I\'ll get the crew going.'}<div class="opts"><button type="button" id="lc">Chat with me</button><button type="button" id="le">${biz?'Change my business':'Start'}</button></div><em>Laura is an AI and can make mistakes.</em>`);
+  $('#lc').onclick=()=>{if(window.lauraOpen)window.lauraOpen()};$('#le').onclick=()=>{biz=null;store.set('biz',null);bizChip();onboard()}})}
+$('#bizc').onclick=()=>{biz=null;store.set('biz',null);results.length=0;paintSign('Your business');bizChip();onboard()};
 
 // ---------- jobs: the crew does the work, shown as visuals ----------
 function run(id,tool,story,followup,parent){const c=byId[id];hush();if(!biz)return onboard();busy[id]=1;dockBusy();
@@ -338,6 +344,7 @@ const ray=new THREE.Raycaster(),v2=new THREE.Vector2();let down=null,lastX=0,las
 R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];lastX=e.clientX;lastY=e.clientY;music.wake()});
 R.domElement.addEventListener('pointermove',e=>{if(view==='first'&&down&&e.buttons){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-1.1,Math.min(.9,pitch-(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY}});
 R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7){down=null;return}down=null;v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,cam);
+  if(!biz){onboard();return}
   const h=ray.intersectObjects(picks,false)[0];if(!h){hush();return}const u=h.object.userData;
   if(u.crew)return meet(u.crew);if(u.laura)return lauraHi();if(u.shop)return openGrow();if(u.me){say(me,'<b>This is you</b>Tap the street to walk. Switch views at the top.');setTimeout(()=>{if(bubAt===me)hush()},2500);return}
   if(u.ground){hush();const x=Math.max(-HALF+.8,Math.min(HALF-.8,h.point.x)),z=Math.max(-LEN/2+3,Math.min(LEN/2-3,h.point.z));target={x,z};arrive=null;mk.position.set(x,.04,z);mk.visible=true}});
@@ -431,7 +438,7 @@ let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
   if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max((bub._h||(bub._h=bub.offsetHeight))+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
-setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Tap anyone in your crew to put them to work.<div class="opts"><button type="button" id="nb">Not you? Start again</button></div>`);$('#nb').onclick=()=>{biz=null;store.set('biz',null);results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},1200);
+bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Tap anyone in your crew to put them to work.<div class="opts"><button type="button" id="nb">Not you? Start again</button></div>`);$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
 window.proTest={run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>

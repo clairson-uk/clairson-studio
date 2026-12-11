@@ -95,7 +95,7 @@ def page(path, title, desc, body, cur="", robots=""):
 <script src="/js/site.js?v={VER}" defer></script>
 <script src="/js/laura.js?v={LV}" defer></script>
 <script src="/js/laura3d.js?v={L3}" defer></script>
-<script src="/js/welcome.js?v=3" defer></script>
+<script src="/js/welcome.js?v=4" defer></script>
 </body>
 </html>
 '''
@@ -546,7 +546,7 @@ HV10 = f'''<section class="hx" data-scene data-step="0">
    <p class="mfoot"><a class="btn y" data-more href="/websites/"><span data-mlab>See how we do it</span> {AR}</a><small>A picture of what we build. Not a promise of results.</small></p>
   </div></div>
   <div class="hxpanel">
-   <div class="cwh"><h1>Welcome to <span class="hl">Clairson.</span></h1>
+   <div class="cwh"><h1><span class="hl">Welcome.</span></h1>
    <p class="cwh-l">We help UK businesses get found and get customers.</p>
    <div class="cwh-g"><a href="/websites/" style="--d:.15s"><i>🌐</i><b>Websites</b><small>Built and kept up to date</small></a><a href="/social-media/" style="--d:.3s"><i>🎬</i><b>Social media</b><small>Posts and short videos</small></a><a href="/ads/" style="--d:.45s"><i>📣</i><b>Ads</b><small>Facebook, Instagram, TikTok, Google</small></a><a href="/laura/" style="--d:.6s"><i>🤖</i><b>Laura Pro</b><small>Your AI crew, £39 a month</small></a></div>
    <div class="cwh-b"><button class="btn y" type="button" data-cwfit>✨ Find what fits you</button><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div></div>

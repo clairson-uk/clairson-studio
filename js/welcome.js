@@ -52,7 +52,7 @@
       P.querySelector('[data-re]').onclick=function(e){e.preventDefault();A=[];step=0;draw()}}
     P.querySelector('.cw-x').onclick=close}
   function intro(done){var o=d.createElement('div');o.id='cw-in';o.setAttribute('role','dialog');o.setAttribute('aria-label','Welcome to Clairson');
-    o.innerHTML='<button class="cw-k" type="button">Skip</button><h2 class="cw-s">Welcome to <span class="cw-y">Clairson</span></h2><p class="cw-s" style="animation-delay:.5s">We help UK businesses get found and get customers.</p><div class="cw-g">'+
+    o.innerHTML='<button class="cw-k" type="button">Skip</button><h2 class="cw-s"><span class="cw-y">Welcome.</span></h2><p class="cw-s" style="animation-delay:.5s">We help UK businesses get found and get customers.</p><div class="cw-g">'+
       [['🌐','Websites','built and kept up to date'],['🎬','Social media','posts and short videos'],['📣','Ads','Facebook, Instagram, TikTok, Google'],['🤖','Laura Pro','your AI crew, £39 a month']].map(function(t,i){return'<div class="cw-t" style="animation-delay:'+(1.1+i*.35)+'s"><i>'+t[0]+'</i><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join('')+
       '</div><p class="cw-s" style="animation-delay:3.2s;margin-top:26px;color:#FFD43B;opacity:1">Let’s find what fits you</p><span class="cw-bar"></span>';
     d.body.appendChild(o);var end=function(){if(!o.parentNode)return;o.classList.add('cw-out');setTimeout(function(){o.remove();done()},600)};

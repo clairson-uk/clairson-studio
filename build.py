@@ -220,12 +220,15 @@ home = f'''<section class="hero band"><div class="wrap">
  </div>
 </div></section>
 {MARQ}
-<section class="band tight"><div class="wrap facts">
- <div class="rv"><b><span class="cu" data-to="10">10</span></b><small>working days to go live</small></div>
- <div class="rv d1"><b><span class="cu" data-to="4">4</span></b><small>services, joined up by one plan</small></div>
- <div class="rv d2"><b><span class="cu" data-to="15">15</span> min</b><small>free first call, no obligation</small></div>
- <div class="rv d3"><b>£<span class="cu" data-to="0">0</span></b><small>of your ad budget passes through us</small></div>
- <a class="rv d4 lpfact" href="/laura/"><span class="lptag">Laura Pro · AI agents</span><b>£<span class="cu" data-to="39">39</span></b><small>a month to do it yourself. 5 free jobs, no card.</small><span class="lptick" aria-hidden="true"><i>Finding your competitors</i><i>Hunting deals near you</i><i>Planning this week's videos</i><i>Writing your posts</i><i>Coaching your filming</i></span></a>
+<section class="band tight"><div class="wrap">
+ <div class="head"><div class="rv"><span class="eyebrow">New here? Start with the numbers</span><h2>What working with Clairson looks like.</h2></div><p class="lede rv d1">Five plain facts, so you know what you get, how fast, and what it costs before you talk to anyone.</p></div>
+ <div class="facts">
+ <div class="rv"><b><span class="cu" data-to="10">10</span></b><strong>working days to go live</strong><small>Your website and profiles are live within 10 working days of your yes.</small></div>
+ <div class="rv d1"><b><span class="cu" data-to="4">4</span></b><strong>services, one plan</strong><small>Website, ads, social media and strategy, run together so they pull the same way.</small></div>
+ <div class="rv d2"><b><span class="cu" data-to="15">15</span><em> min</em></b><strong>free first call</strong><small>We look at your business and tell you what we'd fix first. No obligation.</small></div>
+ <div class="rv d3"><b>£<span class="cu" data-to="0">0</span></b><strong>of your ad budget passes through us</strong><small>You pay the ad platform directly, so every pound of ad spend goes on ads.</small></div>
+ <a class="rv d4 lpfact" href="/laura/"><span class="lptag">Laura Pro · AI agents</span><b>£<span class="cu" data-to="39">39</span></b><strong>a month to do it yourself</strong><small>Your own AI marketing agents. 5 free jobs, no card.</small><span class="lptick" aria-hidden="true"><i>Finding your competitors</i><i>Hunting deals near you</i><i>Planning this week's videos</i><i>Writing your posts</i><i>Coaching your filming</i></span><span class="lpgo">Try it free</span></a>
+ </div>
 </div></section>
 <section class="band tight"><div class="wrap"><div class="cta chk rv" style="background:var(--night);color:#fff"><div><span class="eyebrow">Free · 2 minutes · no sign-up</span><h2>Where is your business losing customers?</h2><p class="lede" style="color:#d5d9ee">14 quick questions. Your score out of 100, where enquiries slip away, and the three fixes to make this week.</p>
  <ul class="chkf"><li><b>Your score</b><span>Google, reviews, website, social, replies</span></li><li><b>What it costs</b><span>Missed enquiries, in plain numbers</span></li><li><b>This week's plan</b><span>The 3 fixes that matter most</span></li></ul>

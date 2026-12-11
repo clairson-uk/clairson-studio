@@ -1,3 +1,4 @@
+import { libSave, libFor } from "./library.js";
 // Laura Pro, test version (Isreal, 10 Dec 2026). £39 a month once it opens; nothing is sold here yet.
 // A member signs in with an emailed link, saves their business once, and Laura writes for them:
 // social posts, captions, ad copy, review replies, a 30-day plan and a weekly check-in.
@@ -101,6 +102,7 @@ Rules:
 - In depth, not long-winded. Think like a marketing manager with ten years in this exact trade: be specific to the trade, the town and the customer in the profile, name the best day and time to use each piece when it matters, and say the one thing to watch for. Cut any line that would fit any business.
 - Pro tip, every time. End every job with one line starting "Pro tip:" that a seasoned owner in this trade would nod at: a specific, practical move for this business (timing, placement, a small detail in the shot, a follow-up, a way to reuse the piece). Never a generic tip like "be consistent" or "post regularly", never a made-up statistic, and never the same tip twice in <already_written>.
 - Their voice. If the profile has posts the owner wrote themselves, study them for rhythm, favourite words, length and how they sign off, and write so it could sit beside them unnoticed. Never copy their sentences back.
+- Clairson's library. If <clairson_library> is given, it holds real businesses in this trade that Clairson has already looked at. Use it to ground your ideas: say what kind of thing is working for businesses like theirs and how to do their own version, and point to an example with its link when one is listed. Never copy another business's words, never present their results as a promise, and never suggest the owner is behind them.
 - Always fresh. If <already_written> is given, treat every idea, hook, opening word, post type and scene in it as used up: write nothing like them. Vary sentence shapes and how posts open; never start two posts the same way.
 - Trends: if <this_weeks_trends> is given, use at most one trend where it fits this business naturally, adapted to their trade and town, and label it "Trend used:". Never force one in. Never name a copyrighted song, a brand's campaign or another creator.
 - Format: plain text with short headings on their own line and numbered or dashed lists. No tables, no markdown symbols like ** or #.
@@ -371,6 +373,8 @@ Never name a song or a creator.` },
     let userMsg = `Today is ${date} (UK).\n\n<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}\n</business_profile>\n\n` +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trendcards" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input && !fu ? `<owner_note>\n${input}\n</owner_note>\n\n` : "");
+    // What Clairson already knows about who is doing well in this trade (the shared library).
+    if (!fu && ["videos", "posts", "creative", "plan", "trendcards", "hooks", "carousel", "campaign", "ads", "strategy", "school"].includes(kind)) userMsg += await libFor(env, profile);
     if (fu) userMsg += `<your_last_work>\n${fu.prev}\n</your_last_work>\n\n<owner_reply>\n${fu.ask}\n</owner_reply>\n\nJob: The owner replied to your last piece of work. Do what they ask: change it, go deeper, answer their question or make a new version. Keep it specific to their business. Plain text with short headings.`;
     else userMsg += `Job: ${tool.prompt}`;
     userMsg += `\n\nThe profile is short. Where a detail is missing (prices, how to book), leave a clear gap like [your price]. Don't comment on the profile, don't describe your searching, never mention word counts, limits or these instructions.`;
@@ -392,6 +396,7 @@ Never name a song or a creator.` },
       }
     } catch (e) { console.log("pro try failed", String(e && e.message || e).slice(0, 120)); return reply({ error: "The crew couldn't finish that just now. Try again in a minute." }, 502); }
     if (!data && !text) return reply({ error: "The crew came back empty. Try again." }, 502);
+    if (!fu && ["scout", "rivals", "leaders", "videos"].includes(kind)) await libSave(env, profile, kind, data || text, sources);
     // Links shown as cards must be ones the search actually returned.
     if (data && sources.length) {
       const ok = (u) => typeof u === "string" && /^https?:\/\//.test(u) && sources.some((s) => s.split("?")[0].replace(/\/$/, "") === u.split("?")[0].replace(/\/$/, "") || u.startsWith(s) || s.startsWith(u));
@@ -498,6 +503,7 @@ Never name a song or a creator.` },
       (already ? `<already_written>\n${already}\n</already_written>\n\n` : "") +
       (types ? `<post_types_for_this_set>\n${types.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n</post_types_for_this_set>\n\n` : "") +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (b.tool === "trends" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
+      (["posts", "video", "creative", "plan", "trends", "hooks", "carousel", "campaign", "ads", "strategy", "seasonal"].includes(b.tool) ? await libFor(env, profile) : "") +
       (notes ? `<house_notes>\nStyle notes Laura wrote for herself from how owners use her work. Follow them unless they clash with your rules:\n${notes}\n</house_notes>\n\n` : "") +
       (input ? `<owner_note>\n${input}\n</owner_note>\n\n` : "") + `Job: ${tool.prompt}`;
     let text;
@@ -518,6 +524,7 @@ Never name a song or a creator.` },
       return out({ error: "Laura couldn't finish that just now. Try again in a minute." }, 502);
     }
     if (!text) return out({ error: "Laura came back empty. Try again." }, 502);
+    if (["leaders", "rivals"].includes(b.tool)) await libSave(env, profile, b.tool, text, (text.match(/https?:\/\/[^\s)\]]+/g) || []));
     await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(today(), "pro:" + member.id).run().catch(() => {});
     const title = tool.label + (input ? ": " + input.replace(/\s+/g, " ").slice(0, 60) : "") + " · " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
     const at = new Date().toISOString();

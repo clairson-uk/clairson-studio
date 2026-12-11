@@ -17,6 +17,7 @@ import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
 import { lauraVoice, serveAudio } from "./voice.js";
 import { handlePro, proWeekly, refreshTrends, improvePro } from "./pro.js";
+import { libFromChats } from "./library.js";
 
 const MAX_TURNS = 24;
 const MAX_CHARS = 1500;
@@ -308,6 +309,10 @@ async function daily(env) {
     const lead = await env.DB.prepare("SELECT lead FROM convos WHERE convo = ?").bind(c.convo).first();
     done.push({ ...c, ...s, lead: lead && lead.lead });
   }
+  // Shared library: research the trades and towns visitors told Laura about yesterday (at most 3 a day), so Laura Pro
+  // has real examples ready for the next business like them. Filed by trade and town, never by who asked.
+  let libNote = "";
+  if (done.length) { const got = await libFromChats(env, { claude }, done, 3).catch(() => []); if (got.length) libNote = "Library: Laura researched who is doing well for " + got.join("; ") + "."; }
   if (!done.length) {
     if (fun.busy) await emailIsreal(env, "Laura's day: no full conversations yesterday", `Yesterday (${y}):\n${fun.text}\n\n${health}`);
     return;
@@ -323,7 +328,7 @@ async function daily(env) {
   const body = [
     `Laura talked to ${done.length} visitor${done.length === 1 ? "" : "s"}: ${count("hot")} hot, ${count("warm")} warm, ${count("cold")} cold.`,
     "Hot ones who sent their details are also in your \"Clairson leads\" label. Anonymous ones can't be contacted; use them to see what owners need.", "",
-    `YESTERDAY'S NUMBERS (${y})`, fun.text, health, "",
+    `YESTERDAY'S NUMBERS (${y})`, fun.text, health, ...(libNote ? [libNote] : []), "",
     done.map(block).join("\n\n"),
   ].join("\n");
   await emailIsreal(env, `Laura's conversations: ${count("hot")} hot, ${count("warm")} warm, ${count("cold")} cold`, body);

@@ -238,7 +238,7 @@ const pickOne=(box,fn)=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>
 
 // onboarding: a few quick taps, then Laura researches straight away
 const TRADES=[['barber shop','Barber'],['independent café','Café'],['hair and beauty salon','Salon'],['cleaning company','Cleaner'],['takeaway','Takeaway'],['trades business (builder, plumber or electrician)','Trades'],['other','Other']];
-const GOALS=[['more new customers','More customers'],['fill quiet days','Fill quiet days'],['more Google reviews','More reviews'],['launch something new','Launching something']];
+const GOALS=[['more new customers','More customers'],['fill quiet days','Fill quiet days'],['more Google reviews','More reviews'],['launch something new','Launching something'],['grow my social media presence','Grow my social presence']];
 function onboard(){$('#panel').classList.remove('open');play(laura,'Wave',true);{const d={trade:'',goal:''};
   const box=card(`<h2>Set up your crew</h2><div class="sub">Hi, I'm Laura (AI). Tell me your business and your crew of five gets to work on it. Takes 30 seconds.</div>
    <input id="ob-n" maxlength="60" placeholder="Business name" autocomplete="organization"><div class="lbl">What you do</div>${opts(TRADES)}<input id="ob-t" maxlength="80" placeholder="Type it, e.g. dog groomer" hidden>

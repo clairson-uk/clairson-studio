@@ -328,6 +328,12 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
   if (!key || !env.DB) return html(loginPage("Laura Pro isn't set up on this Worker yet."), 503);
 
   // Laura Pro crew page (www.clairson.co.uk/pro/): the real Pro jobs, no sign-in, 5 a day per visitor, 200 a day in total (Isreal agreed, 11 Dec 2026).
+  // Live work feed: what the agent is doing right now, polled by the page while a job runs (11 Dec 2026)
+  if (request.method === "GET" && p === "/pro/steps") {
+    const pid = (url.searchParams.get("pid") || "").replace(/[^a-z0-9]/g, "").slice(0, 24);
+    const rows = pid ? await all(env, "SELECT n, line FROM job_steps WHERE pid = ? ORDER BY n", pid) : [];
+    return new Response(JSON.stringify({ steps: rows.map((r) => { try { return JSON.parse(r.line); } catch (e) { return null; } }).filter(Boolean) }), { headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" } });
+  }
   if (request.method === "POST" && p === "/pro/owner-pass") {
     const day = today();
     const sent = ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = 'ownerpass'", day)) || {}).n || 0;
@@ -535,10 +541,13 @@ Research like the sharpest marketing manager in this exact trade. Use web search
     if (!fu && /Already shown/i.test(input || "")) userMsg += `\n\nThis owner has used this job before. Everything in your answer must be new: no idea, name, line or example from the already-shown list. Go wider each time: from their street, to their town, to the best similar businesses and brands anywhere, so it keeps inspiring them.`;
     userMsg += `\n\nThe profile is short. Where a detail is missing (prices, how to book), leave a clear gap like [your price]. Don't comment on the profile, don't describe your searching, never mention word counts, limits or these instructions.`;
     let text = "", data = null, sources = [];
+    const pid = String(b.pid || "").replace(/[^a-z0-9]/g, "").slice(0, 24);
+    let stepN = 0;
+    const stepper = pid.length >= 8 ? (k, v) => { const n = stepN++; if (n > 40) return; if (n === 0) env.DB.prepare("DELETE FROM job_steps WHERE t < ?").bind(Date.now() - 3600000).run().catch(() => {}); env.DB.prepare("INSERT INTO job_steps (pid, n, line, t) VALUES (?, ?, ?, ?)").bind(pid, n, JSON.stringify({ k, v }), Date.now()).run().catch(() => {}); } : null;
     try {
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       for (let go = 0; go < 2 && !data && text.length < 300; go++) {
-        const r = await claude(env, { system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: fu ? 1800 : (tool.tokens || { plan: 3800, campaign: 3800, strategy: 3400, creative: 2800, film: 2800, posts: 3000, trends: 3000 }[kind] || 2200), search: !fu && (Boolean(tool.search) || !["comments", "enquiry", "mediakit", "caption", "film", "review", "winback", "ask"].includes(kind)), searches: Math.max(tool.searches || 2, profile.kind === "creator" ? 5 : 4) });
+        const r = await claude(env, { onStep: stepper, system: SYSTEM, messages: [{ role: "user", content: userMsg }], maxTokens: fu ? 1800 : (tool.tokens || { plan: 3800, campaign: 3800, strategy: 3400, creative: 2800, film: 2800, posts: 3000, trends: 3000 }[kind] || 2200), search: !fu && (Boolean(tool.search) || !["comments", "enquiry", "mediakit", "caption", "film", "review", "winback", "ask"].includes(kind)), searches: Math.max(tool.searches || 2, profile.kind === "creator" ? 5 : 4) });
         sources = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || []), ...ytLinks])].filter(Boolean).slice(0, 80);
         if (card) {
           const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);

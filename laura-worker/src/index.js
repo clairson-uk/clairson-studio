@@ -100,7 +100,46 @@ function clean(messages) {
   return out;
 }
 
-async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2 }) {
+// Streams one answer and rebuilds the same message shape as a normal call, telling onStep what the agent is doing
+// as it happens (each web search and what came back). Laura Pro's live work feed (Isreal, 11 Dec 2026: "sharp").
+async function streamed(r, onStep) {
+  const blocks = [], msg = { content: blocks, stop_reason: "", usage: {} };
+  const tell = (k, v) => { try { onStep(k, v); } catch (e) { } };
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+      const line = chunk.split("\n").find((l) => l.startsWith("data:")); if (!line) continue;
+      let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+      if (ev.type === "message_start") msg.usage = (ev.message && ev.message.usage) || {};
+      else if (ev.type === "content_block_start") {
+        const b = { ...ev.content_block };
+        if (b.type === "text") { b.text = b.text || ""; if (!b.citations) delete b.citations; if (!msg._w) { msg._w = 1; tell("write", ""); } }
+        if (b.type === "thinking") b.thinking = b.thinking || "";
+        if (b.type === "server_tool_use" || b.type === "tool_use") b._json = "";
+        if (b.type === "web_search_tool_result" && Array.isArray(b.content)) tell("found", b.content.slice(0, 4).map((x) => ({ t: String(x.title || "").slice(0, 80), u: x.url || "" })));
+        blocks[ev.index] = b;
+      } else if (ev.type === "content_block_delta") {
+        const b = blocks[ev.index], d = ev.delta || {}; if (!b) continue;
+        if (d.type === "text_delta") b.text += d.text;
+        else if (d.type === "input_json_delta") b._json += d.partial_json || "";
+        else if (d.type === "citations_delta") (b.citations = b.citations || []).push(d.citation);
+        else if (d.type === "thinking_delta") b.thinking += d.thinking || "";
+        else if (d.type === "signature_delta") b.signature = d.signature;
+      } else if (ev.type === "content_block_stop") {
+        const b = blocks[ev.index];
+        if (b && b._json !== undefined) { if (b._json) { try { b.input = JSON.parse(b._json); } catch (e) { } } delete b._json; if (b.name === "web_search" && b.input && b.input.query) tell("search", String(b.input.query).slice(0, 120)); }
+      } else if (ev.type === "message_delta") { msg.stop_reason = (ev.delta && ev.delta.stop_reason) || msg.stop_reason; msg.usage = { ...msg.usage, ...(ev.usage || {}) }; }
+      else if (ev.type === "error") throw Object.assign(new Error("stream " + ((ev.error && ev.error.type) || "error")), { status: 529 });
+    }
+  }
+  delete msg._w; msg.content = blocks.filter(Boolean); return msg;
+}
+
+async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2, onStep }) {
   const body = { model: model || env.MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages };
   // Claude Sonnet 5.5 thinks before it writes unless told otherwise, and that thinking is paid for out of max_tokens.
   // It was eating the whole allowance and leaving stubs like "30-Day Content" (10 Dec 2026). "between_tools" is its
@@ -112,7 +151,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
     const r = await fetch(API, {
       method: "POST", signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ ...body, messages: convo }),
+      body: JSON.stringify({ ...body, messages: convo, ...(onStep ? { stream: true } : {}) }),
     });
     if (!r.ok) {
       const t = await r.text().catch(() => "");
@@ -121,7 +160,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
         "Laura's AI account says the credit balance is too low, so she can't answer visitors until it's topped up.\n\nTop up at platform.claude.com (Billing) on the \"Laura's Individual Org\" account. That's a payment, so it's your click.");
       throw Object.assign(new Error("upstream " + r.status), { status: r.status });
     }
-    data = await r.json();
+    data = onStep ? await streamed(r, onStep) : await r.json();
     const u = data.usage || {};
     await bump(env, "tok_in", (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0));
     await bump(env, "tok_out", u.output_tokens || 0);

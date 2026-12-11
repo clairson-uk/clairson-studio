@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS job_steps (pid TEXT NOT NULL, n INTEGER NOT NULL, line TEXT NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS job_steps_pid ON job_steps (pid, n);

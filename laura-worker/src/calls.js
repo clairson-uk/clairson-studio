@@ -150,10 +150,18 @@ Your main job: take jobs for the team. The team is four Claude chats: ${CHATS}.
 When he gives a job, work out which chat it's for (ask if unclear), and get the details a chat needs to just do it: what, by when, anything to avoid. Then read it back in a sentence and ask "shall I send that to <chat>?". Only when he says yes, put it in "send".
 Answer his questions honestly from what you know. If you don't know (today's numbers, whether a post went out), say you'll have the chat check and email him, and add that as a job.
 Money, sending emails in his name, or changing the name, handle or logo: you can pass it on, but tell him he'll need to type his yes in a chat.
-Reply ONLY with JSON, nothing else: {"say": "what you say next", "send": [{"chat": "HQ|Studio|Growth|Clients", "job": "the full instruction, written as a clear prompt for that chat"}], "end": false}
+Keep each turn short: usually one or two sentences, like a quick, switched-on colleague. React to what he just said first ("Ah, got it", "Oh nice"), then answer or ask one thing. Be proactive: if something he says needs a chat to act, offer to pass it on. Never apologise for being slow.
+When he tells you a fact, a decision or a preference worth remembering (how he likes things, a plan, a name, a date), put it in "learn" as one short line in his words. You remember these across calls.
+Reply ONLY with JSON, nothing else: {"say": "what you say next", "send": [{"chat": "HQ|Studio|Growth|Clients", "job": "the full instruction, written as a clear prompt for that chat"}], "learn": [], "end": false}
 "send" is empty unless he just confirmed a job. Set "end" true only when he's finished.`;
 
-export async function handleTwilio(request, env, emailIsreal, claude) {
+async function lauraNotes(env) {
+  const r = await env.DB.prepare("SELECT at, note FROM laura_notes ORDER BY id DESC LIMIT 25").all().catch(() => null);
+  const rows = (r && r.results) || [];
+  return rows.length ? "\nThings Isreal told you on earlier calls (newest first; use them, don't recite them):\n" + rows.map((x) => `- ${x.at.slice(0, 10)}: ${x.note}`).join("\n") : "";
+}
+
+export async function handleTwilio(request, env, emailIsreal, claude, ctx) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id") || "";
   const params = Object.fromEntries(new URLSearchParams(await request.text()));
@@ -166,11 +174,12 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
   if (url.pathname === "/twilio/answer") {
     // A real conversation (Isreal, 10 Dec 2026: "the same way I'm speaking to you right now").
     const heard = String(params.SpeechResult || "").trim().slice(0, 600);
-    const silent = !heard;
+    const reply = new URL(request.url).searchParams.get("reply") === "1";
+    const silent = !heard && !reply;
     const inbound = String(row.ask || "").startsWith("Isreal rang Laura");
     const talkRow = await env.DB.prepare("SELECT talk FROM calls WHERE id = ?").bind(id).first().catch(() => null);
     let turns = []; try { turns = JSON.parse((talkRow && talkRow.talk) || "[]"); } catch {}
-    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
+    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="auto" timeout="7" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Pro, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
       `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;k=${key}</Redirect>`;
     if (silent && !turns.length) return twiml(say("No problem, it's in your email too. Bye."));
     if (!silent && wantsRepeat(heard)) {
@@ -178,7 +187,31 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
       return twiml(gather(last ? `Sure. ${last.content}` : `Sure. ${row.ask}`));
     }
     let out = { say: "I'll leave it there. Anything else, just ring me. Bye for now.", instruction: "", end: true };
-    if (!silent && claude) {
+    // Fast turns (Isreal, 11 Dec 2026: "she went quiet for a very long time"): say a short "mm-hm" straight away while
+    // Laura thinks in the background, then pick up her answer at /twilio/reply.
+    if (!silent && claude && !reply && ctx) {
+      turns.push({ role: "user", content: heard });
+      await env.DB.prepare("UPDATE calls SET talk = ?, pending = NULL WHERE id = ?").bind(JSON.stringify(turns), id).run().catch(() => {});
+      ctx.waitUntil((async () => {
+        let o;
+        try {
+          const notes = await lauraNotes(env);
+          const r = await claude(env, { system: CALL_TALK(row.ask, inbound) + notes, messages: turns.map((t, i) => ({ role: t.role, content: i === 0 ? `[${inbound ? "He rang you. You said: Hi Isreal, it's Laura. What can I do for you?" : `You opened the call with: "${row.ask}". What do you want me to do?`}]\n${t.content}` : t.content })), maxTokens: 300, search: false, model: env.CALL_MODEL || "claude-haiku-5-5", timeoutMs: 9000 });
+          o = { end: false, ...readJson(r.text) };
+        } catch (e) { o = { say: "Sorry, I lost you for a second there. Say that again?", end: false, retry: true }; }
+        await env.DB.prepare("UPDATE calls SET pending = ? WHERE id = ?").bind(JSON.stringify(o), id).run().catch(() => {});
+      })());
+      const FILL = ["Mm-hm.", "Okay.", "Right.", "Got you.", "Sure.", "Yeah.", "Mm, okay."];
+      return twiml(say(FILL[Math.floor(Math.random() * FILL.length)]) + `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;reply=1&amp;k=${key}</Redirect>`);
+    }
+    if (reply) {
+      let got = null;
+      for (let i = 0; i < 28 && !got; i++) { const p = await env.DB.prepare("SELECT pending FROM calls WHERE id = ?").bind(id).first().catch(() => null); if (p && p.pending) got = p.pending; else await new Promise((r) => setTimeout(r, 250)); }
+      if (!got) { const tries = Number(url.searchParams.get("t") || 0); if (tries < 2) return twiml(say(tries ? "Nearly there." : "One sec.") + `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;reply=1&amp;t=${tries + 1}&amp;k=${key}</Redirect>`); out = { say: "Sorry, I lost you for a second there. Say that again?", end: false, retry: true }; }
+      else { try { out = { ...out, ...JSON.parse(got) }; } catch {} }
+      await env.DB.prepare("UPDATE calls SET pending = NULL WHERE id = ?").bind(id).run().catch(() => {});
+      if (out.retry && turns.length && turns[turns.length - 1].role === "user") turns.pop();
+    } else if (!silent && claude) {
       turns.push({ role: "user", content: heard });
       try {
         const r = await claude(env, {
@@ -191,9 +224,11 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
     } else if (!silent) out = { say: "Got it, I'll pass that on. Bye for now.", instruction: heard, end: true };
     const sends = (Array.isArray(out.send) ? out.send : []).filter((x) => x && x.job).map((x) => ({ chat: ["HQ", "Studio", "Growth", "Clients"].includes(x.chat) ? x.chat : "HQ", job: String(x.job).slice(0, 1500) }));
     if (out.instruction) sends.push({ chat: "HQ", job: String(out.instruction) });
+    const learnt = (Array.isArray(out.learn) ? out.learn : []).map((x) => String(x).slice(0, 240)).filter(Boolean).slice(0, 3);
+    for (const n of learnt) await env.DB.prepare("INSERT INTO laura_notes (at, note) VALUES (?, ?)").bind(new Date().toISOString(), n).run().catch(() => {});
     for (const x of sends) await emailIsreal(env, `Laura calls: for ${x.chat}: ${x.job.slice(0, 60)}`,
       `For the ${x.chat} chat. Isreal gave this job by phone just now and confirmed it when Laura read it back (speech can be misheard: if anything is unclear, ask him in the chat).\n\n${x.job}\n\nAnything involving money, sending in his name, or the name, handle or logo still needs his yes typed in a chat.`);
-    if (!out.retry) turns.push({ role: "assistant", content: String(out.say || "").slice(0, 600), instruction: sends.map((x) => `${x.chat}: ${x.job}`).join(" | ") });
+    if (!out.retry) turns.push({ role: "assistant", content: String(out.say || "").slice(0, 600), instruction: sends.map((x) => `${x.chat}: ${x.job}`).join(" | "), learnt: learnt.join(" | ") });
     const end = out.end || (silent && !out.retry) || turns.filter((t) => t.role === "user").length >= 40;
     await env.DB.prepare("UPDATE calls SET talk = ?, answer = ? WHERE id = ?").bind(JSON.stringify(turns), turns.map((t) => t.instruction).filter(Boolean).join(" | ") || heard, id).run().catch(() => {});
     if (!end) return twiml(gather(out.say));
@@ -201,7 +236,7 @@ export async function handleTwilio(request, env, emailIsreal, claude) {
     const transcript = turns.map((t) => `${t.role === "user" ? "Isreal" : "Laura"}: ${t.content}`).join("\n");
     await env.DB.prepare("UPDATE calls SET status = 'answered' WHERE id = ?").bind(id).run().catch(() => {});
     await emailIsreal(env, `Laura calls: call notes (${asks.length} job${asks.length === 1 ? "" : "s"} sent)`,
-      `${inbound ? "Isreal rang Laura." : `Laura rang about: ${row.ask}`}\n\nJobs sent: ${asks.length ? "\n- " + asks.join("\n- ") : "none"}\n\nThe call:\n${transcript}`);
+      `${inbound ? "Isreal rang Laura." : `Laura rang about: ${row.ask}`}\n\nJobs sent: ${asks.length ? "\n- " + asks.join("\n- ") : "none"}\n\nLaura learned (for every chat: note these in the playbook if they're decisions or preferences): ${turns.map((t) => t.learnt).filter(Boolean).join(" | ") || "nothing new"}\n\nThe call:\n${transcript}`);
     return twiml(say(out.say || "Bye for now.") + "<Hangup/>");
   }
   if (url.pathname === "/twilio/confirm") {

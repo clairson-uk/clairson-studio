@@ -90,8 +90,8 @@ const CREW=[
  {id:'rivals',n:'Competitor scout',col:'#b892ff',w:'I find who you are up against, what is working for them, and how you do it better.',icon:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
   jobs:[['scout','Find my competitors'],['rivals','What similar businesses post'],['checkup','Check my business online']],ask:{}},
  {id:'content',n:'Content maker',col:'#ff2e88',w:'I plan your videos scene by scene, with real examples to look at.',icon:'M3 7h12l5-3v14l-5-3H3z',
-  jobs:[['videos','3 videos for this week'],['creative','Invent a video and coach me through filming it'],['school','Teach me one creator skill'],['posts','5 social posts'],['hooks','10 hooks for one idea'],['carousel','A photo carousel'],['plan','30-day content plan'],['caption','Captions for a photo']],
-  ask:{hooks:'What is the post or video about?',carousel:'What is the carousel about?',caption:'Describe the photo or video'}},
+  jobs:[['videos','3 videos for this week'],['creative','Invent a video and coach me through filming it'],['film','Coach me through filming a script'],['school','Teach me one creator skill'],['posts','5 social posts'],['hooks','10 hooks for one idea'],['carousel','A photo carousel'],['plan','30-day content plan'],['caption','Captions for a photo']],
+  ask:{film:'Paste the script, or one day from your 30-day plan',hooks:'What is the post or video about?',carousel:'What is the carousel about?',caption:'Describe the photo or video'}},
  {id:'trends',n:'Trend spotter',col:'#2ef2ff',w:'I check what is working on social this week and turn it into your version.',icon:'M3 17l6-6 4 4 8-8M15 7h6v6',
   jobs:[['trendcards','This week\'s trends for me'],['likethis','Make a video like one I saw']],ask:{likethis:'Paste the link if you have it, and say what happens in the video'}},
  {id:'reviews',n:'Reviews helper',col:'#7ee36a',w:'Tell me what is going on with your reviews and customers, and I will sort the words.',icon:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
@@ -270,6 +270,7 @@ function openPanel(job){shown=job;const c=byId[job.crew];$('#panel').classList.a
   const B=$('#pbody');if(job.loading){B.innerHTML=`<div class="work"><div class="dots"><i></i><i></i><i></i></div><div><b>${esc(c.n)} is on it.</b><br><span style="opacity:.8;font-size:13px">${['scout','videos','checkup','rivals'].includes(job.tool)?'Searching the web for real businesses and examples. About 30 seconds.':'Doing the whole job, not a taster. Up to a minute.'}</span></div></div>`;return}
   if(job.error){B.innerHTML=`<p>${esc(job.error)}</p><button class="btn" id="again" type="button">Try again</button>`;$('#again').onclick=()=>{results.splice(results.indexOf(job),1);run(job.crew,job.tool)};return}
   const d=job.data;let h=d&&job.kind==='scout'?viewScout(d):d&&job.kind==='videos'?viewVideos(d):d&&job.kind==='trendcards'?viewTrends(d):`<div class="card">${md(job.body||'')}<button class="btn ghost" type="button" data-copy="${esc(job.body||'')}">Copy</button></div>`;
+  h+=`<div class="card"><b>Use this</b><div class="opts"><button type="button" id="pdf">Save as PDF</button>${['plan','posts','campaign','strategy','creative'].includes(job.kind)?'<button type="button" id="filmit">Film the part I\'ve highlighted</button>':''}</div>${['plan','posts','campaign','strategy','creative'].includes(job.kind)?'<em style="font-size:13px;opacity:.8">To film one day: highlight that day above, then press the button. The Content maker will coach you through it clip by clip.</em>':''}</div>`;
   h+='<div class="thread">'+job.thread.map(t=>t.me?`<div class="msg me">${esc(t.me)}</div>`:`<div class="msg ai">${t.ai===null?'<div class="dots"><i></i><i></i><i></i></div>':t.ai}</div>`).join('')+'</div>';
   h+=`<div class="card"><b>Talk to ${esc(c.n)}</b><textarea id="fu" placeholder="Change something, go deeper, or ask a question"></textarea>${opts(FU[job.kind]||[['deeper','Go deeper'],['another','Another version']])}<button class="btn" id="fus" type="button">Send</button></div>`;
   h+=`<div class="note">Put it in your own words before you post. Made by ${esc(c.n)} with Laura (AI)${job.secs?' in '+job.secs+'s':''}. AI can make mistakes: check facts and links before you use them.${job.left!=null?' '+job.left+' free jobs left today.':''}</div>`;
@@ -278,6 +279,9 @@ function openPanel(job){shown=job;const c=byId[job.crew];$('#panel').classList.a
   const send=k=>{const ask=k?FUQ[k]:$('#fu').value.trim();if(k==='more'&&job.kind==='scout')return run('rivals','scout','Find different competitors from these: '+(d&&d.competitors||[]).map(x=>x.name).join(', ')+'. Look further afield or at similar businesses.');
     if(k==='more'&&job.kind==='videos')return run('content','videos','Make 3 completely different videos from these: '+(d&&d.videos||[]).map(x=>x.title).join(', '));
     if(!ask)return $('#fu').focus();run(job.crew,job.tool,'',{prev:(job.body||JSON.stringify(job.data||{})).slice(0,4000),ask},job)};
+  const first=B.querySelector('.card');
+  $('#pdf').onclick=()=>{const w=window.open('','_blank');if(!w)return;const doc=w.document;doc.title=job.label+' for '+biz.name;const st=doc.createElement('style');st.textContent='body{font:15px/1.55 Arial,Helvetica,sans-serif;color:#111;max-width:720px;margin:28px auto;padding:0 18px}h1{font-size:22px;margin:0 0 4px}p.s{color:#555;margin:0 0 18px}button,textarea,.opts{display:none!important}a{color:#1F3CFF;word-break:break-all}.f{margin-top:26px;padding-top:10px;border-top:1px solid #ccc;color:#555;font-size:12.5px}*{background:none!important;color:inherit}a{color:#1F3CFF!important}';doc.head.appendChild(st);const h1=doc.createElement('h1');h1.textContent=job.label;doc.body.appendChild(h1);const sub=doc.createElement('p');sub.className='s';sub.textContent='For '+biz.name+', '+biz.town+'. '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});doc.body.appendChild(sub);const box=doc.createElement('div');box.innerHTML=first?first.innerHTML:'';doc.body.appendChild(box);const f=doc.createElement('p');f.className='f';f.textContent='Made by Laura Pro, Clairson\'s AI marketing crew. Laura is an AI and can make mistakes: put it in your own words and check facts, prices and links before you use them. clairson.co.uk';doc.body.appendChild(f);setTimeout(()=>{w.focus();w.print()},300)};
+  const fb=$('#filmit');if(fb)fb.onclick=()=>{const sel=String(window.getSelection?window.getSelection():'').trim();if(sel.length<20){fb.textContent='Highlight a day first, then press me';setTimeout(()=>{fb.textContent='Film the part I\'ve highlighted'},2600);return}run('content','film',sel.slice(0,1900))};
   $('#fus').onclick=()=>send();B.querySelectorAll('.card .opts button').forEach(b=>b.onclick=()=>send(b.dataset.k));B.scrollTop=job.thread.length?B.scrollHeight:0}
 $('#px').onclick=()=>$('#panel').classList.remove('open');
 const tk=q=>'https://www.tiktok.com/search?q='+encodeURIComponent(q),ig=q=>'https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(q);
@@ -339,7 +343,10 @@ function stepMe(dt){let dirX=0,dirZ=0,want=0,run2=false,D=1e9;
 const music=(()=>{let ac,master,on=false,style=0,timer,next=0,step=0,rainN=null,woke=false;const STY=[
   {n:'Tokyo nights',bpm:84,scale:[62,63,67,69,70,74,75,79],wave:'triangle',pad:[50,57,62],dec:1.2},
   {n:'Lo-fi café',bpm:76,chords:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],beat:1},
-  {n:'Arcade',bpm:128,scale:[60,64,67,72,76,79,84],beat:2,arp:1},
+  {n:'Deep focus',bpm:70,scale:[57,60,62,64,67,69,72],wave:'triangle',pad:[45,52,57],dec:2.2},
+  {n:'Soft piano',bpm:66,chords:[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],soft:1},
+  {n:'Sunday jazz',bpm:92,chords:[[50,53,57,60],[55,59,62,65],[48,52,55,59],[45,48,52,55]],beat:4},
+  {n:'Morning calm',bpm:60,scale:[60,62,65,67,69,72,74],wave:'triangle',pad:[48,55,60],dec:2.6},
   {n:'Afro sunshine',bpm:104,scale:[60,62,64,67,69,72,74,76],beat:3,kal:1},
   {n:'Bossa evening',bpm:118,chords:[[50,54,57,61],[55,59,62,65],[52,55,59,62],[57,61,64,67]],beat:4}];
   const f=m=>440*Math.pow(2,(m-69)/12);
@@ -350,7 +357,7 @@ const music=(()=>{let ac,master,on=false,style=0,timer,next=0,step=0,rainN=null,
     if(S.pad){if(hash(step,style)>.55)note(S.scale[Math.floor(hash(step,7)*S.scale.length)]+12,t,S.dec,'triangle',.07);if(s===0)S.pad.forEach(m=>note(m,t,sp*16,'sine',.025,hash(m,1)*8))}
     if(S.arp){note(S.scale[(step*3+bar)%S.scale.length],t,.12,'square',.025);if(s%4===0)note(S.scale[bar%3]-24,t,.3,'triangle',.06)}
     if(S.kal){if([0,3,6,8,11,14].includes(s))note(S.scale[(s+bar*2)%S.scale.length]+12,t,.5,'sine',.07);if(s%8===0)note(S.scale[bar%4]-12,t,.4,'sine',.08)}
-    if(S.chords){const ch=S.chords[bar%4];if(S.beat===1&&(s===0||s===10))ch.forEach((m,i)=>note(m,t+i*.02,1.6,'sine',.04,i*4));if(S.beat===4&&[0,3,6,10,12].includes(s))ch.forEach(m=>note(m,t,.35,'triangle',.03));if(s===0||s===8)note(ch[0]-12,t,.5,'sine',.07)}
+    if(S.chords){const ch=S.chords[bar%4];if(S.soft){if(s===0)ch.forEach((m,i)=>note(m,t+i*.09,2.6,'sine',.05,i*3));if(s===8)note(ch[2]+12,t,1.8,'sine',.04);if(s===12&&hash(bar,3)>.4)note(ch[3]+12,t,1.4,'sine',.035)}if(S.beat===1&&(s===0||s===10))ch.forEach((m,i)=>note(m,t+i*.02,1.6,'sine',.04,i*4));if(S.beat===4&&[0,3,6,10,12].includes(s))ch.forEach(m=>note(m,t,.35,'triangle',.03));if(s===0||s===8)note(ch[0]-12,t,.5,'sine',.07)}
     if(S.beat===1){if(s===0||s===10)kick(t,.25);if(s%4===2)noise(t,.05,.04,6000);if(s===8)noise(t,.15,.06,1800)}
     if(S.beat===2){if(s%4===0)kick(t,.3);if(s%4===2)noise(t,.03,.05,8000)}
     if(S.beat===3){if(s%4===0)kick(t,.28);noise(t,.04,s%2?.02:.035,7000);if(s===6||s===14)noise(t,.08,.05,2500)}

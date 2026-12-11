@@ -407,7 +407,7 @@ export async function handlePro(request, env, { claude: claude0, emailIsreal }) 
     // Each crew member owns a set of jobs. The first in each list is what they do when tapped.
     const CREW = {
       rivals: ["scout", "rivals", "checkup", "topposts"],
-      content: ["videos", "creative", "film", "school", "posts", "hooks", "carousel", "plan", "caption"],
+      content: ["videos", "creative", "film", "school", "posts", "hooks", "carousel", "plan", "caption", "swap"],
       trends: ["trendcards", "likethis"],
       laura: ["ask", "deals"],
       reviews: ["visible", "profiles", "aiready", "reviews", "groups", "events", "review", "comments", "enquiry", "winback", "regulars"],
@@ -451,9 +451,11 @@ Never invent a view count, a link or an opening line.` },
       carousel: { tokens: 3000, prompt: `Plan one Instagram or Facebook photo carousel for this owner (the topic in the owner note, or the most useful one for their goal). 5 to 7 slides: slide 1 stops the scroll, the middle slides teach or show one thing each, the last slide asks for one clear action. Reply with JSON only, inside <json></json>, shaped exactly:
 {"title": "", "why": "why this carousel works for their customers, one line", "slides": [{"headline": "big words on the slide, under 8", "body": "one short line under it, or empty", "picture": {"what": "the photo to take for this slide, one line", "shot": "close, mid, wide or overhead", "setting": "inside or outside"}}], "caption": "first line holds the trade and town", "hashtags": ["3 to 5, include the town"], "best_time": "day and time, as a general starting point", "how": ["4 short steps to make it on a phone: take the photos, add the words in Instagram or Canva, order the slides, post"]}
 Never invent prices, reviews or results; use gaps like [your price].` },
+      swap: { search: false, tokens: 1500, prompt: `The owner note names one post from their monthly plan (day, format, theme and the idea they want to change). Give 3 different replacement ideas for that same day and format, each a fresh angle for this business, each built on one of the real example videos above where one fits. Reply with JSON only, inside <json></json>, shaped exactly:
+{"ideas": [{"idea": "what the post is, one line under 25 words", "hook": "first line or first spoken words, under 10 words", "why_day": "why this day for this business, under 12 words", "based_on": {"title": "the real video it's built on", "link": "its link from the examples, or empty"}}]}` },
       plan: { tokens: 7000, prompt: `Make a 30-day content plan for this owner, built round their goal. 3 to 5 posting days a week, so about 16 to 19 posts across 4 weeks and a bit, mixing short videos, photo posts, carousels and stories. Each week has a theme.
 PICK THE DAYS FOR THIS BUSINESS, NOT A TEMPLATE (Isreal, 11 Dec 2026: "what's the psychology... why Tuesday not Monday... mix the days up... everyone gets the same thing but in a different way"). First work out when THIS trade's customers decide and buy: for example a takeaway is chosen on Thursday to Saturday evenings, a gym on Sunday night and Monday morning, a barber before the weekend and before events, a charity shop when new stock goes out and on browsing days, a plumber or electrician when things break (any day, early morning and evening), a creator when their audience scrolls. Post the day before or the morning of that moment. Vary the days from week to week (no two weeks the same pattern), match the week's theme (a launch week can post more), and only use a day when there's a reason. Every post gets a short reason for its day. Reply with JSON only, inside <json></json>, shaped exactly:
-{"rhythm": "the thinking behind the days for this business, one or two lines", "weeks": [{"week": 1, "theme": "", "posts": [{"day": "Mon, Tue, Wed, Thu, Fri, Sat or Sun", "format": "Video, Photo, Carousel or Story", "idea": "what the post is, one line", "hook": "the first line or first spoken words, under 10 words", "why_day": "why this day for this business, under 12 words"}]}], "batch": "how to film or shoot a whole week in one sitting, one or two lines"}
+{"rhythm": "the thinking behind the days for this business, one or two lines", "weeks": [{"week": 1, "theme": "", "posts": [{"day": "Mon, Tue, Wed, Thu, Fri, Sat or Sun", "format": "Video, Photo, Carousel or Story", "idea": "what the post is, one line", "hook": "the first line or first spoken words, under 10 words", "why_day": "why this day for this business, under 12 words", "based_on": {"title": "the real video or post this idea is built on, from the real example videos or your searches", "link": "its link, or empty"}}]}], "batch": "how to film or shoot a whole week in one sitting, one or two lines"}
 5 weeks (week 5 has only 2 or 3 posts). Plain, specific to this business and town. Keep every "idea" to one short line under 25 words: no Scene block and no filming steps here (the video planner does that), or the plan gets cut off. Mix the weeks: at most one week can lean on a holiday or season; the rest work any time of year.` },
       caption: { tokens: 2200, prompt: `The owner describes a photo or video in the owner note. Write 3 different captions for it: one short and punchy, one that tells a small story, one that asks a question to get comments. The first line of each holds the trade and town words people search. Reply with JSON only, inside <json></json>, shaped exactly:
 {"picture": "the photo as you understood it, one line", "setting": "inside or outside", "shot": "close, mid or wide", "captions": [{"style": "Short and punchy, Little story or Ask a question", "text": "the caption, line breaks as \\n", "hashtags": ["3 to 5, include the town"]}], "tip": "one line on when to post it or what to reply to the first comments"}
@@ -538,6 +540,29 @@ If you could not confirm a trend is current from this month's results, set "gene
       await emailIsreal(env, `Laura Pro feedback: ${fb.business || "an owner"} (would pay: ${fb.pay || "not said"})`, `For HQ: real owner feedback on Laura Pro. Turn anything fixable into a change, test it, and log it in hq/hq-memory.md.\n\nBusiness: ${fb.business}\nJobs they tried: ${fb.jobs || "not known"}\n\nWhat was useful: ${fb.useful || "-"}\nWhat was confusing: ${fb.confusing || "-"}\nWould they pay £39 a month: ${fb.pay || "not said"}\n\nName: ${fb.name || "-"}\nContact (they chose to share it): ${fb.contact || "-"}`).catch(() => {});
       return reply({ ok: true });
     }
+    // Research at sign-up (Isreal, 11 Dec 2026, 17:59: "use that information to do a mini research... feed that information to the agents...
+    // let there be underneath work going on"). One quiet job after sign-up; every later job reads it. Doesn't use a free job.
+    if (b && b.crew === "brief") {
+      const c1 = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+      const pr1 = b.profile || {}, q1 = { name: c1(pr1.name, 80), trade: c1(pr1.trade, 160), town: c1(pr1.town, 120), customer: c1(pr1.customer, 300), offer: c1(pr1.offer, 300), creator: pr1.kind === "creator" };
+      if (!q1.name || !q1.trade) return reply({ error: "No profile yet." }, 400);
+      const ip1 = request.headers.get("cf-connecting-ip") || "x", who1 = "brief:" + (await hmac(key, ip1)).slice(0, 16), d1 = today();
+      const n1 = ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", d1, who1)) || {}).n || 0;
+      if (n1 >= 4) return reply({ error: "Research done for today." }, 429);
+      await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(d1, who1).run().catch(() => {});
+      const msg1 = `Today is ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })}. Do a short piece of market research for this ${q1.creator ? "content creator" : "business"} so its AI marketing crew understands it before doing any work. ${q1.creator ? "Creator" : "Business"}: ${q1.name}, ${q1.trade}, ${q1.town || "UK"}.${q1.customer ? " Best customers (owner's words): " + q1.customer + "." : ""}${q1.offer ? " What they sell: " + q1.offer + "." : ""}
+Search the web (their area and their trade) and write a brief in plain British English, no em or en dashes, under 220 words, as short labelled lines:
+Customers: who buys from this kind of ${q1.creator ? "creator" : "business"} here and why.
+Buying moments: when they decide and buy (days, times, seasons, triggers), and so the best days and times to post.
+Local scene: what's around them (high street, events, other businesses), only what searches showed.
+Rivals: 2 to 4 real names nearby or in the niche, only from searches.
+Words people search: 4 to 6 phrases.
+Angles that work: 3 content or offer angles that fit.
+Only facts from your searches or the profile; write "not found" rather than guess.`;
+      let brief1 = "";
+      try { const r = await claude(env, { system: "You are Laura, Clairson's AI marketing assistant, doing quick background research for one owner. Report only what your searches returned.", messages: [{ role: "user", content: msg1 }], maxTokens: 1200, search: true, searches: 4 }); brief1 = String(r.text || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").replace(/<[^>]+>/g, "").trim().slice(0, 1800); } catch (e) {}
+      return reply({ brief: brief1 });
+    }
     if (b && b.crew === "find") {
       const clip0 = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
       const q = { name: clip0(b.name, 80), trade: clip0(b.trade, 120), town: clip0(b.town, 80) };
@@ -568,7 +593,7 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const kind = jobs.includes(b.tool) ? b.tool : jobs[0];
     const clip = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
     const pr = b.profile || b;
-    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120), offer: clip(pr.offer, 600), customer: clip(pr.customer, 400), website: clip(pr.link || pr.website, 300), different: clip(pr.different, 400), book: clip(pr.book, 300), tone: clip(pr.tone, 200), voice: clip(pr.voice, 1200), avoid: clip(pr.avoid, 300), brands: clip(pr.brands, 300), kind: pr.kind === "creator" ? "creator" : "" };
+    const profile = { name: clip(pr.name, 80), trade: clip(pr.trade, 160), town: clip(pr.town, 120), goal: clip(pr.goal, 200), platforms: clip(pr.platforms, 120), offer: clip(pr.offer, 600), customer: clip(pr.customer, 400), website: clip(pr.link || pr.website, 300), different: clip(pr.different, 400), book: clip(pr.book, 300), tone: clip(pr.tone, 200), voice: clip(pr.voice, 1200), avoid: clip(pr.avoid, 300), brief: String(pr.brief || "").slice(0, 1800), brands: clip(pr.brands, 300), kind: pr.kind === "creator" ? "creator" : "" };
     // The owner's own results (Isreal, 11 Dec 2026: close the gaps the competitors leave). Logged on their device after they post.
     const wins = Array.isArray(pr.wins) ? pr.wins.slice(-12).map((w) => w && typeof w === 'object' ? `${clip(w.d, 12)} ${clip(w.label, 60)}${w.what ? ' (' + clip(w.what, 90) + ')' : ''}: ${['views', 'likes', 'cust'].filter((k) => w[k] !== '' && w[k] != null).map((k) => ({ views: 'views', likes: 'likes or comments', cust: 'customers or enquiries' })[k] + ' ' + clip(String(w[k]), 12)).join(', ')}${w.note ? '. Owner says: ' + clip(w.note, 160) : ''}` : '').filter(Boolean).join('\n') : '';
     const facts = { found: clip(pr.found, 500), address: clip(pr.address, 200), rivals: clip(pr.rivals, 1500) };
@@ -594,7 +619,7 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const owner = String(env.OWNER_IPS || "").split(",").map((x) => x.trim()).filter(Boolean).includes(request.headers.get("cf-connecting-ip") || "") || same(String(request.headers.get("x-nightly-test") || ""), key) || (typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1")));
     const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
-    const chat = kind === "ask" || Boolean(b.followup); // talking to Laura or a crew member about a result doesn't use up a free job
+    const chat = kind === "ask" || kind === "swap" || Boolean(b.followup); // talking to Laura or a crew member about a result doesn't use up a free job
     const nFree = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = 'free' AND who = ?", w)) || {}).n || 0;
     if (owner) { if (!TEST_PHASE && (await n(who)) >= 60) return reply({ error: "That's 60 owner test jobs today, the cap that protects Laura's AI credit (11 Dec 2026: testing used the whole credit in a day). It resets at midnight.", limit: true }, 429); }
     // Per-visitor limit is OFF until launch (Isreal, 11 Dec 2026, 01:26: "don't even put that setting there yet until we make it live").
@@ -631,14 +656,14 @@ Research like the sharpest marketing manager in this exact trade. Use web search
 </research_mode>
 
 `;
-    let userMsg = `Today is ${date} (UK).\n\n${creatorNote}${bizNote}<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}${facts.address ? "\nAddress: " + facts.address : ""}${facts.found ? "\nWhat their own listing says (confirmed by the owner): " + facts.found : ""}\n</business_profile>\n\n` + (wins ? `<owner_results>\n${wins}\n</owner_results>\nThese are this owner's real results from earlier jobs. Do more of what brought views and customers, less of what didn't, and when it fits say in one short line which earlier result shaped this. Never invent results.\n\n` : "") + (facts.rivals ? `<competitors_found_earlier>\n${facts.rivals}\n</competitors_found_earlier>\nBuild on these competitors where it helps: what is working for them and how this owner beats it.\n\n` : "") +
+    let userMsg = `Today is ${date} (UK).\n\n${creatorNote}${bizNote}${profile.brief ? `<market_brief note="Laura's background research on this business at sign-up; use it, check anything time-sensitive">\n${profile.brief}\n</market_brief>\n\n` : ""}<business_profile>\n${profileText(profile)}${profile.goal ? "\nGoal right now: " + profile.goal : ""}${profile.platforms ? "\nWhere they post: " + profile.platforms : ""}${facts.address ? "\nAddress: " + facts.address : ""}${facts.found ? "\nWhat their own listing says (confirmed by the owner): " + facts.found : ""}\n</business_profile>\n\n` + (wins ? `<owner_results>\n${wins}\n</owner_results>\nThese are this owner's real results from earlier jobs. Do more of what brought views and customers, less of what didn't, and when it fits say in one short line which earlier result shaped this. Never invent results.\n\n` : "") + (facts.rivals ? `<competitors_found_earlier>\n${facts.rivals}\n</competitors_found_earlier>\nBuild on these competitors where it helps: what is working for them and how this owner beats it.\n\n` : "") +
       (trends ? `<this_weeks_trends found="${String(trends.at).slice(0, 10)}">\n${trends.body}\n</this_weeks_trends>\n\n` : (kind === "trendcards" ? "<this_weeks_trends>\n</this_weeks_trends>\n\n" : "")) +
       (notes ? `<house_notes>\n${notes}\n</house_notes>\n\n` : "") + (input && !fu ? `<owner_note>\n${input}\n</owner_note>\n\n` : "");
     // What Clairson already knows about who is doing well in this trade (the shared library).
     if (!fu && ["videos", "posts", "creative", "plan", "trendcards", "hooks", "carousel", "campaign", "ads", "strategy", "school"].includes(kind)) userMsg += await libFor(env, profile);
     // Real example videos (YouTube Shorts) for anything that ends in a video or a post.
     let ytLinks = [];
-    if (!fu && ["videos", "posts", "creative", "film", "plan", "hooks", "carousel", "trendcards"].includes(kind)) { const y = await ytExamples(env, profile.trade); userMsg += y.block; ytLinks = y.links; }
+    if (!fu && ["videos", "posts", "creative", "film", "plan", "hooks", "carousel", "trendcards", "swap"].includes(kind)) { const y = await ytExamples(env, profile.trade); userMsg += y.block; ytLinks = y.links; }
     if (fu) userMsg += `<your_last_work>\n${fu.prev}\n</your_last_work>\n\n<owner_reply>\n${fu.ask}\n</owner_reply>\n\nJob: The owner replied to your last piece of work. Do what they ask: change it, go deeper, answer their question or make a new version. Keep it specific to their business. Plain text with short headings.`;
     else userMsg += `Job: ${tool.prompt}`;
     if (!fu && /Already shown/i.test(input || "")) userMsg += `\n\nThis owner has used this job before. Everything in your answer must be new: no idea, name, line or example from the already-shown list. Go wider each time: from their street, to their town, to the best similar businesses and brands anywhere, so it keeps inspiring them.`;
@@ -680,6 +705,8 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       // Drop unconfirmed, unlinked names when at least 3 solid ones remain (nightly check, 11 Dec 2026).
       if (Array.isArray(data.competitors)) { const solid = data.competitors.filter((c) => c.link || c.trust_level !== "unclear"); if (solid.length >= 3) data.competitors = solid; }
       (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; v.examples = (v.examples || []).filter((x) => x && ok(x.link)); });
+      (data.weeks || []).forEach((w) => (w.posts || []).forEach((p) => { if (p.based_on && !ok(p.based_on.link)) p.based_on.link = ""; }));
+      (data.ideas || []).forEach((p) => { if (p.based_on && !ok(p.based_on.link)) p.based_on.link = ""; });
       if (data.examples) data.examples = data.examples.filter((x) => x && ok(x.link));
       if (owner && data.hooks) data.rawProof = data.hooks.map((x) => x.proof && x.proof.link || "").filter(Boolean).map((u) => u.slice(0, 90));
       (data.hooks || []).forEach((x) => { if (x.proof && !ok(x.proof.link)) x.proof = null; });

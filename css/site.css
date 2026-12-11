@@ -1032,3 +1032,14 @@ html[data-theme=night]{--glass:rgba(22,26,52,.5);--glass-b:rgba(255,255,255,.14)
 .cta.chk,.tier.dark{background:rgba(13,15,26,.62)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.16)!important}
 .head h2,.head .lede{text-shadow:0 1px 14px rgba(255,255,255,.55)}html[data-theme=night] .head h2,html[data-theme=night] .head .lede{text-shadow:0 1px 14px rgba(0,0,0,.6)}
 .faq details{border-radius:16px;padding-inline:18px;margin-bottom:10px}.qtabs{border-radius:18px;padding:10px}
+/* 11 Dec 2026 (Isreal, 17:38): the whole page is glass, not just the cards. Page heroes, dark bands, call-to-action blocks, forms and the footer all let the blurred street through. */
+.phero,.band.night,.cta,footer,form:not(.ask),.bc{-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6)}
+section.phero{background:linear-gradient(135deg,rgba(31,60,255,.62),rgba(31,60,255,.42))!important;border-bottom:1px solid rgba(255,255,255,.22)}
+.sv-ads section.phero{background:linear-gradient(135deg,rgba(242,190,58,.72),rgba(255,216,115,.55))!important}
+.sv-social-media section.phero{background:linear-gradient(135deg,rgba(124,92,255,.62),rgba(75,50,201,.45))!important}
+html[data-theme=night] section.phero,html[data-theme=night] .sv-websites section.phero,html[data-theme=night] .sv-ads section.phero,html[data-theme=night] .sv-social-media section.phero{background:linear-gradient(135deg,rgba(26,32,84,.55),rgba(12,14,32,.45))!important;border-bottom:1px solid rgba(255,255,255,.1)}
+section.band.night,section.phero.night{background:rgba(13,15,26,.58)!important;border-block:1px solid rgba(255,255,255,.1)}
+.cta:not(.chk){background:linear-gradient(135deg,rgba(31,60,255,.7),rgba(75,50,201,.5))!important;border:1px solid rgba(255,255,255,.22)}
+footer{background:rgba(9,10,20,.76)!important;border-top:1px solid rgba(255,255,255,.1)}
+form:not(.ask),.bc{background:var(--glass)!important;border:1px solid var(--glass-b)!important;box-shadow:var(--glass-s)}
+.vals>*{border-radius:18px;padding:18px}

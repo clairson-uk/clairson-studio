@@ -47,11 +47,22 @@
   let S = null, root = null, sr = null, hearing = false;
   const $ = q => root.querySelector(q);
   const quiet = () => { try { if (typeof music !== 'undefined') { const on = typeof music.on === 'function' ? music.on() : music.on; if (on) music.toggle(); } } catch (e) { } };
-  const speak = (t, then) => {
-    if (!('speechSynthesis' in window)) return then && then();
+  // Laura's real voice (ElevenLabs, high quality) for the coach, cached per line; the device voice only if that fails (11 Dec 2026)
+  let AU = null; const VC = {};
+  const devSpeak = (t, fin) => {
+    if (!('speechSynthesis' in window)) return fin();
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
-    const v = vs.find(x => /en-GB/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang)); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .97;
-    let fired = false; const fin = () => { if (!fired) { fired = true; then && then(); } }; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+    const v = vs.find(x => /en-GB/i.test(x.lang) && /natural|neural|online|google|sonia|libby|serena|kate/i.test(x.name)) || vs.find(x => /en-GB/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang)); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .95; u.pitch = 1;
+    u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+  };
+  const shush = () => { try { AU && AU.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } };
+  const speak = (t, then) => {
+    let fired = false; const fin = () => { if (!fired) { fired = true; then && then(); } };
+    shush(); t = String(t || '').trim(); if (!t) return fin();
+    const api = (typeof API !== 'undefined' ? API : 'https://laura.clairson-uk.workers.dev');
+    const play = url => { AU = AU || new Audio(); AU.src = url; AU.onended = fin; AU.onerror = () => devSpeak(t, fin); const p = AU.play(); if (p && p.catch) p.catch(() => devSpeak(t, fin)); };
+    if (VC[t]) return play(VC[t]);
+    fetch(api + '/pro/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) }).then(r => r.json()).then(j => { if (!j.url) throw 0; VC[t] = j.url; play(j.url); }).catch(() => devSpeak(t, fin));
   };
   const hear = on => {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return false;
@@ -64,7 +75,7 @@
     hearing = true; try { sr.start(); } catch (e) { } return true;
   };
   const stopCam = () => { if (S && S.stream) { S.stream.getTracks().forEach(t => t.stop()); S.stream = null; } };
-  const close = () => { hear(false); try { speechSynthesis.cancel(); } catch (e) { } try { S.rec && S.rec.state !== 'inactive' && S.rec.stop(); } catch (e) { } stopCam(); if (root) root.remove(); root = null; S = null; };
+  const close = () => { hear(false); shush(); try { S.rec && S.rec.state !== 'inactive' && S.rec.stop(); } catch (e) { } stopCam(); if (root) root.remove(); root = null; S = null; };
   const shell = (inner) => { $('main').innerHTML = inner; root.scrollTop = 0; };
 
   window.filmAlong = (o, mode) => {
@@ -110,8 +121,8 @@
     { const o = root.querySelector('.fa-own'); if (o) o.onclick = e => { e.preventDefault(); if (c.own) { c.own = ''; c.say = c.orig || ''; return clip(); }
       const box = root.querySelector('[data-own]'); box.innerHTML = `<div style="font-size:13px;opacity:.8;margin-bottom:4px">${c.say ? 'Say the same idea your way. Keep it short and natural.' : 'Optional. This clip works silent, but add a line if you want to talk.'}</div><textarea id="fa-ow" rows="3" style="width:100%;border-radius:10px;padding:8px;background:#11162e;color:#fff;border:1px solid rgba(255,255,255,.25);font:15px Inter,system-ui,sans-serif">${E(c.say || '')}</textarea><button class="b" id="fa-os" type="button" style="margin-top:6px">Use my words</button>`;
       root.querySelector('#fa-ow').focus(); root.querySelector('#fa-os').onclick = () => { const v = root.querySelector('#fa-ow').value.trim(); if (c.orig === undefined) c.orig = c.say || ''; c.own = v && v !== c.orig ? v : ''; c.say = c.own || c.orig; clip(); }; }; }
-    if ($('#fa-b')) $('#fa-b').onclick = () => go(-1); $('#fa-n').onclick = () => go(1); $('#fa-sw').onclick = e => { e.preventDefault(); hear(false); try { speechSynthesis.cancel(); } catch (x) { } choose(); };
-    if ($('#fa-vo')) $('#fa-vo').onclick = e => { e.preventDefault(); S.voice = !S.voice; hear(false); try { speechSynthesis.cancel(); } catch (x) { } try { localStorage.setItem('lp-fa-voice', S.voice ? 'on' : 'off'); } catch (x) { } quiet(); clip(); };
+    if ($('#fa-b')) $('#fa-b').onclick = () => go(-1); $('#fa-n').onclick = () => go(1); $('#fa-sw').onclick = e => { e.preventDefault(); hear(false); shush(); choose(); };
+    if ($('#fa-vo')) $('#fa-vo').onclick = e => { e.preventDefault(); S.voice = !S.voice; hear(false); shush(); try { localStorage.setItem('lp-fa-voice', S.voice ? 'on' : 'off'); } catch (x) { } quiet(); clip(); };
     if (S.mode === 'guide' && S.voice) {
       $('#fa-a').onclick = clip;
       const line = `Clip ${S.i + 1} of ${n}. ${c.frame === 'close' ? 'Close up' : c.frame === 'wide' ? 'Wide shot' : 'Middle shot'}. Point the phone at ${c.shot || 'the same spot as before'}. ${c.say ? 'Say: ' + c.say + '.' : 'No talking in this one.'} About ${c.secs} seconds.${c.text ? '' : ''} When you have it, say next clip.`;

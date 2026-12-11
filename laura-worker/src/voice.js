@@ -45,11 +45,17 @@ async function ttsKey(env, text) {
   return key;
 }
 
+const COACH = "\u0001coach:";
 async function makeAudio(env, key, text) {
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${LAURA_VOICE_ID}?output_format=mp3_22050_32`, {
-    method: "POST", signal: AbortSignal.timeout(12000),
+  // Filming coach lines (Isreal, 11 Dec 2026: "make it very clear and very smooth"): the higher quality model and full
+  // quality audio. Phone calls keep the fast model, because there speed matters most.
+  const coach = text.startsWith(COACH); if (coach) text = text.slice(COACH.length);
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${LAURA_VOICE_ID}?output_format=${coach ? "mp3_44100_128" : "mp3_22050_32"}`, {
+    method: "POST", signal: AbortSignal.timeout(15000),
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+    body: JSON.stringify(coach
+      ? { text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 0.97 } }
+      : { text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
   });
   if (!r.ok) throw new Error("tts " + r.status);
   const audio = new Uint8Array(await r.arrayBuffer());
@@ -75,4 +81,22 @@ export async function serveAudio(env, path) {
   let audio = new Uint8Array(row.audio || []);
   if (!audio.length) { try { audio = await makeAudio(env, key, row.text || ""); } catch (e) { console.log("tts failed", String(e)); return new Response("tts failed", { status: 502 }); } }
   return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=86400" } });
+}
+
+// Laura Pro filming coach: one spoken line -> a cached audio link in Laura's own voice.
+export async function coachVoice(request, env) {
+  const H = { "content-type": "application/json", "access-control-allow-origin": request.headers.get("origin") || "*" };
+  const out = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: H });
+  const origin = request.headers.get("origin") || "";
+  if (!/^https:\/\/(www\.)?clairson\.co\.uk$|^http:\/\/localhost(:\d+)?$/.test(origin)) return out({ error: "no" }, 403);
+  if (!env.ELEVENLABS_API_KEY || !env.DB) return out({ error: "off" }, 503);
+  let b = {}; try { b = await request.json(); } catch (e) { }
+  const text = speakable(String(b.text || "")).replace(/\s+/g, " ").trim().slice(0, 320);
+  if (!text) return out({ error: "empty" }, 400);
+  const day = new Date().toISOString().slice(0, 10), ip = (request.headers.get("cf-connecting-ip") || "x").slice(0, 45);
+  const n = async (w) => ((await env.DB.prepare("SELECT n FROM usage WHERE day = ? AND who = ?").bind(day, w).first().catch(() => null)) || {}).n || 0;
+  if ((await n("coach:" + ip)) >= 200 || (await n("coach:all")) >= 3000) return out({ error: "limit" }, 429);
+  const key = await ttsKey(env, COACH + text);
+  for (const w of ["coach:" + ip, "coach:all"]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
+  return out({ url: new URL(request.url).origin + "/twilio/audio/" + key + ".mp3" });
 }

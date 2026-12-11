@@ -15,7 +15,7 @@ import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber,
 import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
-import { lauraVoice, serveAudio } from "./voice.js";
+import { lauraVoice, serveAudio, coachVoice } from "./voice.js";
 import { handlePro, proWeekly, refreshTrends, improvePro, proNightlyTest } from "./pro.js";
 import { libFromChats } from "./library.js";
 
@@ -387,6 +387,7 @@ export default {
     if (request.method === "POST" && (url.pathname === "/twilio/inbound" || url.pathname === "/twilio/turn"))
       return handlePhone(request, env, { claude, systemWith, emailIsreal, requestCall, validTwilio });
     if (request.method === "GET" && url.pathname.startsWith("/twilio/audio/")) return serveAudio(env, url.pathname);
+    if (url.pathname === "/pro/voice") return request.method === "OPTIONS" ? new Response(null, { headers: { "access-control-allow-origin": request.headers.get("origin") || "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } }) : coachVoice(request, env);
     if (request.method === "POST" && url.pathname.startsWith("/twilio/checkin")) return lauraVoice(env, url.origin, await handleCheckin(request, env, { emailIsreal, claude }));
     if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return lauraVoice(env, url.origin, await handleTwilio(request, env, emailIsreal, claude, ctx));
     if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);

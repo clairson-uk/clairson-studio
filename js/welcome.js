@@ -61,4 +61,31 @@
   function start(){[].forEach.call(d.querySelectorAll('[data-cwfit]'),function(b){b.addEventListener('click',function(){window.cwOpen()})});
     var seen=get('cw-intro');set('cw-intro','1');if(seen||get('cw-fit'))return;setTimeout(function(){if(!P)open()},4000)}
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start);else start();
+  // Welcome box on the home page: hide it to see the pictures, bring it back with one tap, both smooth
+  // (Isreal, 11 Dec 2026, 19:31: "people can't see the imagery... close it... open it up again... very smooth").
+  // The floating buttons (Laura Pro, Book a free call) stay, but glide in once the box is out of the way.
+  (function(){var H=d.querySelector('.hxpanel'),W=H&&H.querySelector('.cwh');if(!W)return;
+    var s2=d.createElement('style');s2.textContent=
+      '.hxpanel{position:relative;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .45s ease}'+
+      '.hxpanel.cw-hid{opacity:0;transform:translateY(24px) scale(.96);filter:blur(4px);pointer-events:none}'+
+      '.cw-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:600 20px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}'+
+      '.cw-close:hover{background:rgba(255,212,59,.25);transform:rotate(90deg)}'+
+      '.cw-reopen{position:absolute;left:50%;top:16px;z-index:5;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:rgba(8,10,22,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border:1px solid #FFD43B;border-radius:99px;padding:11px 20px;font:700 15px Inter,sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:opacity .4s ease .15s,transform .5s cubic-bezier(.2,.8,.2,1) .15s;white-space:nowrap}'+
+      '.cw-reopen.cw-on{opacity:1;transform:translate(-50%,0);pointer-events:auto}'+
+      '#lpro,.pbar{transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}'+
+      'body.cw-boxon #lpro,body.cw-boxon .pbar{opacity:0;transform:translateY(18px);pointer-events:none}'+
+      '@media (prefers-reduced-motion:reduce){.hxpanel,.cw-reopen,#lpro,.pbar{transition:opacity .2s}.hxpanel.cw-hid{transform:none;filter:none}}';
+    d.head.appendChild(s2);
+    var x=d.createElement('button');x.type='button';x.className='cw-close';x.setAttribute('aria-label','Hide this box to see the pictures');x.textContent='×';H.appendChild(x);
+    var hero=H.closest('section')||H.parentNode;if(getComputedStyle(hero).position==='static')hero.style.position='relative';
+    var r=d.createElement('button');r.type='button';r.className='cw-reopen';r.textContent='👋 Show welcome';hero.appendChild(r);
+    var shut=false,inView=true;
+    function paint(){d.body.classList.toggle('cw-boxon',!shut&&inView)}
+    function hide(){shut=true;H.classList.add('cw-hid');H.setAttribute('aria-hidden','true');r.classList.add('cw-on');try{sessionStorage.setItem('cw-box','0')}catch(e){}paint();setTimeout(function(){r.focus({preventScroll:true})},500)}
+    function show(){shut=false;r.classList.remove('cw-on');H.classList.remove('cw-hid');H.removeAttribute('aria-hidden');try{sessionStorage.setItem('cw-box','1')}catch(e){}paint();setTimeout(function(){x.focus({preventScroll:true})},500)}
+    x.onclick=hide;r.onclick=show;
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[0].intersectionRatio>.35;paint()},{threshold:[0,.35,.6]}).observe(H);
+    try{if(sessionStorage.getItem('cw-box')==='0')hide()}catch(e){}
+    paint()})();
+
 })();

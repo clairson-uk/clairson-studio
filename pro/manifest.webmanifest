@@ -1,0 +1,14 @@
+{
+  "name": "Laura Pro by Clairson",
+  "short_name": "Laura Pro",
+  "description": "Your AI marketing crew: competitors, content, trends, reviews and ads.",
+  "start_url": "/pro/?app=1",
+  "scope": "/pro/",
+  "display": "standalone",
+  "background_color": "#0b0e24",
+  "theme_color": "#0b0e24",
+  "icons": [
+    { "src": "/pro/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pro/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -494,10 +494,10 @@ let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
 bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura (AI guide)</b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Tap anyone in your crew to put them to work.<div class="opts"><button type="button" id="nb">Not you? Start again</button></div>`);$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
-window.proTest={sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
+window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>
-<script src="/pro/film.js?v=1"></script>
+<script src="/pro/film.js?v=2"></script>
 <script src="/js/laura.js?v=6371ac5e" defer></script>
 </body>
 </html>

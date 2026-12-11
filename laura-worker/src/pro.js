@@ -324,7 +324,17 @@ export async function improvePro(env, { claude, emailIsreal }) {
   if (emailIsreal) await emailIsreal(env, "Laura Pro: this week's self-improvement notes", `Laura Pro looked at how she was used over the last 14 days and rewrote her own house notes.\n\nJobs:\n${fmt(tools)}\n\nChanges asked for:\n${fmt(changes)}\n\nNew notes she now follows:\n${notes}\n\nThese only shape style and structure. Her honesty and UK rules can't be changed by them.`);
 }
 
-export async function handlePro(request, env, { claude, emailIsreal }) {
+// International (Isreal, 11 Dec 2026): Laura Pro works for any town in any country, with live local data near it.
+// The prompts are written for the UK; this note tells every job to swap in the owner's own country when they're elsewhere.
+function geoNote(request) {
+  const cc = String((request.cf && request.cf.country) || "").toUpperCase();
+  let where = "";
+  try { if (/^[A-Z]{2}$/.test(cc)) where = new Intl.DisplayNames(["en"], { type: "region" }).of(cc) || ""; } catch (e) {}
+  return `\n\nWHERE THEY ARE: Laura Pro is used worldwide. The owner's town or city is in the business profile or the job.${where ? ` They are using Laura Pro from ${where}.` : ""} Work out the country from the town (if the same name exists in several countries, pick the one in the country they're using Laura Pro from). If it's in the UK, follow these instructions as written. If it's anywhere else, every mention of the UK in these instructions means that country instead: search for real, live, local data near that town and country (competitors, groups, events, news, trends, deals, rates, prices); use its currency, date format, public holidays and seasons; name the advertising, consumer and data rules that apply there and never quote UK bodies (ASA, CAP, Companies House, ICO, HMRC) to them; and write in the language the owner writes in.`;
+}
+export async function handlePro(request, env, { claude: claude0, emailIsreal }) {
+  const GEO = geoNote(request);
+  const claude = (e, o) => claude0(e, o && typeof o.system === "string" ? { ...o, system: o.system + GEO } : o);
   const url = new URL(request.url);
   const p = url.pathname.replace(/\/+$/, "") || "/pro";
   const key = env.LAURA_HOOK_KEY;

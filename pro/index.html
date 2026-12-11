@@ -78,6 +78,25 @@ button{-webkit-tap-highlight-color:transparent}.opts button,.btn,#dock button,.c
 .scene .ph .sf{border-radius:12px;height:100%;width:100%}.scene .ph{background:none!important;border:0!important}
 .scene .ph .sf .sb,.strip .sf .sb{background:none!important;color:#fff!important;border-radius:0!important;padding:0!important;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,0,0,.85)!important;filter:none!important;font:700 11px/1.3 Inter,sans-serif!important;left:8px!important;right:8px!important;bottom:10px!important;top:auto!important}.scene .ph .sf .ot,.strip .sf .ot{color:#0d0f1a!important;text-shadow:none!important;filter:none!important;background:#fff!important;font:800 12.5px/1.15 Archivo,Inter,sans-serif!important;top:30px!important;bottom:auto!important;left:8px!important;right:8px!important;padding:4px 6px!important;border-radius:6px!important}
 @media (prefers-reduced-motion:reduce){.sf{animation:none}}
+/* Results fill the laptop screen (Isreal, 11 Dec 2026: "empty space... like a phone view on a laptop") */
+@media (min-width:1100px){#phead,#pbody>*{max-width:min(1400px,94vw)!important}
+ .vcard .scenes2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vcard .scenes2 .scene{margin:0}
+ #pbody>.g-auto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media (min-width:1100px){.vcard .strip{display:none}}
+.fillin{display:inline-block;background:rgba(255,212,59,.18);color:#FFD43B;border:1px dashed rgba(255,212,59,.6);border-radius:8px;padding:0 7px;font-weight:700;font-size:.92em}
+@media (min-width:1500px){.vcard .scenes2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Same brand navy, but designed: glows in the crew colour, a faint dot grid and slow light (Isreal, 11 Dec 2026) */
+#panel{isolation:isolate}
+#panel::before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:
+ radial-gradient(38% 30% at 8% 18%,color-mix(in srgb,var(--c,#ff2e88) 28%,transparent),transparent 70%),
+ radial-gradient(34% 28% at 94% 34%,rgba(31,60,255,.30),transparent 70%),
+ radial-gradient(30% 26% at 6% 82%,rgba(255,212,59,.12),transparent 70%),
+ radial-gradient(36% 30% at 92% 88%,color-mix(in srgb,var(--c,#ff2e88) 18%,transparent),transparent 70%);
+ animation:pglow 22s ease-in-out infinite alternate}
+#panel::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.25) 22%,transparent 34%,transparent 66%,rgba(0,0,0,.25) 78%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.25) 22%,transparent 34%,transparent 66%,rgba(0,0,0,.25) 78%,#000 100%)}
+@keyframes pglow{0%{transform:translate(0,0) scale(1)}50%{transform:translate(2%,-3%) scale(1.05)}100%{transform:translate(-2%,2%) scale(1)}}
+@media (prefers-reduced-motion:reduce){#panel::before{animation:none}}
+#pbody{position:relative}
 </style>
 </head>
 <body>
@@ -479,12 +498,13 @@ function drawShots(){if(!shotIO&&'IntersectionObserver'in window)shotIO=new Inte
 // the words on screen and the caption, like a real storyboard app
 const SFP=[['#ff2e88','#2a0b45'],['#3d5bff','#0b1440'],['#ffb300','#3d2600'],['#20c997','#06332a']];
 function frameKind(x){x=(x||'').toLowerCase();return /top.?down|overhead|from above|down at|bird/.test(x)?'Top down':/close|detail|macro|tight/.test(x)?'Close-up':/to camera|talk|selfie|face|straight to/.test(x)?'To camera':/hand|pour|pick|pull/.test(x)?'Hands in shot':/wide|whole|room|rail|full/.test(x)?'Wide':/walk|follow|track|move/.test(x)?'Moving':'Mid shot'}
+function fillins(t){return String(t).replace(/\[([^\]]{2,48})\]/g,(m,x)=>`<span class="fillin" title="Fill this in with your own detail">✎ ${x}</span>`)}
 function sframe(s,i,k){const p=SFP[i%SFP.length],kind=frameKind((s.shot||'')+' '+(s.action||'')),say=s.say&&!/^\(no talking/i.test(s.say)?s.say:'';
   return `<div class="sf" style="--a:${p[0]};--b:${p[1]};animation-delay:${k*-3}s"><span class="t">${esc(s.secs)}s</span><span class="sn">${k+1}</span><div class="fr"><i></i><i></i><i></i><i></i><b>${esc(kind)}</b></div>${s.text?`<span class="ot">${esc(s.text)}</span>`:''}${say?`<span class="sb">${esc(say.length>64?say.slice(0,62)+'…':say)}</span>`:'<span class="sb mute">♪ no talking</span>'}</div>`}
 function viewVideos(d){let h='';const col=byId.content.col;(d.videos||[]).forEach((v,i)=>{const script=[v.title,'Hook: '+v.hook,...(v.scenes||[]).map((s,k)=>`Scene ${k+1} (${s.secs}s)\nWhat happens: ${s.action||''}\nSay: ${s.say||''}\nOn screen: ${s.text||''}\nFilm it: ${s.shot||''}${s.tip?'\nTip: '+s.tip:''}`),'Caption: '+v.caption,(v.hashtags||[]).join(' ')].join('\n\n');
   h+=`<div class="card vcard"><div class="vtop"><span class="k">Video ${i+1}</span>${v.kind?`<span class="k">${esc(v.kind)}</span>`:''}${v.best_time?`<span class="when">🗓 ${esc(v.best_time)}</span>`:''}</div><h3 class="vt">${esc(v.title)}</h3><p class="vwhy">${esc(v.why||'')}</p><div class="hookbig"><span>Opening line</span>“${esc(v.hook||'')}”</div><div class="strip">${(v.scenes||[]).map((s2,k2)=>sframe(s2,i,k2)).join('')}</div>${v.first2?`<div class="card hi" style="margin:8px 0"><b>The first 2 seconds decide everything</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font-size:12.5px"><div><span class="k">0 to 1s · see</span><div style="margin-top:4px">${esc(v.first2.see||'')}</div></div><div><span class="k">0 to 1s · hear</span><div style="margin-top:4px">“${esc(v.first2.hear||v.hook||'')}”</div></div><div><span class="k">1 to 2s · the turn</span><div style="margin-top:4px">${esc(v.first2.turn||'')}</div></div></div><div style="height:6px;border-radius:3px;margin:10px 0 4px;background:linear-gradient(90deg,#ff5a5a 0%,#FFD43B 15%,#7ee36a 30%,#7ee36a 100%)"></div><div style="font-size:12px;opacity:.75">Most people decide in the red and yellow part. ${esc(v.first2.why||'')}</div></div>`:''}
-   ${(v.scenes||[]).map((s,k)=>`<div class="scene"><div class="ph">${sframe(s,i,k)}</div>
-     <div class="sx"><b>Scene ${k+1}</b>${s.action?`<p>${esc(s.action)}</p>`:''}<div class="say" data-ed="v:${i}:${k}">${s.say?esc(s.say):'<i>No talking, let the moment play.</i>'}</div><small><i>Film it:</i> ${esc(s.shot||'')}</small>${s.tip?`<small><i>Tip:</i> ${esc(s.tip)}</small>`:''}</div></div>`).join('')}
+   <div class="scenes2">${(v.scenes||[]).map((s,k)=>`<div class="scene"><div class="ph">${sframe(s,i,k)}</div>
+     <div class="sx"><b>Scene ${k+1}</b>${s.action?`<p>${esc(s.action)}</p>`:''}<div class="say" data-ed="v:${i}:${k}">${s.say?fillins(esc(s.say)):'<i>No talking, let the moment play.</i>'}</div><small><i>Film it:</i> ${esc(s.shot||'')}</small>${s.tip?`<small><i>Tip:</i> ${esc(s.tip)}</small>`:''}</div></div>`).join('')}</div>
    <div class="row"><b>Caption</b><span>${esc(v.caption||'')}</span></div><div class="tags">${(v.hashtags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
    ${(()=>{const ex=(v.examples||[]).concat(v.example?[v.example]:[]).filter(x=>x&&safe(x.link));return ex.length?`<div class="card hi" style="margin:10px 0 4px"><b>Real examples to watch</b>${ex.map(x=>`<p style="font-size:13px;margin:6px 0 2px">${x.stats?`<span class="k" style="background:#7ee36a33;color:#b8f5a8">🔥 ${esc(x.stats)}</span> `:''}${esc(x.what||'')}</p><a class="go" href="${safe(x.link)}" target="_blank" rel="noopener nofollow">Watch it</a>`).join('')}</div>`:`<div class="card" style="margin:10px 0 4px"><b>See real examples</b><p style="font-size:13px;opacity:.8">Tap a search below to watch videos like this from other businesses.</p></div>`})()}
    ${searchTags(v.search)}<div class="row" style="margin-top:8px"><b>Make it yours</b><span>${esc(v.make_it_yours||'')}</span></div><div class="row"><b>Pro tip</b><span>${esc(v.protip||'')}</span></div>

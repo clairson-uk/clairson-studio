@@ -291,7 +291,7 @@ function openPanel(job){shown=job;const c=byId[job.crew];$('#panel').classList.a
   const B=$('#pbody');if(job.loading){B.innerHTML=`<div class="work"><div class="dots"><i></i><i></i><i></i></div><div><b>${esc(c.n)} is on it.</b><br><span style="opacity:.8;font-size:13px">${['scout','videos','checkup','rivals'].includes(job.tool)?'Searching the web for real businesses and examples. About 30 seconds.':'Doing the whole job, not a taster. Up to a minute.'}</span></div></div>`;return}
   if(job.error){B.innerHTML=`<p>${esc(job.error)}</p><button class="btn" id="again" type="button">Try again</button>`;$('#again').onclick=()=>{results.splice(results.indexOf(job),1);run(job.crew,job.tool)};return}
   const pc=window.parseClips?parseClips(job.body||''):{text:job.body||'',clips:[],caption:''};
-  const guide=pc.clips.length?`<div class="card hi"><h3>Ready to film it? Pick your guide</h3><div class="opts"><button type="button" data-fa="voice">Laura talks me through it</button><button type="button" data-fa="steps">One clip at a time</button><button type="button" data-fa="record">Film it right here</button></div><em style="font-size:13px;opacity:.8">${pc.clips.length} short clips. The full written guide is below if you want it.</em></div>`:'';
+  const guide=pc.clips.length?`<div class="card hi"><h3>Ready to film it? Pick how</h3><div class="opts"><button type="button" data-fa="guide">Laura guides me, clip by clip (voice on or off)</button><button type="button" data-fa="record">Film it right here</button></div><em style="font-size:13px;opacity:.8">${pc.clips.length} short clips. The full written guide is below if you want it.</em></div>`:'';
   const d=job.data;let h=d&&job.kind==='scout'?viewScout(d):d&&job.kind==='videos'?viewVideos(d):d&&job.kind==='posts'?viewPosts(d):d&&job.kind==='trendcards'?viewTrends(d):guide+`<div class="card" id="rescard">${md(pc.text)}<button class="btn ghost" type="button" data-copy="${esc(pc.text)}">Copy</button></div>`;
   h+=`<div class="card"><b>Use this</b><div class="opts"><button type="button" id="pdf">Save as PDF</button>${['plan','posts','campaign','strategy','creative'].includes(job.kind)?'<button type="button" id="filmit">Film the part I\'ve highlighted</button>':''}</div>${['plan','posts','campaign','strategy','creative'].includes(job.kind)?'<em style="font-size:13px;opacity:.8">To film one day: highlight that day above, then press the button. The Content maker will coach you through it clip by clip.</em>':''}</div>`;
   h+='<div class="thread">'+job.thread.map(t=>t.me?`<div class="msg me">${esc(t.me)}</div>`:`<div class="msg ai">${t.ai===null?'<div class="dots"><i></i><i></i><i></i></div>':t.ai}</div>`).join('')+'</div>';
@@ -497,7 +497,7 @@ bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3)
 window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>
-<script src="/pro/film.js?v=5"></script>
+<script src="/pro/film.js?v=6"></script>
 <script src="/js/laura.js?v=6371ac5e" defer></script>
 </body>
 </html>

@@ -80,15 +80,14 @@
 
   function choose() {
     const rec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-    shell(`<h2>How do you want to film it?</h2><p class="dim">${S.clips.length} short clips. Pick the guide that suits you. You can swap at any time.</p>
-<button class="pick" style="--c:#b892ff" data-m="voice" type="button"><b>Laura talks you through it</b><span>Hands busy? Laura (AI) reads each clip out loud. Say "next clip" or tap.</span></button>
-<button class="pick" style="--c:#2ef2ff" data-m="steps" type="button"><b>The Director: one clip at a time</b><span>One clip on screen, with a picture of the framing. Film on your phone, tap done.</span></button>
+    shell(`<h2>How do you want to film it?</h2><p class="dim">${S.clips.length} short clips. Pick how you want to film. You can change at any time.</p>
+<button class="pick" style="--c:#b892ff" data-m="guide" type="button"><b>Laura guides you, one clip at a time</b><span>Each clip on screen with a picture of the shot. Laura (AI) reads it out too: turn her voice off any time. Film on your phone, tap next.</span></button>
 <button class="pick" style="--c:#ff2e88" data-m="record" type="button"${rec ? '' : ' disabled'}><b>The Camera: film it right here</b><span>${rec ? 'Record each clip in this page. It joins them into one video with your on-screen words.' : 'This browser can\'t record here. Use one of the other two.'}</span></button>
 <p class="dim">Laura is an AI guide and can get things wrong. Never film a customer's face without their yes.</p>`);
     root.querySelectorAll('.pick').forEach(b => b.onclick = () => start(b.dataset.m));
   }
   async function start(m) {
-    S.mode = m; quiet();
+    if (m === 'voice' || m === 'steps') { if (S.voice === undefined) S.voice = m === 'voice'; m = 'guide'; } if (S.voice === undefined) { try { S.voice = localStorage.getItem('lp-fa-voice') !== 'off'; } catch (e) { S.voice = true; } } S.mode = m; quiet();
     if (m === 'record') {
       shell('<p>Opening your camera. Your browser will ask you to allow the camera and microphone.</p>');
       if (!await cam()) return shell('<h2>The camera didn\'t open</h2><p>Allow the camera and microphone for this page in your browser, then try again. Or use another guide.</p><div class="btns"><button class="b" id="fa-re" type="button">Try again</button><button class="b g" id="fa-ch" type="button">Pick another guide</button></div>'), $('#fa-re').onclick = () => start('record'), $('#fa-ch').onclick = choose;
@@ -107,15 +106,16 @@
     if (!S) return; const c = S.clips[S.i], n = S.clips.length, top = `<p class="dim">Clip ${S.i + 1} of ${n}</p><div class="bar"><i style="width:${(S.i + 1) / n * 100}%"></i></div>`;
     hear(false);
     if (S.mode === 'record') return recView(c, top);
-    shell(top + info(c) + `<div class="btns">${S.i ? '<button class="b g" id="fa-b" type="button">Back</button>' : ''}${S.mode === 'voice' ? '<button class="b g" id="fa-a" type="button">Say it again</button>' : ''}<button class="b" id="fa-n" type="button">${S.i + 1 === n ? 'Done. Finish' : 'Got it. Next clip'}</button></div>${S.mode === 'voice' ? '<p class="dim" id="fa-h"></p>' : ''}<p class="dim"><a href="#" id="fa-sw" style="color:#FFD43B">Swap guide</a></p>`);
+    shell(top + info(c) + `<div class="btns">${S.i ? '<button class="b g" id="fa-b" type="button">Back</button>' : ''}${S.mode === 'guide' && S.voice ? '<button class="b g" id="fa-a" type="button">Say it again</button>' : ''}<button class="b" id="fa-n" type="button">${S.i + 1 === n ? 'Done. Finish' : 'Got it. Next clip'}</button></div>${S.mode === 'guide' && S.voice ? '<p class="dim" id="fa-h"></p>' : ''}<p class="dim">${S.mode === 'guide' ? `<a href="#" id="fa-vo" style="color:#FFD43B">${S.voice ? 'Turn Laura\'s voice off' : 'Turn Laura\'s voice on'}</a> · ` : ''}<a href="#" id="fa-sw" style="color:#FFD43B">Change how I film</a></p>`);
     { const o = root.querySelector('.fa-own'); if (o) o.onclick = e => { e.preventDefault(); if (c.own) { c.own = ''; c.say = c.orig || ''; return clip(); }
       const box = root.querySelector('[data-own]'); box.innerHTML = `<div style="font-size:13px;opacity:.8;margin-bottom:4px">${c.say ? 'Say the same idea your way. Keep it short and natural.' : 'Optional. This clip works silent, but add a line if you want to talk.'}</div><textarea id="fa-ow" rows="3" style="width:100%;border-radius:10px;padding:8px;background:#11162e;color:#fff;border:1px solid rgba(255,255,255,.25);font:15px Inter,system-ui,sans-serif">${E(c.say || '')}</textarea><button class="b" id="fa-os" type="button" style="margin-top:6px">Use my words</button>`;
       root.querySelector('#fa-ow').focus(); root.querySelector('#fa-os').onclick = () => { const v = root.querySelector('#fa-ow').value.trim(); if (c.orig === undefined) c.orig = c.say || ''; c.own = v && v !== c.orig ? v : ''; c.say = c.own || c.orig; clip(); }; }; }
     if ($('#fa-b')) $('#fa-b').onclick = () => go(-1); $('#fa-n').onclick = () => go(1); $('#fa-sw').onclick = e => { e.preventDefault(); hear(false); try { speechSynthesis.cancel(); } catch (x) { } choose(); };
-    if (S.mode === 'voice') {
+    if ($('#fa-vo')) $('#fa-vo').onclick = e => { e.preventDefault(); S.voice = !S.voice; hear(false); try { speechSynthesis.cancel(); } catch (x) { } try { localStorage.setItem('lp-fa-voice', S.voice ? 'on' : 'off'); } catch (x) { } quiet(); clip(); };
+    if (S.mode === 'guide' && S.voice) {
       $('#fa-a').onclick = clip;
       const line = `Clip ${S.i + 1} of ${n}. ${c.frame === 'close' ? 'Close up' : c.frame === 'wide' ? 'Wide shot' : 'Middle shot'}. Point the phone at ${c.shot || 'the same spot as before'}. ${c.say ? 'Say: ' + c.say + '.' : 'No talking in this one.'} About ${c.secs} seconds.${c.text ? '' : ''} When you have it, say next clip.`;
-      speak(line, () => { if (!S || S.mode !== 'voice') return; const ok = hear(true); const h = $('#fa-h'); if (h) h.textContent = ok ? 'Listening for "next clip", "go back" or "say it again". Your browser may ask to use the microphone.' : 'Voice commands don\'t work in this browser, so tap the button when you\'ve got the clip.'; });
+      speak(line, () => { if (!S || S.mode !== 'guide' || !S.voice) return; const ok = hear(true); const h = $('#fa-h'); if (h) h.textContent = ok ? 'Listening for "next clip", "go back" or "say it again". Your browser may ask to use the microphone.' : 'Voice commands don\'t work in this browser, so tap the button when you\'ve got the clip.'; });
     }
   }
 

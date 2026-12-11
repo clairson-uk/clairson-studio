@@ -389,11 +389,30 @@ function describe(b){card(`<h2>Tell me about it</h2>So the crew can do proper wo
   $('#ds-go').onclick=()=>{const o=$('#ds-o').value.trim();if(o.length<8){$('#ds-o').focus();return}go(Object.assign(b,{offer:o,customer:$('#ds-c').value.trim()}))}}
 // Guided first job (Isreal, 11 Dec 2026, 09:14: "guide them to the best... not force them... at least make them try one of our amazing two, then let them explore").
 // Research (Notion, Canva, Duolingo, Clay): ask the goal, then point at ONE first action built on their own business; never a blank start, never forced.
-function firstPick(){const g=((biz&&biz.goal)||'').toLowerCase(),cr=biz&&biz.kind==='creator';
-  if(cr)return /deal|brand|paid/.test(g)?['rivals','scout','Find creators like me, and the gap you can own']:['content','videos','3 videos for this week, with real examples'];
-  return /view|follow|social|video|post|content|grow/.test(g)?['content','videos','3 videos for this week, with real examples']:['rivals','scout','Find my real competitors, and the gap I can win on']}
+// Every goal, including several ticked or their own words, leads to a strong first job, with two good alternatives (Isreal, 09:32: "anything they choose... lead to something good").
+const PICKS=[
+ [/review|rating|star/,['reviews','reviews','Get more Google reviews, with the words to ask']],
+ [/quiet|slow|empty|fill|monday|tuesday|january/,['ads','campaign','A 2-week plan to fill your quiet days']],
+ [/book|appointment|footfall|walk.?in|reservation|table/,['ads','campaign','A 2-week plan to bring in more bookings']],
+ [/launch|new (product|service|menu|shop)|opening|grand open/,['ads','campaign','A 2-week launch plan for your new thing']],
+ [/deal|brand|sponsor|paid|collab/,['ads','pitch','Find brands that pay creators like you']],
+ [/sell|shop|product|merch|store|order/,['content','videos','3 videos that sell your products, with real examples']],
+ [/follow|view|social|video|post|content|tiktok|instagram|reel|grow|audience|famous|viral/,['content','videos','3 videos for this week, with real examples']],
+ [/compet|rival|stand out|differen|price/,['rivals','scout','Find my real competitors, and the gap I can win on']],
+ [/customer|client|enquir|lead|sales|money|more work|busy/,['rivals','scout','Find my real competitors, and the gap I can win on']],
+ [/group|communit|local|network|people/,['reviews','groups','Find groups and chats where your customers are']],
+ [/trend/,['trends','trendcards','What\'s trending that you can use']]];
+function firstPicks(){const g=((biz&&biz.goal)||'').toLowerCase(),cr=biz&&biz.kind==='creator',out=[],seen=new Set();
+  const add=p=>{if(!p)return;if(cr&&p[0]==='rivals'&&p[1]==='scout')p=['rivals','scout','Find creators like me, and the gap you can own'];if(cr&&p[0]==='ads'&&p[1]==='campaign')p=['content','videos','3 videos for this week, with real examples'];if(!cr&&p[1]==='pitch')p=['ads','offer','Offer ideas that bring people in'];const k=p[0]+p[1];if(!seen.has(k)&&byId[p[0]]){seen.add(k);out.push(p)}};
+  g.split(/;|,|\band\b/).forEach(part=>{for(const [re,p] of PICKS)if(re.test(part)){add(p);break}});
+  add(cr?['content','videos','3 videos for this week, with real examples']:['rivals','scout','Find my real competitors, and the gap I can win on']);
+  add(cr?['rivals','scout','Find creators like me, and the gap you can own']:['content','videos','3 videos for this week, with real examples']);
+  add(['trends','trendcards','What\'s trending that you can use']);
+  return out.slice(0,3)}
+function firstPick(){return firstPicks()[0]}
 function startHere(){const p=firstPick();walkTo(laura.g.position,2.8,()=>play(laura,'Wave',true));
-  say(laura,`<b style="color:#FFD43B">Laura (AI)</b>Your crew is ready. You've got 5 free jobs. Here's the one I'd start with for ${esc(biz.name)}:<div class="mem" style="font-size:14px">⭐ <b>${esc(p[2])}</b></div><button class="btn" id="sh-go" type="button">Start here</button> <a href="#" id="sh-skip" style="font-size:13px;color:#e8ecff;text-decoration:underline;margin-left:8px">I'll look around first</a>`);
+  say(laura,`<b style="color:#FFD43B">Laura (AI)</b>Your crew is ready. You've got 5 free jobs. Here's the one I'd start with for ${esc(biz.name)}:<div class="mem" style="font-size:14px">⭐ <b>${esc(p[2])}</b></div><button class="btn" id="sh-go" type="button">Start here</button> <a href="#" id="sh-skip" style="font-size:13px;color:#e8ecff;text-decoration:underline;margin-left:8px">I'll look around first</a>${firstPicks().slice(1).length?`<div style="font-size:12.5px;margin-top:10px;opacity:.9">Or try: ${firstPicks().slice(1).map(q=>`<a href="#" data-alt="${q[0]}|${q[1]}" style="color:#FFD43B">${esc(q[2])}</a>`).join(' · ')}</div>`:''}`);
+  bub.querySelectorAll('[data-alt]').forEach(a=>a.onclick=e=>{e.preventDefault();hush();const[c2,t2]=a.dataset.alt.split('|');run(c2,t2)});
   const g=$('#sh-go'),k=$('#sh-skip');if(g)g.onclick=()=>{hush();run(p[0],p[1])};if(k)k.onclick=e=>{e.preventDefault();hush()}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-nx]');if(a){e.preventDefault();const[c2,t2]=a.dataset.nx.split('|');run(c2,t2)}});
 function go(b){biz=b;store.set('biz',biz);loadJobs();applyKind();dockPaint();$('#start').classList.remove('open');bizChip();paintSign(biz.name,Math.floor(shopWeeks/4)>=3);hush();CREW.forEach((c,i)=>setTimeout(()=>play(c.p,'Jump',true),i*120));setTimeout(startHere,700)}

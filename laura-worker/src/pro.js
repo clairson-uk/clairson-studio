@@ -383,6 +383,19 @@ Exactly one video, 4 to 8 scenes, every spoken sentence its own scene, framing c
 If you could not confirm a trend is current from this month's results, set "general": true. Never name a song. Never invent a number or a link.` },
     };
     const b = await request.json().catch(() => null);
+    // Owner feedback from inside Laura Pro (Isreal, 11 Dec 2026: five owners try it and tell us what to improve).
+    if (b && b.crew === "feedback") {
+      const f = (k, n) => String(b[k] || "").replace(/\s+/g, " ").trim().slice(0, n);
+      const fb = { useful: f("useful", 800), confusing: f("confusing", 800), pay: f("pay", 20), name: f("name", 80), contact: f("contact", 120), business: f("business", 200), jobs: f("jobs", 300) };
+      if (!fb.useful && !fb.confusing) return reply({ error: "Tell us at least one thing." }, 400);
+      const ip = request.headers.get("cf-connecting-ip") || "x", who = "fb:" + (await hmac(key, ip)).slice(0, 16), d = today();
+      if ((((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", d, who)) || {}).n || 0) >= 5) return reply({ ok: true });
+      await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(d, who).run().catch(() => {});
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS pro_feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, business TEXT, useful TEXT, confusing TEXT, pay TEXT, name TEXT, contact TEXT, jobs TEXT)").run().catch(() => {});
+      await env.DB.prepare("INSERT INTO pro_feedback (at, business, useful, confusing, pay, name, contact, jobs) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), fb.business, fb.useful, fb.confusing, fb.pay, fb.name, fb.contact, fb.jobs).run().catch(() => {});
+      await emailIsreal(env, `Laura Pro feedback: ${fb.business || "an owner"} (would pay: ${fb.pay || "not said"})`, `For HQ: real owner feedback on Laura Pro. Turn anything fixable into a change, test it, and log it in hq/hq-memory.md.\n\nBusiness: ${fb.business}\nJobs they tried: ${fb.jobs || "not known"}\n\nWhat was useful: ${fb.useful || "-"}\nWhat was confusing: ${fb.confusing || "-"}\nWould they pay £39 a month: ${fb.pay || "not said"}\n\nName: ${fb.name || "-"}\nContact (they chose to share it): ${fb.contact || "-"}`).catch(() => {});
+      return reply({ ok: true });
+    }
     if (b && b.crew === "find") {
       const clip0 = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
       const q = { name: clip0(b.name, 80), trade: clip0(b.trade, 120), town: clip0(b.town, 80) };

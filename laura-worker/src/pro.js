@@ -899,10 +899,12 @@ const NIGHTLY_BIZ = [
 ];
 const NIGHTLY_STORY = { film: "Need a treat this weekend? Come and see us. We're open till 8.", hooks: "Our busiest weekend offer", caption: "A photo of our best-seller on the counter, morning light", likethis: "A TikTok where a shop owner shows the 10 seconds before opening, fast cuts, upbeat music", review: "A 2-star Google review: 'Slow service and the place was a bit messy.'", comments: "Someone commented: 'how much is it and do you deliver?'", enquiry: "A message: 'Hi, are you open Sunday and can I book for 6 people?'", ask: "What's the one thing I should do this week to get more customers?" };
 const NIGHTLY_FULL = [["rivals", "rivals"], ["rivals", "checkup"], ["content", "creative"], ["content", "film"], ["content", "school"], ["content", "posts"], ["content", "hooks"], ["content", "carousel"], ["content", "plan"], ["content", "caption"], ["trends", "trendcards"], ["trends", "likethis"], ["reviews", "reviews"], ["reviews", "review"], ["reviews", "comments"], ["reviews", "enquiry"], ["reviews", "winback"], ["ads", "ads"], ["ads", "offer"], ["ads", "campaign"], ["ads", "google"], ["laura", "ask"]];
-export function nightlyRuns(dayNum, perNight = 6) {
+// Make the AI credit last (Isreal, 11 Dec 2026, 11:05): 4 checks a morning instead of 12. The core two run on one
+// test business a day (rotating), plus 2 other jobs, so every job is still checked every few days.
+export function nightlyRuns(dayNum, perNight = 2) {
   const runs = [];
-  for (const b of NIGHTLY_BIZ) for (const [crew, tool] of [["rivals", "scout"], ["content", "videos"]]) runs.push({ b, crew, tool });
   const B = NIGHTLY_BIZ[dayNum % NIGHTLY_BIZ.length];
+  for (const [crew, tool] of [["rivals", "scout"], ["content", "videos"]]) runs.push({ b: B, crew, tool });
   for (let i = 0; i < perNight; i++) { const [crew, tool] = NIGHTLY_FULL[(dayNum * perNight + i) % NIGHTLY_FULL.length]; runs.push({ b: B, crew, tool, story: NIGHTLY_STORY[tool] || "", full: true }); }
   return runs;
 }

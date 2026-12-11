@@ -508,7 +508,8 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const ip = request.headers.get("cf-connecting-ip") || "x";
     // Owner pass (Isreal, 11 Dec 2026: "I'm the one testing it. That limitation should not apply to me"): a private
     // link emailed to the Clairson inbox lifts the 5-a-day visitor limit on his devices. A separate cap protects the AI credit.
-    const owner = request.headers.get("x-nightly-test") === key || (typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1")));
+    // Isreal's own laptop never hits the limit (11 Dec 2026: "switch the limit off from my laptop"). IPs live in the OWNER_IPS secret, not in code.
+    const owner = String(env.OWNER_IPS || "").split(",").map((x) => x.trim()).filter(Boolean).includes(request.headers.get("cf-connecting-ip") || "") || request.headers.get("x-nightly-test") === key || (typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1")));
     const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
     const chat = kind === "ask" || Boolean(b.followup); // talking to Laura or a crew member about a result doesn't use up a free job

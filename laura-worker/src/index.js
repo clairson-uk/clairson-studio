@@ -11,7 +11,7 @@
 // The AI key lives only in Cloudflare as the secret ANTHROPIC_API_KEY. No IP addresses are stored.
 import { EmailMessage } from "cloudflare:email";
 import { systemWith } from "./prompt.js";
-import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber, isrealInbound, wireInbound } from "./calls.js";
+import { handleCallEmail, handleTwilio, requestCall, validTwilio, connectNumber, buyNumber, isrealInbound, wireInbound } from "./calls.js";
 import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
@@ -421,6 +421,7 @@ export default {
     if (url.pathname === "/pro/nightly-one" || url.pathname === "/pro/nightly-now") return handleNightlyRoute(request, env, { claude, emailIsreal });
     if (url.pathname === "/pro" || url.pathname.startsWith("/pro/")) return handlePro(request, env, { claude, emailIsreal });
     if (request.method === "POST" && url.pathname === "/admin/connect-number") return connectNumber(request, env);
+    if (request.method === "POST" && url.pathname === "/admin/buy-number") return buyNumber(request, env);
     if (request.method === "POST" && url.pathname === "/twilio/inbound") {
       const mine = await isrealInbound(request.clone(), env).catch(() => null);
       if (mine) return lauraVoice(env, url.origin, mine);

@@ -323,3 +323,29 @@ export async function connectNumber(request, env) {
   const out = await res.json().catch(() => ({}));
   return new Response(res.ok ? `connected ${num.phone_number}` : `failed: ${out.message || res.status}`, { status: res.ok ? 200 : 500 });
 }
+
+// Buy Laura's own UK number once (Isreal's yes: 10 Dec 18:49 and again 11 Dec 09:32, +441164931528 at £0.87 a month).
+// Uses the approved regulatory bundle and its address, and points incoming calls at /twilio/inbound.
+export async function buyNumber(request, env) {
+  const u = new URL(request.url), k = u.searchParams.get("k") || "";
+  if (!env.LAURA_HOOK_KEY || k.length !== env.LAURA_HOOK_KEY.length || k !== env.LAURA_HOOK_KEY) return new Response("forbidden", { status: 403 });
+  const want = u.searchParams.get("n") || "";
+  if (want !== "+441164931528") return new Response("only the approved number", { status: 400 });
+  const auth = "Basic " + btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`), A = `https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}`;
+  const have = await (await fetch(`${A}/IncomingPhoneNumbers.json?PhoneNumber=${encodeURIComponent(want)}`, { headers: { authorization: auth } })).json();
+  if ((have.incoming_phone_numbers || []).length) return new Response("already owned", { status: 200 });
+  const bundle = "BU5196e3f7cac0c892b72e12fc6a280368";
+  const b = await (await fetch(`https://numbers.twilio.com/v2/RegulatoryCompliance/Bundles/${bundle}/ItemAssignments`, { headers: { authorization: auth } })).json().catch(() => ({}));
+  let addr = "";
+  const docs = (b.results || []).map((x) => x.object_sid);
+  addr = docs.find((x) => /^AD/.test(x)) || "";
+  if (!addr) { const al = await (await fetch(`${A}/Addresses.json`, { headers: { authorization: auth } })).json(); addr = ((al.addresses || [])[0] || {}).sid || ""; }
+  const avail = await (await fetch(`${A}/AvailablePhoneNumbers/GB/Local.json?Contains=${encodeURIComponent("1164931528")}`, { headers: { authorization: auth } })).json().catch(() => ({}));
+  if (!(avail.available_phone_numbers || []).some((x) => x.phone_number === want)) return new Response("not available any more", { status: 409 });
+  const origin = env.PUBLIC_BASE || "https://laura.clairson-uk.workers.dev";
+  const body = new URLSearchParams({ PhoneNumber: want, BundleSid: bundle, VoiceUrl: `${origin}/twilio/inbound?k=${env.LAURA_HOOK_KEY}`, VoiceMethod: "POST", FriendlyName: "Laura from Clairson (AI)" });
+  if (addr) body.set("AddressSid", addr);
+  const r = await fetch(`${A}/IncomingPhoneNumbers.json`, { method: "POST", headers: { authorization: auth, "content-type": "application/x-www-form-urlencoded" }, body });
+  const o = await r.json().catch(() => ({}));
+  return new Response(r.ok ? `bought ${o.phone_number}` : `failed: ${o.message || r.status} (address ${addr ? "found" : "missing"})`, { status: r.ok ? 200 : 500 });
+}

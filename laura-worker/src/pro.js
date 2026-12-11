@@ -347,7 +347,7 @@ export async function handlePro(request, env, { claude, emailIsreal }) {
       rivals: ["scout", "rivals", "checkup"],
       content: ["videos", "creative", "film", "school", "posts", "hooks", "carousel", "plan", "caption"],
       trends: ["trendcards", "likethis"],
-      laura: ["ask"],
+      laura: ["ask", "deals"],
       reviews: ["reviews", "review", "comments", "enquiry", "winback"],
       ads: ["ads", "offer", "campaign", "google", "pitch", "mediakit", "rates"],
     };
@@ -388,6 +388,13 @@ Exactly one video, 4 to 7 scenes, every spoken sentence its own scene, 2 silent 
       rivals: { search: true, searches: 5, tokens: 3800, prompt: `Never invent prices, reviews, numbers or results; use gaps like [your price]. British English. Reply with JSON only, inside <json></json>, shaped exactly:
 {"summary": "what the best similar businesses do on social media, two lines", "types": [{"name": "a type of post that works for this trade", "why": "why it works for these customers, one line", "how_often": "how often the best ones post it", "example": {"link": "a link that came back from your searches", "who": "which business", "what": "what the post shows"}, "your_version": {"action": "what to film or shoot, one line", "text": "on-screen words, under 6", "setting": "inside or outside", "shot": "close, mid or wide"}}], "rhythm": "a simple weekly posting rhythm the best ones follow", "avoid": "one thing that does not work for this trade"}
 Use web search to look at real businesses in the same trade (in their town first, then the UK). 4 to 5 types. Links only from your searches.` },
+      // The hunter (Isreal, 11 Dec 2026: "find deals and suggest it to our clients... we're hunters"). Finds and suggests only: never sends, applies or signs up for them.
+      deals: { search: true, searches: 8, tokens: 3800, prompt: `You are this owner's deal hunter. Use web search hard to find REAL opportunities open right now (or opening in the next 60 days) that could make or save them money. Look across every kind that fits the profile:
+- For a business: local events, markets and fairs taking stalls or traders; council, LEP and government grants or funds for small businesses in their area or trade; awards they can enter; local press, podcasts or guides featuring businesses; partnerships with nearby businesses; supplier or tool offers that genuinely cut costs; seasonal or calendar moments to ride; a rival closing or a gap in the area.
+- For a creator: brands with open creator or affiliate programmes in their niche, UGC and creator-marketplace briefs, competitions, collabs, events, creator funds.
+Rules: only opportunities you actually found, each with the real page link from your searches. Never invent a deadline, amount or contact. If an amount or deadline isn't shown, leave it empty. Prefer UK and local first. 5 to 7 deals, best first. Never suggest anything that needs them to pay upfront to an unknown company, and flag anything that looks too good to be true.
+Reply with JSON only, inside <json></json>, shaped exactly:
+{"intro": "one line on what you hunted for", "deals": [{"type": "Event | Grant or fund | Award | Press | Partnership | Brand deal | Saving | Seasonal | Gap", "title": "short name", "what": "what it is, one or two lines", "why": "why it fits this owner specifically", "money": "what it could make or save, only if shown, else empty", "deadline": "date if shown, else empty", "effort": "Quick | Medium | Big", "next": "the exact first step they take themselves", "link": "the page you found"}], "watch": "one line on what to keep an eye on next week"}`},
       checkup: { search: true, searches: 5, tokens: 3600, prompt: `Never invent prices, reviews, numbers or results; use gaps like [your price]. British English. Reply with JSON only, inside <json></json>, shaped exactly:
 {"score": 0-100, "summary": "one line verdict", "checks": [{"area": "Google profile | Reviews | Website | Instagram | Facebook | TikTok | Directories | Opening hours | Photos", "status": "good | needs work | missing | not found", "found": "what you actually found, with numbers if shown", "fix": "the one fix, plain", "link": "a link that came back from your searches, or empty"}], "top3": ["the three fixes that will bring the most customers, in order"]}
 Use web search on the business name and town. 7 to 9 checks. If you cannot find something, say not found; never guess. Score fairly from the checks.` },
@@ -560,7 +567,8 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       (data.trends || []).forEach((t) => { t.examples = (t.examples || []).filter((x) => x && ok(x.link)); });
       (data.types || []).forEach((t) => { if (t.example && !ok(t.example.link)) t.example.link = ""; });
       (data.checks || []).forEach((c) => { if (c.link && !ok(c.link)) c.link = ""; });
-    } else if (data) { if (data.examples) data.examples = []; (data.hooks || []).forEach((x) => { x.proof = null; }); (data.trends || []).forEach((t) => { t.examples = []; }); (data.types || []).forEach((t) => { if (t.example) t.example.link = ""; }); (data.checks || []).forEach((c) => { c.link = ""; }); (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => { if (v.example) v.example.link = ""; v.examples = []; }); }
+      if (data.deals) data.deals = data.deals.filter((x) => x && ok(x.link));
+    } else if (data) { if (data.deals) data.deals = []; if (data.examples) data.examples = []; (data.hooks || []).forEach((x) => { x.proof = null; }); (data.trends || []).forEach((t) => { t.examples = []; }); (data.types || []).forEach((t) => { if (t.example) t.example.link = ""; }); (data.checks || []).forEach((c) => { c.link = ""; }); (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => { if (v.example) v.example.link = ""; v.examples = []; }); }
     if (!owner && chat) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, who + ":chat").run().catch(() => {});
     if (!owner && !chat) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES ('free', ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(who).run().catch(() => {});
     for (const w of owner ? [who, "try:" + kind] : [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});

@@ -1043,3 +1043,39 @@ section.band.night,section.phero.night{background:rgba(13,15,26,.58)!important;b
 footer{background:rgba(9,10,20,.76)!important;border-top:1px solid rgba(255,255,255,.1)}
 form:not(.ask),.bc{background:var(--glass)!important;border:1px solid var(--glass-b)!important;box-shadow:var(--glass-s)}
 .vals>*{border-radius:18px;padding:18px}
+
+/* 11 Dec 2026 (Isreal, 17:40): the social proof card. Three creative tiles, each opening its own platform: a robot filming for TikTok, a stack of pictures for Instagram, a local post for Facebook. */
+.pfv.soc{min-height:260px}
+.pfv.soc .sx{position:relative;display:block;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;min-height:240px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;border:1px solid rgba(255,255,255,.14)}
+.pfv.soc .sx:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
+.pfv.soc .sx em{position:absolute;left:10px;bottom:10px;font:700 12px Inter,sans-serif;font-style:normal;background:rgba(13,15,26,.7);padding:4px 10px;border-radius:999px}
+.pfv.soc .chipx2{position:absolute;left:10px;top:10px;font:700 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.92);color:#0d0f1a;padding:4px 8px;border-radius:999px}
+.sx.tk{background:radial-gradient(120% 80% at 50% 100%,#2a1240,#0d0f1a 70%)}
+.sx.tk .bot{position:absolute;left:50%;bottom:34px;width:62%;max-width:150px;transform:translateX(-50%);animation:sbob 2.6s ease-in-out infinite}
+@keyframes sbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+.sx.tk .recd{animation:srec 1s steps(2) infinite}@keyframes srec{50%{opacity:.15}}
+.sx.tk .eye{animation:sblink 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes sblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.sx.tk .hts i{position:absolute;right:16%;bottom:46%;font-style:normal;color:#ff2e88;font-size:18px;opacity:0;animation:shrt 3s ease-out infinite}
+.sx.tk .hts i:nth-child(2){right:26%;animation-delay:1s;color:#ffd43b}.sx.tk .hts i:nth-child(3){right:10%;animation-delay:2s;color:#2ef2ff}
+@keyframes shrt{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.3)}}
+.sx.ig{background:linear-gradient(150deg,#ffd43b,#ff7a45 55%,#c2337a)}
+.sx.ig .stk{position:absolute;inset:44px 14% 46px}
+.sx.ig .stk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;border:4px solid #fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);animation:sfan 6s ease-in-out infinite}
+.sx.ig .stk img:nth-child(1){--r:-9deg;--x:-12%}.sx.ig .stk img:nth-child(2){--r:7deg;--x:12%}.sx.ig .stk img:nth-child(3){--r:-1deg;--x:0%}
+@keyframes sfan{0%,100%{transform:translateX(0) rotate(0)}35%,70%{transform:translateX(var(--x)) rotate(var(--r))}}
+.sx.fb{background:linear-gradient(160deg,#6f83ff,#1f3cff 60%,#141833)}
+.sx.fb .fbp{position:absolute;inset:42px 10% 44px;background:#fff;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 26px -12px rgba(0,0,0,.6);animation:sbob2 3.4s ease-in-out infinite}
+@keyframes sbob2{50%{transform:translateY(-6px)}}
+.sx.fb .fbp img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:8px}
+.sx.fb .fbp u{display:block;height:7px;border-radius:4px;background:#d9dcea}.sx.fb .fbp u.s{width:60%}
+.sx.fb .rx{display:flex;align-items:center;gap:5px;font-size:13px}.sx.fb .rx i{font-style:normal;animation:spop 3.4s ease-in-out infinite}.sx.fb .rx i:nth-child(2){animation-delay:.5s}
+.sx.fb .rx b{flex:1;height:7px;border-radius:4px;background:#e8eaf3}
+@keyframes spop{0%,60%,100%{transform:scale(1)}75%{transform:scale(1.45)}}
+.pfc.big:hover{border-color:#262a3d}
+@media(max-width:520px){.pfv.soc{grid-template-columns:repeat(3,1fr);min-height:190px}.pfv.soc .sx{min-height:180px}.pfv.soc .chipx2{display:none}}
+@media (prefers-reduced-motion:reduce){.pfv.soc *{animation:none!important}.sx.ig .stk img{transform:translateX(var(--x)) rotate(var(--r))}}
+.pfv.soc .sx::before,.pfv.soc .sx::after{content:none!important;display:none!important}
+.sx.tk .bot{bottom:0;top:0;margin:auto;width:74%;max-width:190px}
+.sx.ig .stk{inset:0 15%;margin:auto;aspect-ratio:4/5;height:auto;max-height:70%}
+.sx.fb .fbp{inset:0 11%;margin:auto;aspect-ratio:4/5;height:auto;max-height:70%}
+.sx.tk .hts i{bottom:52%}

@@ -563,13 +563,14 @@ Research like the sharpest marketing manager in this exact trade. Use web search
     let text = "", data = null, sources = [];
     const pid = String(b.pid || "").replace(/[^a-z0-9]/g, "").slice(0, 24);
     let stepN = 0;
+    let nSearch = 0; const jobT0 = Date.now(); // cost log (11 Dec 2026: a daily cap needs real numbers first)
     const stepper = pid.length >= 8 ? (k, v) => { const n = stepN++; if (n > 40) return; if (n === 0) env.DB.prepare("DELETE FROM job_steps WHERE t < ?").bind(Date.now() - 3600000).run().catch(() => {}); env.DB.prepare("INSERT INTO job_steps (pid, n, line, t) VALUES (?, ?, ?, ?)").bind(pid, n, JSON.stringify({ k, v }), Date.now()).run().catch(() => {}); } : null;
     try {
       const clean = (t) => (t || "").replace(/\s*[–—]\s*/g, ", ").replace(/\*\*/g, "").trim();
       for (let go = 0; go < 2 && !data && text.length < 300; go++) {
         const pics = kind === "likethis" && Array.isArray(b.pics) ? b.pics.filter((d) => typeof d === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d) && d.length < 600000).slice(0, 4) : [];
         const content = pics.length ? [...pics.map((d) => ({ type: "image", source: { type: "base64", media_type: d.slice(5, d.indexOf(";")), data: d.slice(d.indexOf(",") + 1) } })), { type: "text", text: userMsg + "\n\nThe owner uploaded " + pics.length + " picture(s) of the video they saw (stills from the clip, or screenshots). Look at them closely: what is shown, the framing, the words on screen, the mood. Build their own version from what you see." }] : userMsg;
-        const r = await claude(env, { onStep: stepper, system: SYSTEM, messages: [{ role: "user", content }], maxTokens: fu ? 1800 : (tool.tokens || { plan: 3800, campaign: 3800, strategy: 3400, creative: 2800, film: 2800, posts: 3000, trends: 3000 }[kind] || 2200), search: !fu && (Boolean(tool.search) || !["comments", "enquiry", "mediakit", "caption", "film", "review", "winback", "ask"].includes(kind)), searches: Math.max(tool.searches || 2, profile.kind === "creator" ? 5 : 4) });
+        const r = await claude(env, { onStep: (k, v) => { if (k === "search") nSearch++; if (stepper) stepper(k, v); }, system: SYSTEM, messages: [{ role: "user", content }], maxTokens: fu ? 1800 : (tool.tokens || { plan: 3800, campaign: 3800, strategy: 3400, creative: 2800, film: 2800, posts: 3000, trends: 3000 }[kind] || 2200), search: !fu && (Boolean(tool.search) || !["comments", "enquiry", "mediakit", "caption", "film", "review", "winback", "ask"].includes(kind)), searches: Math.max(tool.searches || 2, profile.kind === "creator" ? 5 : 4) });
         sources = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || []), ...ytLinks])].filter(Boolean).slice(0, 80);
         if (card) {
           const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);
@@ -619,6 +620,7 @@ Research like the sharpest marketing manager in this exact trade. Use web search
         await env.DB.prepare("INSERT INTO spy_cache (acct, data, t, prev, prev_t) VALUES (?, ?, ?, NULL, NULL) ON CONFLICT(acct) DO UPDATE SET prev = spy_cache.data, prev_t = spy_cache.t, data = excluded.data, t = excluded.t").bind(spyKey, JSON.stringify(data), Date.now()).run();
       } catch (e) { console.log("spy cache", String(e && e.message || e).slice(0, 80)); }
     }
+    env.DB.prepare("INSERT INTO job_log (at, who, kind, searches, ms, owner, chars) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), String(who || "").slice(0, 40), kind, nSearch, Date.now() - jobT0, owner ? 1 : 0, (text || JSON.stringify(data || "")).length).run().catch(() => {});
     return reply({ kind, data, body: text || null, left: owner ? null : Math.max(0, VISITOR_LIMIT - (await nFree(who))) });
   }
 

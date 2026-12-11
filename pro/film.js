@@ -49,6 +49,13 @@
   const quiet = () => { try { if (typeof music !== 'undefined') { const on = typeof music.on === 'function' ? music.on() : music.on; if (on) music.toggle(); } } catch (e) { } };
   // Laura's real voice (ElevenLabs, high quality) for the coach, cached per line; the device voice only if that fails (11 Dec 2026)
   let AU = null; const VC = {};
+  // Coach voice: Laura (default) or Theo (Isreal, 11 Dec 2026: "male option and female option... Theo"). Audio is unlocked on the
+  // first tap, so phones play the real voice instead of falling back to the robot device voice.
+  let VO = 'laura'; try { VO = localStorage.getItem('coachVoice') || 'laura'; } catch (e) { }
+  const unlock = () => { if (AU) return; AU = new Audio(); AU.src = (() => { const n = 800, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); })(); const p = AU.play(); if (p && p.catch) p.catch(() => { }); };
+  document.addEventListener('pointerdown', unlock, { once: true, capture: true });
+  const voiceBtn = () => `<button type="button" id="fa-vo" style="float:right;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff12;color:inherit">🎙 ${VO === 'theo' ? 'Theo' : 'Laura'} (AI voice) · switch</button>`;
+  document.addEventListener('click', e => { if (e.target && e.target.id === 'fa-vo') { VO = VO === 'theo' ? 'laura' : 'theo'; try { localStorage.setItem('coachVoice', VO); } catch (x) { } e.target.outerHTML = voiceBtn(); speak(VO === 'theo' ? "Hi, I'm Theo, an AI coach. I'll talk you through each clip." : "Hi, I'm Laura, your AI coach. I'll talk you through each clip."); } });
   const devSpeak = (t, fin) => {
     if (!('speechSynthesis' in window)) return fin();
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
@@ -61,8 +68,8 @@
     shush(); t = String(t || '').trim(); if (!t) return fin();
     const api = (typeof API !== 'undefined' ? API : 'https://laura.clairson-uk.workers.dev');
     const play = url => { AU = AU || new Audio(); AU.src = url; AU.onended = fin; AU.onerror = () => devSpeak(t, fin); const p = AU.play(); if (p && p.catch) p.catch(() => devSpeak(t, fin)); };
-    if (VC[t]) return play(VC[t]);
-    fetch(api + '/pro/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) }).then(r => r.json()).then(j => { if (!j.url) throw 0; VC[t] = j.url; play(j.url); }).catch(() => devSpeak(t, fin));
+    const ck = VO + '|' + t; if (VC[ck]) return play(VC[ck]);
+    fetch(api + '/pro/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t, voice: VO }) }).then(r => r.json()).then(j => { if (!j.url) throw 0; VC[ck] = j.url; play(j.url); }).catch(() => devSpeak(t, fin));
   };
   const hear = on => {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return false;
@@ -114,7 +121,7 @@
   const info = c => `<div class="clip">${shotOf(c)}<div><div class="lab">Point the phone at</div><div>${E(c.shot || 'The same spot as before')}</div><div class="lab">${c.say ? 'Say' : 'No talking'}</div><div class="say" data-own>${c.say ? (c.own ? '“' + E(c.own) + '” (your words)' : '“' + E(c.say) + '”') : 'Silent clip. Let the picture do the work: just film it, no talking needed.'}</div><div style="margin:6px 0 8px"><a href="#" class="fa-own" style="color:#FFD43B;font-size:13px">${c.own ? (c.orig ? 'Use the suggested words' : 'Make it silent again') : c.say ? 'Put it in my own words' : 'Add my own words (optional)'}</a></div><div class="lab">How long</div><div>About ${c.secs} second${c.secs === 1 ? '' : 's'}</div>${c.text ? `<div class="lab">Words on screen</div><div>${E(c.text)}</div>` : ''}</div></div>`;
 
   function clip() {
-    if (!S) return; const c = S.clips[S.i], n = S.clips.length, top = `<p class="dim">Clip ${S.i + 1} of ${n}</p><div class="bar"><i style="width:${(S.i + 1) / n * 100}%"></i></div>`;
+    if (!S) return; const c = S.clips[S.i], n = S.clips.length, top = voiceBtn() + `<p class="dim">Clip ${S.i + 1} of ${n}</p><div class="bar"><i style="width:${(S.i + 1) / n * 100}%"></i></div>`;
     hear(false);
     if (S.mode === 'record') return recView(c, top);
     shell(top + info(c) + `<div class="btns">${S.i ? '<button class="b g" id="fa-b" type="button">Back</button>' : ''}${S.mode === 'guide' && S.voice ? '<button class="b g" id="fa-a" type="button">Say it again</button>' : ''}<button class="b" id="fa-n" type="button">${S.i + 1 === n ? 'Done. Finish' : 'Got it. Next clip'}</button></div>${S.mode === 'guide' && S.voice ? '<p class="dim" id="fa-h"></p>' : ''}<p class="dim">${S.mode === 'guide' ? `<a href="#" id="fa-vo" style="color:#FFD43B">${S.voice ? 'Turn Laura\'s voice off' : 'Turn Laura\'s voice on'}</a> · ` : ''}<a href="#" id="fa-sw" style="color:#FFD43B">Change how I film</a></p>`);

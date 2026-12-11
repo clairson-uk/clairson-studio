@@ -46,11 +46,14 @@ async function ttsKey(env, text) {
 }
 
 const COACH = "\u0001coach:";
+const COACH_T = "\u0001coachT:";
+const THEO_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // ElevenLabs premade warm British male, used as "Theo" (Isreal, 11 Dec 2026)
 async function makeAudio(env, key, text) {
   // Filming coach lines (Isreal, 11 Dec 2026: "make it very clear and very smooth"): the higher quality model and full
   // quality audio. Phone calls keep the fast model, because there speed matters most.
+  const theo = text.startsWith(COACH_T); if (theo) text = COACH + text.slice(COACH_T.length);
   const coach = text.startsWith(COACH); if (coach) text = text.slice(COACH.length);
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${LAURA_VOICE_ID}?output_format=${coach ? "mp3_44100_128" : "mp3_22050_32"}`, {
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${theo ? THEO_VOICE_ID : LAURA_VOICE_ID}?output_format=${coach ? "mp3_44100_128" : "mp3_22050_32"}`, {
     method: "POST", signal: AbortSignal.timeout(15000),
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "content-type": "application/json", accept: "audio/mpeg" },
     body: JSON.stringify(coach
@@ -96,7 +99,7 @@ export async function coachVoice(request, env) {
   const day = new Date().toISOString().slice(0, 10), ip = (request.headers.get("cf-connecting-ip") || "x").slice(0, 45);
   const n = async (w) => ((await env.DB.prepare("SELECT n FROM usage WHERE day = ? AND who = ?").bind(day, w).first().catch(() => null)) || {}).n || 0;
   if ((await n("coach:" + ip)) >= 200 || (await n("coach:all")) >= 3000) return out({ error: "limit" }, 429);
-  const key = await ttsKey(env, COACH + text);
+  const key = await ttsKey(env, (b.voice === "theo" ? COACH_T : COACH) + text);
   for (const w of ["coach:" + ip, "coach:all"]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
   return out({ url: new URL(request.url).origin + "/twilio/audio/" + key + ".mp3" });
 }

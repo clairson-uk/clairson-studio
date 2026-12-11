@@ -29,3 +29,6 @@
     [].forEach.call(oEl.querySelectorAll('[data-a]'),function(b){b.onclick=function(){A[step]=b.dataset.a;step++;draw()}})}
   draw();
 })();
+(function(){var w=document.querySelector('[data-sw]');if(!w)return;var sw=w.querySelector('.sw2'),bs=sw.querySelectorAll('button');
+  [].forEach.call(bs,function(b){b.addEventListener('click',function(){var n=b.dataset.s;sw.dataset.on=n;[].forEach.call(bs,function(x){x.classList.toggle('on',x===b)});
+    [].forEach.call(w.querySelectorAll('[data-sc]'),function(c){var on=c.dataset.sc===n;c.hidden=!on;if(on){var k=c.cloneNode(true);c.parentNode.replaceChild(k,c)}})})})})();

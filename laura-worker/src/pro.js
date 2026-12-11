@@ -702,6 +702,15 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       const SOCIAL = /(^|\.)(instagram|tiktok|facebook|x|twitter|youtube|linkedin|pinterest)\.com$/;
       const ownsLink = (name, u) => { try { const L = new URL(u), host = L.hostname.replace(/^www\./, ""), seg = SOCIAL.test(host) ? (L.pathname.split("/").filter(Boolean)[0] || "").replace(/^@/, "") : host.split(".")[0]; const hay = norm(seg); const words = String(name || "").toLowerCase().replace(/&/g, " and ").split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !["the", "and", "ltd", "limited"].includes(w)); if (!hay || !words.length) return false; return hay.includes(norm(name)) || hay.includes(norm(words[0])) || (words[1] && hay.includes(norm(words[0] + words[1]))); } catch (e) { return false; } };
       (data.competitors || []).forEach((c) => { if (!ok(c.link) || !ownsLink(c.name, c.link)) c.link = ""; });
+      // The summary and the list must agree (Isreal's screenshots, 11 Dec 2026, 20:25: the summary said Chop Life and OG's Kitchen
+      // were left out, but both were still listed). Anyone the summary says was left out is taken off the list.
+      if (Array.isArray(data.competitors) && data.summary) {
+        const sm = String(data.summary), cutRe = /(not (listed|included|shown|on (the|this) list)|left (them )?out|leave (them )?out|left off|excluded|skipped)/i;
+        sm.split(/(?<=[.!?])\s+/).filter((x) => cutRe.test(x)).forEach((sent) => {
+          const low = sent.toLowerCase();
+          data.competitors = data.competitors.filter((c) => { const nm = String(c.name || "").toLowerCase().split(/[\s(]/).filter((w) => w.length > 2).slice(0, 2).join(" "); return !(nm && low.includes(nm)); });
+        });
+      }
       // Drop unconfirmed, unlinked names when at least 3 solid ones remain (nightly check, 11 Dec 2026).
       if (Array.isArray(data.competitors)) { const solid = data.competitors.filter((c) => c.link || c.trust_level !== "unclear"); if (solid.length >= 3) data.competitors = solid; }
       (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; v.examples = (v.examples || []).filter((x) => x && ok(x.link)); });

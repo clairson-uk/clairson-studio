@@ -833,7 +833,7 @@ SEC['gallery'] = f'''<section class="band" style="padding-top:0"><div class="wra
  <div class="row" style="margin-top:36px"><a class="btn b" href="/work/">See all our work {AR}</a><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Want yours? Book a free call</a></div>
 </div></section>'''
 _jr = JOURNEY.replace('<div class="jv"><img src="/img/work/plumb-m.jpg" alt="A phone website designed by Clairson" loading="lazy"></div>', f'<div class="jv jvm">{phone_mock("plumber")}</div>')
-NEWHOME = _noc(HV10 + MARQ + SEC["facts"] + _jr + PROOF + _tabs() + SEC["tail"])
+NEWHOME = _noc(HV10 + MARQ + SEC["facts"] + _jr + _tabs() + SEC["tail"])
 _pv = {"websites": site_mock("barber"), "ads": ad_feed("cafe") + ad_story("barber") + ad_feed("plumber", True), "social": reel("cafe") + reel("groomer") + reel("barber"), "strategy": STRAT}
 NEWHOME = _re.sub(r'<img src="/img/work/ad-barber\.jpg"[^>]*>', '<span class="jvbg" style="position:absolute;inset:0;background:url(/img/scene/barber.jpg) center/cover" role="img" aria-label="A short video ad for a barber"></span>', NEWHOME)
 NEWHOME = _re.sub(r'<img src="/img/work/svc-(websites|ads|social|strategy)\.jpg"[^>]*>', lambda m: f'<div class="picv pv-{m.group(1)}">{_pv[m.group(1)]}</div>', NEWHOME)

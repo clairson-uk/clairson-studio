@@ -225,7 +225,22 @@ function dress(p){if(!gl||p.model)return;const r=THREE.SkeletonUtils.clone(gl.sc
 function play(p,n,once){if(!p||!p.acts||!p.acts[n])return;if(p.cur===n&&!once)return;const a=p.acts[n];a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat);a.fadeIn(.25).play();if(p.curA&&p.curA!==a)p.curA.fadeOut(.25);p.cur=n;p.curA=a;if(once)setTimeout(()=>{if(p.cur===n)play(p,'Idle')},1800)}
 // the crew stand in front of the owner's shop, facing the street
 CREW.forEach((c,i)=>{const z=-7+i*3.5,x=4.4-Math.abs(i-2)*.45;c.p=bot(c.col,x,z,-Math.PI/2+(i-2)*.12);c.p.hit.userData.crew=c.id});
-const laura=bot('#FFD43B',-4.5,9,Math.PI*.8);byId.laura={id:'laura',n:'Laura (AI)',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=4.1;laura.g.add(halo);
+const laura=bot('#FFD43B',-4.5,9,Math.PI*.8,{h:2.9,trim:'#ff5fa2'});byId.laura={id:'laura',n:'Laura (AI)',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=3.35;laura.g.add(halo);
+// Laura looks different from the crew (Isreal, 11 Dec 2026: "mini female Laura... the life of the party, always moving"):
+// smaller, a ponytail and bow, a skirt and a headset, and she wanders the street, dances and waves at people.
+function lauraLook(){if(!laura.model||laura.look)return;laura.look=1;const m=laura.model,head=m.getObjectByName('Head'),hips=m.getObjectByName('Hips');if(!head)return;
+  laura.g.updateMatrixWorld(true);const hp=new THREE.Vector3();head.getWorldPosition(hp);const ws=new THREE.Vector3();head.getWorldScale(ws);const g0=laura.g.position.clone(),ry=laura.g.rotation.y;
+  // place a ball by its offset from the head in Laura's own frame (x right, y up, z forward), in world units
+  const ball=(par,ox,oy,oz,r,c)=>{const v=new THREE.Vector3(ox,oy,oz).applyAxisAngle(new THREE.Vector3(0,1,0),ry).add(hp);par.worldToLocal(v);const o=new THREE.Mesh(new THREE.SphereGeometry(r/ws.x,14,10),c);o.position.copy(v);o.castShadow=true;par.add(o);return o};
+  const hair=new THREE.MeshStandardMaterial({color:'#6b4226',roughness:.6}),pink=new THREE.MeshStandardMaterial({color:'#ff5fa2',roughness:.4,emissive:'#3a0f22'});
+  [[.62,-.42,.17],[.42,-.6,.15],[.2,-.7,.13],[0,-.74,.11]].forEach(a=>ball(head,0,a[0],a[1],a[2],hair));
+  ball(head,-.13,.82,-.32,.1,pink);ball(head,.13,.82,-.32,.1,pink);ball(head,0,.8,-.32,.06,pink);
+  ball(head,.5,.25,.1,.07,new THREE.MeshStandardMaterial({color:'#222'}));ball(head,.42,.05,.34,.05,pink);
+  if(hips){const w2=new THREE.Vector3();hips.getWorldScale(w2);const sk=new THREE.Mesh(new THREE.CylinderGeometry(.3/w2.x,.55/w2.x,.42/w2.x,18,1,true),new THREE.MeshStandardMaterial({color:'#ff5fa2',side:THREE.DoubleSide,roughness:.5}));const hpw=new THREE.Vector3();hips.getWorldPosition(hpw);hpw.y-=.05;hips.worldToLocal(hpw);sk.position.copy(hpw);hips.add(sk)}}
+const lauraT={t:3,tgt:null};
+function lauraLife(dt){if(!laura.model)return;lauraLook();if(bubAt===laura||($('#panel')&&$('#panel').classList.contains('open'))){return}
+  const g=laura.g,L=lauraT;if(L.tgt){const dx=L.tgt.x-g.position.x,dz=L.tgt.z-g.position.z,D=Math.hypot(dx,dz);if(D<.3){L.tgt=null;L.t=3+Math.random()*4;play(laura,['Dance','Wave','ThumbsUp','Jump','Yes','Dance'][Math.floor(Math.random()*6)],true)}else{const sp=Math.min(3.2,D);g.position.x+=dx/D*sp*dt;g.position.z+=dz/D*sp*dt;g.rotation.y=turnTo(g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-8*dt));play(laura,'Walking')}return}
+  L.t-=dt;if(L.t<=0){const near=Math.random()<.35?me.g.position:Math.random()<.5&&CREW.length?CREW[Math.floor(Math.random()*CREW.length)].p.g.position:{x:0,z:me.g.position.z+(Math.random()-.5)*30};L.tgt={x:Math.max(-HALF+1,Math.min(HALF-1,near.x+(Math.random()-.5)*4-(near===me.g.position?0:1.5))),z:Math.max(-LEN/2+3,Math.min(LEN/2-3,near.z+(Math.random()-.5)*5))}}}
 let view='third';
 const me=bot('#f4f4f8',0,24,Math.PI,{noPick:true,trim:'#1f3554'});me.hit.userData.me=1;picks.push(me.hit);
 // neighbours out shopping, so the street feels alive (no rings: they are not part of your crew)
@@ -565,7 +580,7 @@ let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
     else{p._hi=0;p._t-=dt;if(p._t<0&&!p._go){p._t=8+Math.random()*10;p._go={x:p._hx+(Math.random()-.5)*2.2,z:p._hz+(Math.random()-.5)*2.6}}
       if(p._go){const gx=p._go.x-q.x,gz=p._go.z-q.z,G=Math.hypot(gx,gz);if(G<.08){p._go=null;play(p,'Idle')}else{const st=Math.min(1.5*dt,G);q.x+=gx/G*st;q.z+=gz/G*st;p.g.rotation.y=turnTo(p.g.rotation.y,Math.atan2(gx,gz),1-Math.exp(-8*dt));play(p,'Walking')}}
       else p.g.rotation.y=turnTo(p.g.rotation.y,p._home,1-Math.exp(-3*dt))}});halo.position.y=4.1+Math.sin(t*2)*.06;if(anim.flag)anim.flag.rotation.y=Math.sin(t*3)*.25;if(mk.visible)mk.scale.setScalar(1+Math.sin(t*8)*.15);
-  walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
+  lauraLife(dt);walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
   if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
   sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));
   if(view==='first'){cam.position.copy(me.g.position).add(v.set(0,3.3,0));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw+Math.PI,0)}else{ctl.update();{const lim=view==='top'||cam.position.y>22?HALF+10:HALF-.9;if(Math.abs(cam.position.x)>lim)cam.position.x=Math.sign(cam.position.x)*lim;const zl=LEN/2-3;if(Math.abs(cam.position.z)>zl)cam.position.z=Math.sign(cam.position.z)*zl;if(Math.abs(ctl.target.x)>HALF-1)ctl.target.x=Math.sign(ctl.target.x)*(HALF-1)}if(cam.position.y<1.6)cam.position.y=1.6}
@@ -574,7 +589,7 @@ let fN=0,fT=0,fLow=0;const live=CREW.map(c=>c.p).concat([laura]);
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
 bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura · your marketing assistant <span style="font-size:10px;background:#FFD43B33;color:#FFD43B;border-radius:6px;padding:1px 5px;vertical-align:middle">AI</span></b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Tap anyone in your crew to put them to work.<div class="opts"><button type="button" id="nb">Not you? Start again</button></div>`);$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
-window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
+window.lpShot=o=>sceneShot(o,'#FFD43B');window.proTest={laura:()=>laura,sceneShot,run,setBiz:b=>{biz=b;paintSign(b.name)},setWx,setView,buildShop,results,openPanel,meet,me,walkTo};
 }
 </script>
 <script src="/pro/film.js?v=6"></script>

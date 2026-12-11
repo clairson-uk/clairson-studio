@@ -10,7 +10,7 @@
   function start() {
     var T = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
     (w.THREE ? Promise.resolve() : load(T + 'build/three.min.js'))
-      .then(function () { return w.THREE.GLTFLoader ? 0 : load(T + 'examples/js/loaders/GLTFLoader.js'); })
+      .then(function () { return w.makeLaura ? 0 : load('/js/laura-char.js'); })
       .then(build).catch(function () {});
   }
   function build() {
@@ -43,20 +43,17 @@
       [-.48, .48].forEach(function (x) { ball(x, .05, .12, .05, gold); });
       new THREE.TextureLoader().load('/img/laura-face.jpg', function (tx) { tx.encoding = THREE.sRGBEncoding; var fc = new THREE.Mesh(new THREE.CircleGeometry(.5 / ws.x, 32), new THREE.MeshBasicMaterial({ map: tx })); var v = new THREE.Vector3(0, -.02, 1.12).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry).add(hp); head.worldToLocal(v); fc.position.copy(v); var q = new THREE.Quaternion(); head.getWorldQuaternion(q); fc.quaternion.copy(q.invert()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry)); head.add(fc); });
     }
-    function play(n, once) {
+    var play = function (n, once) {
       var a = acts[n]; if (!a) return; a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = !!once;
       a.fadeIn(.3).play(); if (cur && cur !== a) cur.fadeOut(.3); cur = a;
       if (once) setTimeout(function () { if (cur === a) play('Idle'); }, (a.getClip().duration * 1000) - 150);
     }
-    new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb', function (g) {
-      model = g.scene;
-      model.traverse(function (o) { if (o.isMesh) { o.material = o.material.clone(); if (o.material.name === 'Main') { o.material.color.set('#1c1c22').convertSRGBToLinear(); o.material.metalness = .3; o.material.roughness = .4; } if (o.material.name === 'Grey') o.material.color.set('#f4f1ea'); } });
-      var b = new THREE.Box3().setFromObject(model), h = b.max.y - b.min.y || 4.5; model.scale.setScalar(4 / h); scene.add(model); halo.position.y = 4.35; try { lauraLook(model, 0); } catch (e) {}
-      mixer = new THREE.AnimationMixer(model); g.animations.forEach(function (a) { acts[a.name] = mixer.clipAction(a); });
-      box.classList.add('in');
-      if (reduce) { play('Idle'); } else { play('Jump', true); setTimeout(function () { play('Wave', true); box.classList.add('talk'); setTimeout(function () { box.classList.remove('talk'); }, 5000); }, 1200); }
-      loop();
-    }, undefined, function () { box.remove(); });
+    // Laura is her own character now, built from scratch from her photos (js/laura-char.js), not a robot.
+    var L = w.makeLaura(THREE, { scale: 1.22 }); model = L.group; scene.add(model); halo.position.y = 4.35; mixer = { update: L.update };
+    play = function (n, once) { L.set(n, once); };
+    box.classList.add('in');
+    if (reduce) { play('Idle'); } else { play('Jump', true); setTimeout(function () { play('Wave', true); box.classList.add('talk'); setTimeout(function () { box.classList.remove('talk'); }, 5000); }, 1200); }
+    loop();
     // she turns to follow the visitor's pointer, waves when they come close, and does a little move now and then
     d.addEventListener('pointermove', function (e) { mx = Math.max(-1, Math.min(1, (e.clientX - (innerWidth - 80)) / 500)); }, { passive: true });
     cv.addEventListener('pointerenter', function () { if (!reduce) play('Wave', true); box.classList.add('talk'); });

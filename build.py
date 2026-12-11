@@ -124,16 +124,16 @@ TIERS = [
  dict(n="Free call", pr="£0", per="", set="15 minutes, by video", for_="For anyone thinking about a website, ads or social media.", cls="",
       groups=[("What happens", ["We look at where you are now: your website, Google profile and social pages", "We tell you what we'd do first, and what it would cost", "No obligation and no pushy follow-up", "No app needed, just a link"])],
       btn=("Book a free call", "BOOK", "o")),
- dict(n="Presence", pr="£795", per=" a month", set="£995 to set up · live in 10 working days", for_="For businesses that want to look the part and be easy to find.", cls="",
+ dict(n="Laura Pro", pr="£39", per=" a month", set="No set-up fee · 5 free jobs to try, no card", for_="For owners and creators who want to do it themselves, with an AI crew.", cls="",
+      groups=[("Your AI crew", ["Finds your real competitors and what works for them", "Plans your videos scene by scene, with real examples", "Posts, captions, opening lines and a month's plan", "Replies to reviews, comments and messages", "Ad and offer ideas, or brand deals for creators"]),
+              ("You stay in charge", ["You post it yourself", "Cancel any time"])],
+      btn=("Try Laura Pro free", "/pro/", "y")),
+ dict(n="Growth", pr="£1,495", per=" a month", set="£1,495 to set up, waived for our first 3 clients · live in 10 working days", for_="We do it all for you: website, Google, social media and ads.", cls="hi", badge="Done for you",
       groups=[("Your website", ["Up to five pages, built for phones first", "Hosted and kept up to date for you", "On your own domain, in your name"]),
               ("Getting found", ["Google Business Profile set up properly", "Your social profiles set up to match"]),
               ("Social media", ["12 posts a month on 2 platforms", "6 of them short videos", "Comments and messages answered for you"]),
-              ("Every month", ["A plain-English summary of what we did and what came in", "A 30-minute review call"])],
-      btn=("Choose Presence", "/contact/?need=Presence", "y")),
- dict(n="Growth", pr="£1,495", per=" a month", set="£1,495 to set up · ads live in 10 working days", for_="For businesses ready to win new customers every week.", cls="hi", badge="Recommended",
-      groups=[("Everything in Presence, plus", []),
               ("Ads", ["Ads planned, built and run on up to 3 platforms: Facebook and Instagram, Google, TikTok", "4 new ad videos and a fresh campaign every month", "A landing page tested and improved for your ads"]),
-              ("Support", ["A strategy call every two weeks", "One named contact who knows your business"])],
+              ("Support", ["A strategy call every two weeks", "One named contact who knows your business", "A plain-English monthly report"])],
       btn=("Choose Growth", "/contact/?need=Growth", "y")),
  dict(n="Custom", pr="Let's talk", per="", set="Priced after a free call", for_="For a website on its own, a big launch, more locations or something different.", cls="dark",
       groups=[("We can build", ["A website on its own, ads on their own or social on its own", "More platforms, more posts, more videos", "A launch plan for a new business or idea", "A plan shaped around your goals and budget"])],
@@ -170,7 +170,7 @@ FAQ = {
  "Websites": [
   ("Can I just have a website?", "Yes. Choose Custom or ask on your free call and we'll quote it."),
   ("Who owns my website?", "You do, once it's paid for. The domain, the site and your social and ad accounts are all set up in your name."),
-  ("Do you keep it up to date?", "Yes. On Presence and Growth your site is hosted and kept up to date as part of the monthly fee. Tell us what needs changing and we handle it."),
+  ("Do you keep it up to date?", "Yes. On Growth your site is hosted and kept up to date as part of the monthly fee. Tell us what needs changing and we handle it."),
  ],
  "Ads": [
   ("Can I have ads without a new website?", "Yes. We'll check where your ads will send people first, because ads that land on a page with no prices or phone number waste money."),
@@ -178,7 +178,7 @@ FAQ = {
   ("Do you promise more customers?", "No one honestly can. We build things that make it easy for people to find and choose you, run them carefully, and show you the real numbers every month."),
  ],
  "Social media": [
-  ("Which platforms do you post on?", "Presence covers two platforms. We choose them with you, based on where your customers spend their time."),
+  ("Which platforms do you post on?", "Growth covers two platforms for posts, plus ads on up to three. We choose them with you, based on where your customers spend their time."),
   ("Do you reply to comments and messages?", "Yes, comments and messages are answered for you, in your voice. Anything that needs you, we pass straight on."),
   ("Do you buy followers?", "Never. Bought followers don't buy anything from you."),
  ],
@@ -264,7 +264,7 @@ page("/", "Clairson · Websites, ads, social media and strategy for UK businesse
 EXAMPLE_HOME = f'''<section class="band night"><div class="wrap split" style="align-items:start">
  <div class="rv"><span class="eyebrow">A worked example</span><h2>What Growth costs, <span class="yel">to the pound.</span></h2>
   <p class="lede">No "call for a quote". This is the whole bill for our Growth plan, and where every pound goes.</p>
-  <ul class="ticks"><li>Ads planned, built and run on up to 3 platforms</li><li>4 new ad videos and a fresh campaign every month</li><li>A landing page tested and improved for your ads</li><li>A strategy call every two weeks, with one named contact</li><li>Everything in Presence: website, Google profile, social media</li></ul>
+  <ul class="ticks"><li>Ads planned, built and run on up to 3 platforms</li><li>4 new ad videos and a fresh campaign every month</li><li>A landing page tested and improved for your ads</li><li>A strategy call every two weeks, with one named contact</li><li>Your website, Google profile and social media, all done for you</li></ul>
   <div class="row" style="margin-top:28px"><a class="btn y" href="/pricing/">See every plan {AR}</a></div></div>
  <div class="bill rv d1"><h3>Growth, month by month</h3>
   <div class="bl"><span>Set-up, paid before we start</span><b>£1,495</b></div>
@@ -371,7 +371,7 @@ HV4 = f'''<section class="hv4"><div class="wrap">
   <p class="lede">Laura is our AI guide. She gives you the price first, any hour of the day. Then Clairson builds your website, runs your ads and handles your social media, all joined up by one plan.</p>
   <div class="chatm" aria-label="Example of a chat with Laura, our AI guide">
    <p class="q">How much is a website?</p>
-   <p class="a"><b>Laura · AI</b>On Presence it's £795 a month with a £995 set-up. That covers your website, Google profile and social media. Want to book a free 15-minute call?</p>
+   <p class="a"><b>Laura · AI</b>Two ways: Laura Pro is £39 a month and you do it yourself with an AI crew. Or Growth, £1,495 a month, and we do it all for you, website included. Want to book a free 15-minute call?</p>
    <p class="q">Yes please.</p>
   </div>
   <div class="row"><a class="btn b" href="/laura/">Ask Laura now {AR}</a><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Book a free call</a></div>
@@ -575,7 +575,7 @@ SP = {
   why="If your site is slow, hard to read or hides your prices, people go back and pick the next name. A good website doesn't need to be big. It needs to answer three questions fast: what do you do, what does it cost, and how do I get in touch.",
   feats=[("phone","Built for phones first","Designed for the screen your customers actually use, then scaled up for laptops."),("clock","Fast and simple","Pages that load quickly and get to the point. No clutter, no stock waffle."),("target","Clear next step","Prices, phone number and a bold button at the top of every page."),("star","Trust where it counts","Your real photos and reviews placed right where people decide."),("pin","Found on Google","Your Google Business Profile set up properly, so you show on Maps and search."),("key","Yours to keep","Your own domain, in your name. Hosted and kept up to date on our plans.")],
   steps=[("Free call","15 minutes. What you sell, who buys it, what your site needs to do."),("Your words and photos","You send a few lines and some pictures. We write, design and build."),("Private preview","A link to the site on your phone. One round of changes included."),("Live","On your own domain within 10 working days, with a 15-minute handover.")],
-  plan="Included in Presence and Growth: a website of up to five pages, hosted and kept up to date. Just need a website? Choose Custom and we'll quote it.",
+  plan="Included in Growth: a website of up to five pages, hosted and kept up to date. Just need a website? Choose Custom and we'll quote it.",
   faq=[FAQ["Websites"][0],FAQ["Websites"][1],FAQ["Websites"][2],FAQ["Getting started"][2]],
   gallery=["plumb","barber","cafe","groom"]),
 "ads": dict(name="Ads that land", icon="ads", img="svc-ads", need="Ads on Facebook, Google or TikTok",
@@ -591,9 +591,9 @@ SP = {
   h1='Show up every week, <span class="yel">without finding the time.</span>',
   lede="Posts, short videos and replies, planned and handled for you. Content made for your customers, in your voice, on the platforms they actually use.",
   why="People check your social pages to see if you're real, busy and worth trusting. A page that went quiet months ago makes them wonder. Steady posts and quick replies keep you front of mind, so when they need you, they remember you.",
-  feats=[("layers","Planned for you","A month of posts mapped out around your offers, seasons and busy times."),("video","Short videos","6 short videos a month on Presence, the format people watch most."),("chat","Replies handled","Comments and messages answered for you. Anything that needs you comes straight to you."),("users","Made for customers","Written for the people who buy from you, not for other businesses."),("key","Your accounts","Everything stays in your name. We just keep it busy."),("check","No shortcuts","No bought followers, ever. Real people only.")],
+  feats=[("layers","Planned for you","A month of posts mapped out around your offers, seasons and busy times."),("video","Short videos","6 short videos a month on Growth, the format people watch most."),("chat","Replies handled","Comments and messages answered for you. Anything that needs you comes straight to you."),("users","Made for customers","Written for the people who buy from you, not for other businesses."),("key","Your accounts","Everything stays in your name. We just keep it busy."),("check","No shortcuts","No bought followers, ever. Real people only.")],
   steps=[("Get to know you","What you sell, who buys it and how you like to sound."),("Plan the month","Topics, videos and dates agreed with you."),("Post and reply","We publish, answer comments and messages and pass on enquiries."),("Look back","A plain-English summary and a 30-minute review call each month.")],
-  plan="Included in Presence and Growth: 12 posts a month on 2 platforms, 6 of them short videos, with comments and messages answered for you. Want more platforms or more posts? Choose Custom.",
+  plan="Included in Growth: 12 posts a month on 2 platforms, 6 of them short videos, with comments and messages answered for you. Want more platforms or more posts? Choose Custom.",
   faq=[FAQ["Social media"][0],FAQ["Social media"][1],FAQ["Social media"][2],FAQ["Laura and AI"][1]],
   gallery=["post-p1","post-p2","post-p3","post-p4","post-p5","post-p6"]),
 "strategy": dict(name="Strategy", icon="strategy", img="svc-strategy", need="Not sure yet",
@@ -719,9 +719,9 @@ TWO_WAYS = f'''<section class="band"><div class="wrap"><div class="head"><div cl
  <div class="g2 ways">
   <div class="card rv"><span class="wtag">Try it free</span><h3>Laura Pro: you do it, with help</h3><p><b>5 free jobs, no card needed.</b> Then £39 a month. No set-up fee. Cancel any time.</p>
    <ul class="ticks"><li>An AI marketing crew for your business: competitor scout, content maker, trend spotter, reviews helper and ads planner.</li><li>Real competitors, real example videos and this week's trends, shown as pictures, not walls of text.</li><li>Laura, your marketing assistant (AI), answers your questions. You post it yourself.</li></ul>
-   <p class="wnote">Move up to Presence or Growth later and your last 3 months of Laura Pro come off the set-up fee.</p>
+   <p class="wnote">Move up to Growth later and your last 3 months of Laura Pro come off the set-up fee.</p>
    <a class="btn o" href="/pro/">Try Laura Pro free {AR}</a></div>
-  <div class="card rv d1 on"><span class="wtag y">Done for you</span><h3>Presence and Growth: we do it all</h3><p><b>Presence £795 a month</b>, £995 set-up. <b>Growth £1,495 a month</b>, £1,495 set-up.</p>
+  <div class="card rv d1 on"><span class="wtag y">Done for you</span><h3>Growth: we do it all</h3><p><b>£1,495 a month</b>, £1,495 set-up, waived for our first three clients.</p>
    <ul class="ticks"><li>Our team builds your website and makes and posts your content.</li><li>We answer your comments and messages. On Growth we run your ads too.</li><li>Laura Pro is included free.</li></ul>
    <p class="wnote">Ad budget is paid by you to the platform. No VAT is added.</p>
    <a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Book a free call {AR}</a></div>
@@ -740,8 +740,8 @@ laurap = f"""<section class="phero band"><div class="wrap"><div><span class="eye
  <div class="g3"><div class="card rv"><h3>1. Tell Laura your business</h3><p>Your name, trade and town. She finds you online so the crew works on the real thing.</p></div><div class="card rv d1"><h3>2. Tap a crew member</h3><p>Pick a job. It comes back in under a minute, with real links you can check.</p></div><div class="card rv d2"><h3>3. Use it again</h3><p>New ideas every time, a "what next" to the job that follows, and a chat to change anything.</p></div></div></div></section>
 <section class="band" id="price"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Price</span><h2>Try it free. Keep it for £39 a month.</h2></div></div>
  <div class="g2 ways"><div class="card rv on"><span class="wtag y">Free</span><h3>Try it</h3><p><b>5 free jobs.</b> No card, no sign-up form. Every crew member, the full job, not a taster.</p><a class="btn y" href="/pro/">Start free {AR}</a></div>
- <div class="card rv d1"><span class="wtag">Laura Pro</span><h3>Keep your crew</h3><p><b>£39 a month.</b> No set-up fee. Cancel any time.</p><ul class="ticks"><li>Every crew member, every week</li><li>The Laura Pro app on your phone's home screen</li><li>Move up to Presence or Growth later and your last 3 months of Laura Pro come off the set-up fee</li></ul></div></div>
- <p class="rv" style="margin-top:14px;opacity:.75;font-size:14px">Laura Pro is AI. It can get things wrong, so check facts and links before you post. Want it done for you instead? See <a href="/pricing/">Presence and Growth</a>.</p></div></section>
+ <div class="card rv d1"><span class="wtag">Laura Pro</span><h3>Keep your crew</h3><p><b>£39 a month.</b> No set-up fee. Cancel any time.</p><ul class="ticks"><li>Every crew member, every week</li><li>The Laura Pro app on your phone's home screen</li><li>Move up to Growth later and your last 3 months of Laura Pro come off the set-up fee</li></ul></div></div>
+ <p class="rv" style="margin-top:14px;opacity:.75;font-size:14px">Laura Pro is AI. It can get things wrong, so check facts and links before you post. Want it done for you instead? See <a href="/pricing/">Growth</a>.</p></div></section>
 {cta()}"""
 page("/laura/", "Laura Pro: your AI marketing crew, £39 a month · Clairson", "Laura Pro is an AI marketing crew for UK businesses: competitors, videos, trends, reviews and ads. Try 5 jobs free, then £39 a month.", laurap, cur="/laura/")
 
@@ -764,8 +764,8 @@ startp = f'''<section class="phero band sp"><div class="wrap"><div>
 <section class="band panel"><div class="wrap">
  <div class="head"><div class="rv"><span class="eyebrow">Prices on the page</span><h2>Two plans. No VAT added.</h2></div></div>
  <div class="g3 nxt">
-  <div class="card rv"><h3>Presence</h3><p><b>£795 a month</b>, £995 set-up. Website, Google and social profiles, 12 posts a month, replies and a monthly report.</p></div>
-  <div class="card rv d1"><h3>Growth</h3><p><b>£1,495 a month</b>, £1,495 set-up. Everything in Presence, plus ads on up to 3 platforms and a strategy call every two weeks. Ad budget is separate, paid to the platform: we recommend at least £500 a month.</p></div>
+  <a class="card rv" href="/pro/"><h3>Laura Pro</h3><p><b>£39 a month</b>, no set-up fee. Do it yourself with an AI crew. 5 free jobs to try, no card needed.</p></a>
+  <div class="card rv d1"><h3>Growth</h3><p><b>£1,495 a month</b>, £1,495 set-up. Website, Google and social profiles, 12 posts a month, replies, ads on up to 3 platforms and a strategy call every two weeks. Ad budget is separate, paid to the platform: we recommend at least £500 a month.</p></div>
   <a class="card rv d2" href="/pricing/"><h3>Founding clients</h3><p>Our first three clients get the set-up fee waived.</p><span class="go">See full pricing {AR}</span></a>
  </div>
 </div></section>
@@ -773,11 +773,12 @@ startp = f'''<section class="phero band sp"><div class="wrap"><div>
 page("/start/", "Get more customers · Clairson", "Clairson plans, builds and runs websites, social media and ads for UK businesses. Prices on the page. Book a free 15-minute call.", startp)
 
 # ---------- PRICING ----------
-rows = [("Website",None),("Website up to five pages, phone-first","P","G"),("Hosted and kept up to date","P","G"),("Google Business Profile set up","P","G"),("Social profiles set up","P","G"),
-        ("Social media",None),("12 posts a month on 2 platforms","P","G"),("6 short videos a month","P","G"),("Comments and messages answered","P","G"),
-        ("Ads",None),("Ads on up to 3 platforms","","G"),("4 new ad videos a month","","G"),("A fresh campaign every month","","G"),("Landing page tested and improved","","G"),
-        ("Support",None),("Monthly summary and 30-minute review call","P","G"),("Strategy call every two weeks","","G"),("One named contact","","G"),
-        ("Timing",None),("Live in","10 working days","10 working days")]
+rows = [("Who does the work",None),("Who makes and posts it","You, with your AI crew","Us, for you"),
+        ("Getting found",None),("Website up to five pages, hosted and kept up to date","","G"),("Google Business Profile set up","Step-by-step help","G"),("Social profiles set up","Step-by-step help","G"),
+        ("Social media",None),("Post and video ideas with real examples","P","G"),("12 posts a month on 2 platforms, made and posted","","G"),("6 short videos a month, filmed and edited","Filming coach","G"),("Comments and messages answered","Replies written for you","G"),
+        ("Ads",None),("Ad ideas and words","P","G"),("Ads run for you on up to 3 platforms","","G"),("4 new ad videos and a fresh campaign every month","","G"),
+        ("Support",None),("Strategy call every two weeks","","G"),("One named contact","","G"),
+        ("Price",None),("Monthly","£39","£1,495"),("Set-up","None","£1,495 (waived for our first 3 clients)")]
 tb = ""
 for r in rows:
     if r[1] is None: tb += f'<tr class="sec"><td colspan="3">{r[0]}</td></tr>'; continue
@@ -786,12 +787,12 @@ for r in rows:
 pricing = f'''<section class="phero band solo"><div class="wrap"><div class="center" style="max-width:860px;margin:0 auto"><div class="crumbs"><a href="/">Home</a> / Pricing</div><h1>Clear prices. <span class="yel">No surprises.</span></h1><p class="lede" style="margin-inline:auto">Start with a free call, choose a plan, or ask for something built around you. No VAT is added and your ad budget always goes straight to the platform.</p></div></div></section>
 <section class="band" style="margin-top:-40px"><div class="wrap">{tiers_html()}{PRICE_NOTES}</div></section>
 {TWO_WAYS}
-<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Compare</span><h2>Presence and Growth, side by side.</h2></div><p class="lede rv d1">Growth is everything in Presence, plus ads run for you and more support.</p></div>
- <div class="tblw rv"><table class="cmp"><thead><tr><th></th><th>Presence<br><small style="font:500 13px Inter;opacity:.8">£795 a month · £995 set-up</small></th><th>Growth<br><small style="font:500 13px Inter;opacity:.8">£1,495 a month · £1,495 set-up</small></th></tr></thead><tbody>{tb}</tbody></table></div>
+<section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Compare</span><h2>Laura Pro and Growth, side by side.</h2></div><p class="lede rv d1">Do it yourself with an AI crew, or have us do it all for you.</p></div>
+ <div class="tblw rv"><table class="cmp"><thead><tr><th></th><th>Laura Pro<br><small style="font:500 13px Inter;opacity:.8">£39 a month · no set-up</small></th><th>Growth<br><small style="font:500 13px Inter;opacity:.8">£1,495 a month · £1,495 set-up</small></th></tr></thead><tbody>{tb}</tbody></table></div>
 </div></section>
 <section class="band"><div class="wrap split" style="align-items:start"><div class="rv"><span class="eyebrow">Q&amp;A</span><h2>Money questions, answered.</h2></div><div class="faq rv d1">{faq_html(FAQ["Prices and paying"]+FAQ["Contracts and ownership"][:2])}</div></div></section>
 {cta("Not sure which plan?","Book a free 15-minute call. We'll tell you honestly which plan fits, or whether you need a plan at all.")}'''
-page("/pricing/", "Pricing · Clairson", "Clairson prices: a free 15-minute call, Presence at £795 a month, Growth at £1,495 a month, or a custom plan. No VAT added.", pricing, cur="/pricing/")
+page("/pricing/", "Pricing · Clairson", "Clairson prices: a free 15-minute call, Laura Pro at £39 a month, Growth at £1,495 a month, or a custom plan. No VAT added.", pricing, cur="/pricing/")
 
 # ---------- WORK ----------
 CON = [("plumb","Northfield Plumbing","A plumber who gets the call first","Emergency work is won by whoever looks trustworthy and is easiest to call. So the price comes first, the phone number is one tap away and the area is in the first line.",["Website","Google profile","Facebook ads"]),
@@ -863,7 +864,7 @@ faqp = f'''<section class="phero band solo"><div class="wrap"><div style="max-wi
 page("/faq/", "Q&A · Clairson", "Answers about Clairson's prices, websites, ads, social media, contracts and Laura, our AI guide.", faqp, cur="/faq/")
 
 # ---------- CONTACT ----------
-opts = ["Not sure yet","A website","Ads on Facebook, Google or TikTok","Social media management","Presence","Growth","Something custom","All of it"]
+opts = ["Not sure yet","A website","Ads on Facebook, Google or TikTok","Social media management","Laura Pro","Growth","Something custom","All of it"]
 contact = f'''<section class="phero band solo"><div class="wrap"><div style="max-width:860px"><div class="crumbs"><a href="/">Home</a> / Contact</div><h1>Let's <span class="yel">talk.</span></h1><p class="lede">Pick a time that suits you for a free 15-minute video call, Monday to Saturday, 3pm to 7pm. No obligation, no app needed.</p><div class="row"><a class="btn y" href="{BOOK}" target="_blank" rel="noopener">Pick a time {AR}</a></div><p class="lede">Rather send a message first? Use the form below and we'll reply within one working day.</p></div></div></section>
 <section class="band"><div class="wrap ct">
  <div class="rv"><span class="eyebrow">What happens next</span><h2>Three easy steps.</h2>

@@ -37,6 +37,22 @@ const html = (body, status = 200, extra = {}) => new Response(body, { status, he
 const out = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 
 // What the member tells Laura once. Every field is optional except the business name and what they do.
+// Free example photos from Wikimedia Commons (no key). Returns {url, credit, link, alt} or null.
+async function commonsPhoto(q) {
+  const one = async (qq) => {
+    const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=" + encodeURIComponent(qq + " filetype:bitmap") + "&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=900&origin=*";
+    try {
+      const r = await fetch(u, { headers: { "User-Agent": "ClairsonLauraPro/1.0 (clairson.uk@gmail.com)" }, cf: { cacheTtl: 86400, cacheEverything: true } });
+      if (!r.ok) return [];
+      const j = await r.json(); const P = Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      return P.map((p) => { const ii = (p.imageinfo || [])[0] || {}, m = ii.extmetadata || {}; const strip = (x) => String((x && x.value) || "").replace(/<[^>]+>/g, "").trim();
+        return ii.thumburl && ii.width >= 500 ? { url: ii.thumburl, link: ii.descriptionurl || "", credit: [strip(m.Artist).slice(0, 60), strip(m.LicenseShortName)].filter(Boolean).join(", ") + " (Wikimedia Commons)" } : null; }).filter(Boolean);
+    } catch (e) { return []; }
+  };
+  let L = await one(q); if (L.length < 1 && q.split(" ").length > 2) L = await one(q.split(" ").slice(0, 2).join(" "));
+  if (!L.length) return null; const a = L[0]; if (L[1]) a.alt = L[1]; return a;
+}
+
 export const FIELDS = [
   ["name", "Business name", "e.g. Jay's Barbers", 80],
   ["trade", "What you do", "e.g. barber shop, skin fades and beard trims", 160],
@@ -505,8 +521,8 @@ Step 2, write this owner's ads. What they want and where it runs come from the o
 - youtube: a 9:16 Short of 15 to 30 seconds, 3 to 5 scenes, headline under 40.
 - linkedin: intro text under 150 characters, headline under 70, a picture.
 Never invent prices, reviews, numbers or results; use gaps like [your price]. Reply with JSON only, inside <json></json>, shaped exactly:
-{"goal": "what the ad is for, one line", "learned": [{"who": "the business that ran it", "platform": "", "what": "its hook and offer, and what to borrow, one line", "link": "a link that came back from your searches, else empty"}], "ads": [{"platform": "facebook | tiktok | google | youtube | linkedin", "angle": "short name", "primary": "the main ad text for that platform", "headline": "", "description": "", "headlines": ["google only: 5 headlines"], "descriptions": ["google only: 2 descriptions"], "path": "google only: e.g. haircuts/walk-in", "cta": "Book now | Learn more | Message us | Get offer | Call now", "picture": {"what": "the photo or first frame", "text": "words on it, under 6", "setting": "inside or outside", "shot": "close, mid or wide"}, "scenes": [{"secs": 3, "shot": "tiktok and youtube only: what the phone shows", "say": "exact words or empty", "text": "on-screen words or empty"}]}], "audience": ["4 to 6 targeting chips: area radius, ages, interests"], "budget": {"daily": "a number only, a sensible starting daily budget for a small local test", "currency": "the currency symbol for the owner's country", "days": 7, "why": "one line"}, "check": ["3 things to check before going live, including that country's ad-label rules"]}
-3 ads, different angles. Say plainly this is a starting point and results are not guaranteed.` },
+{"goal": "what the ad is for, one line", "learned": [{"who": "the business that ran it", "platform": "", "what": "its hook and offer, and what to borrow, one line", "link": "a link that came back from your searches, else empty"}], "ads": [{"platform": "facebook | tiktok | google | youtube | linkedin", "angle": "short name", "primary": "the main ad text for that platform", "headline": "", "description": "", "headlines": ["google only: 5 headlines"], "descriptions": ["google only: 2 descriptions"], "path": "google only: e.g. haircuts/walk-in", "cta": "Book now | Learn more | Message us | Get offer | Call now", "picture": {"what": "the photo or first frame", "text": "words on it, under 6", "setting": "inside or outside", "shot": "close, mid or wide", "photo": "2 to 4 plain English words for a stock photo of the exact thing they sell, e.g. jollof rice chicken"}, "scenes": [{"secs": 3, "shot": "tiktok and youtube only: what the phone shows", "say": "exact words or empty", "text": "on-screen words or empty"}]}], "audience": ["4 to 6 targeting chips: area radius, ages, interests"], "budget": {"daily": "a number only, a sensible starting daily budget for a small local test", "currency": "the currency symbol for the owner's country", "days": 7, "why": "one line"}, "check": ["3 things to check before going live, including that country's ad-label rules"]}
+The picture always shows what they actually sell, named: their signature product or dish from the profile or the market brief (for a Nigerian restaurant: jollof rice and chicken, suya, puff puff), never a generic shot or just words. 3 ads, different angles. Say plainly this is a starting point and results are not guaranteed.` },
       offer: { tokens: 2600, prompt: `Never invent prices, reviews, numbers or results; use gaps like [your price]. British English. Reply with JSON only, inside <json></json>, shaped exactly:
 {"aim": "what they want more of", "offers": [{"name": "short offer name", "deal": "what the customer gets, gaps for prices", "best_for": "which customers or which days", "why": "why it works, one line", "rules": "simple terms: ends when, one per customer", "effort": "easy | medium"}], "pick": "which one to try first and why"}
 5 offers. Honest, no fake urgency.` },
@@ -715,6 +731,15 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       if (Array.isArray(data.competitors)) { const solid = data.competitors.filter((c) => c.link || c.trust_level !== "unclear"); if (solid.length >= 3) data.competitors = solid; }
       (data.videos || []).forEach((v) => { if (v.example && !ok(v.example.link)) v.example.link = ""; v.examples = (v.examples || []).filter((x) => x && ok(x.link)); });
       (data.weeks || []).forEach((w) => (w.posts || []).forEach((p) => { if (p.based_on && !ok(p.based_on.link)) p.based_on.link = ""; }));
+      // A real example photo of what they sell for each ad picture (Isreal, 11 Dec 2026, 22:17: "add jollof rice and chicken... Laura Pro know").
+      // Wikimedia Commons, free to use with credit; shown as an example to swap for the owner's own photo.
+      if (kind === "ads" && Array.isArray(data.ads)) {
+        const seen = {};
+        await Promise.all(data.ads.map(async (a) => { const q = String((a.picture && (a.picture.photo || a.picture.what)) || "").replace(/[^\w\s'-]/g, " ").trim().split(/\s+/).slice(0, 4).join(" ");
+          if (!q) return; const ph = seen[q] || (seen[q] = commonsPhoto(q)); const r = await ph; if (r && a.picture) a.picture.img = r; }));
+        // different ads, different photos where we can
+        const used = new Set(); for (const a of data.ads) { const im = a.picture && a.picture.img; if (!im) continue; if (used.has(im.url) && im.alt) { a.picture.img = im.alt; } used.add(a.picture.img.url); }
+      }
       (data.ideas || []).forEach((p) => { if (p.based_on && !ok(p.based_on.link)) p.based_on.link = ""; });
       if (data.examples) data.examples = data.examples.filter((x) => x && ok(x.link));
       if (owner && data.hooks) data.rawProof = data.hooks.map((x) => x.proof && x.proof.link || "").filter(Boolean).map((u) => u.slice(0, 90));

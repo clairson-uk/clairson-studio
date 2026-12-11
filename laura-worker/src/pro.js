@@ -397,7 +397,7 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const ip = request.headers.get("cf-connecting-ip") || "x";
     // Owner pass (Isreal, 11 Dec 2026: "I'm the one testing it. That limitation should not apply to me"): a private
     // link emailed to the Clairson inbox lifts the 5-a-day visitor limit on his devices. A separate cap protects the AI credit.
-    const owner = typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1"));
+    const owner = request.headers.get("x-nightly-test") === key || (typeof b.pass === "string" && b.pass.length > 20 && same(b.pass, await hmac(key, "owner-pass-v1")));
     const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
     if (owner) { if ((await n(who)) >= 150) return reply({ error: "That's 150 owner test jobs today, the cap that protects Laura's AI credit. It resets at midnight.", limit: true }, 429); }
@@ -670,4 +670,36 @@ export async function proWeekly(env, { claude, emailIsreal }) {
       if (m.email === OWNER) await emailIsreal(env, "Laura Pro: your weekly check-in for " + (profile.name || "your business"), text + "\n\nOpen Laura Pro: https://laura.clairson-uk.workers.dev/pro");
     } catch (e) { console.log("pro weekly failed", String(e && e.message || e).slice(0, 120)); }
   }
+}
+
+
+// Nightly quality test (Isreal, 11 Dec 2026): run the launch crew on 3 test businesses, score each result out of 10, email the scores.
+// Nothing ships under 9: anything lower is flagged at the top of the email. Runs as the owner (no visitor limit), inside the owner cap.
+const NIGHTLY_BIZ = [
+  { name: "a gaming shop", trade: "independent video game and retro console shop", town: "Milton Keynes", goal: "more new customers" },
+  { name: "a vegan bakery", trade: "vegan bakery and cake shop", town: "Leicester", goal: "grow my social media presence" },
+  { name: "an escape room", trade: "escape room venue", town: "Coventry", goal: "fill quiet days" },
+];
+export async function proNightlyTest(env, { claude, emailIsreal }) {
+  const key = env.LAURA_HOOK_KEY;
+  const call = (crew, tool, profile) => handlePro(new Request("https://laura.clairson-uk.workers.dev/pro/try", { method: "POST", headers: { "content-type": "application/json", origin: "https://www.clairson.co.uk", "x-nightly-test": key }, body: JSON.stringify({ crew, tool, profile }) }), env, { claude, emailIsreal }).then((r) => r.json()).catch((e) => ({ error: String(e) }));
+  const runs = [];
+  for (const b of NIGHTLY_BIZ) for (const [crew, tool] of [["rivals", "scout"], ["content", "videos"]]) runs.push({ b, crew, tool });
+  await Promise.all(runs.map(async (r) => { const t0 = Date.now(); r.out = await call(r.crew, r.tool, r.b); r.secs = Math.round((Date.now() - t0) / 1000); }));
+  const judge = async (r) => {
+    if (r.out.error) return { score: 0, why: "Error: " + r.out.error };
+    const work = JSON.stringify(r.out.data || r.out.body || "").slice(0, 9000);
+    const msg = `You are a strict quality checker for Laura Pro, an AI marketing tool for small UK businesses. Score this ${r.tool === "scout" ? "competitor scan" : "3-video plan"} for a ${r.b.trade} in ${r.b.town} out of 10.
+Check: are the competitors real, established and genuinely competing for the same customers (not wholesalers, directories or unrelated shops)? Do links look like each business's own pages? Is everything specific to this trade and town, not generic? Would an owner pay £39 a month for it? No made-up numbers, no notes about searching, British English.
+Reply with JSON only: {"score": 0-10, "why": "one line", "fix": "the single most important fix"}
+
+${work}`;
+    try { const j = await claude(env, { system: "You score work strictly and briefly.", messages: [{ role: "user", content: msg }], maxTokens: 300, search: false }); const m = String(j.text).match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : "{}"); } catch (e) { return { score: 0, why: "Couldn't score: " + String(e).slice(0, 80) }; }
+  };
+  for (const r of runs) r.grade = await judge(r);
+  const low = runs.filter((r) => (Number(r.grade.score) || 0) < 9);
+  const line = (r) => `${r.grade.score || 0}/10  ${r.tool === "scout" ? "Competitor scout" : "Content maker"}, ${r.b.trade}, ${r.b.town} (${r.secs}s): ${r.grade.why || ""}${r.grade.fix ? "\n        Fix: " + r.grade.fix : ""}`;
+  const avg = (runs.reduce((a, r) => a + (Number(r.grade.score) || 0), 0) / runs.length).toFixed(1);
+  const subject = low.length ? `Laura Pro nightly test: ${low.length} of ${runs.length} under 9 (average ${avg})` : `Laura Pro nightly test: all ${runs.length} at 9 or above (average ${avg})`;
+  await emailIsreal(env, subject, `This morning's test of the Laura Pro launch crew (the Competitor scout and the Content maker) on 3 test businesses. Rule: nothing ships under 9.\n\n${low.length ? "UNDER 9 (HQ fixes these first):\n" + low.map(line).join("\n") + "\n\n" : ""}ALL RESULTS:\n${runs.map(line).join("\n")}\n\nScored by Laura's own checker (an AI), so treat it as a guide and spot-check one result yourself each week.`);
 }

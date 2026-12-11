@@ -16,7 +16,7 @@ import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
 import { lauraVoice, serveAudio } from "./voice.js";
-import { handlePro, proWeekly, refreshTrends, improvePro } from "./pro.js";
+import { handlePro, proWeekly, refreshTrends, improvePro, proNightlyTest } from "./pro.js";
 import { libFromChats } from "./library.js";
 
 const MAX_TURNS = 24;
@@ -414,6 +414,7 @@ export default {
     if (event.cron === "13 6 * * 1") ctx.waitUntil(proWeekly(env, { claude, emailIsreal }).catch((e) => console.log("pro weekly failed", String(e && e.message || e).slice(0, 120))));
     if (event.cron === "13 6 * * 1") ctx.waitUntil(improvePro(env, { claude, emailIsreal }).catch((e) => console.log("pro improve failed", String(e && e.message || e).slice(0, 120))));
     // Laura Pro's trend list: looked up fresh whenever it is more than 3 days old.
+    if (event.cron === "7 7 * * *") ctx.waitUntil(proNightlyTest(env, { claude, emailIsreal }).catch((e) => console.log("pro nightly test failed", String(e && e.message || e).slice(0, 120))));
     if (event.cron === "7 7 * * *") ctx.waitUntil(refreshTrends(env, { claude }).catch((e) => console.log("pro trends failed", String(e && e.message || e).slice(0, 120))));
     const job = event.cron === "13 6 * * 1" ? learn : daily;
     ctx.waitUntil(job(env).catch((e) => console.log("learn failed", String(e && e.message || e).slice(0, 120))));

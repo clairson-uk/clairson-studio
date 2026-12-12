@@ -131,7 +131,7 @@ async function streamed(r, onStep) {
         else if (d.type === "signature_delta") b.signature = d.signature;
       } else if (ev.type === "content_block_stop") {
         const b = blocks[ev.index];
-        if (b && b._json !== undefined) { if (b._json) { try { b.input = JSON.parse(b._json); } catch (e) { } } delete b._json; if (b.name === "web_search" && b.input && b.input.query) { msg._s = 1; msg._w = 0; tell("search", String(b.input.query).slice(0, 120)); } }
+        if (b && b._json !== undefined) { if (b._json) { try { b.input = JSON.parse(b._json); } catch (e) { } } delete b._json; if (b.name === "web_search" && b.input && b.input.query) { msg._s = 1; msg._w = 0; tell("search", String(b.input.query).slice(0, 120)); } if (b.name === "web_fetch" && b.input && b.input.url) { msg._s = 1; msg._w = 0; tell("search", "Reading " + String(b.input.url).replace(/^https?:\/\/(www\.)?/, "").slice(0, 110)); } }
       } else if (ev.type === "message_delta") { msg.stop_reason = (ev.delta && ev.delta.stop_reason) || msg.stop_reason; msg.usage = { ...msg.usage, ...(ev.usage || {}) }; }
       else if (ev.type === "error") throw Object.assign(new Error("stream " + ((ev.error && ev.error.type) || "error")), { status: 529 });
     }
@@ -139,19 +139,21 @@ async function streamed(r, onStep) {
   delete msg._w; delete msg._s; msg.content = blocks.filter(Boolean); return msg;
 }
 
-async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2, onStep, cc }) {
+async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2, onStep, cc, fetches = 0 }) {
   const body = { model: model || env.MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages };
   // Claude Sonnet 5.5 thinks before it writes unless told otherwise, and that thinking is paid for out of max_tokens.
   // It was eating the whole allowance and leaving stubs like "30-Day Content" (10 Dec 2026). "between_tools" is its
   // lowest thinking setting: straight to the answer. If the API ever rejects the field, we retry once without it.
   if (/sonnet-5-5/.test(body.model)) body.thinking = { type: "between_tools" };
-  if (search) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: Math.min(Math.max(Number(searches) || 2, 1), 6), user_location: /^[A-Z]{2}$/.test(cc || "GB") ? { type: "approximate", country: cc || "GB", ...((cc || "GB") === "GB" ? { timezone: "Europe/London" } : {}) } : undefined }];
+  if (search) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: Math.min(Math.max(Number(searches) || 2, 1), 10), user_location: /^[A-Z]{2}$/.test(cc || "GB") ? { type: "approximate", country: cc || "GB", ...((cc || "GB") === "GB" ? { timezone: "Europe/London" } : {}) } : undefined }];
+  // Agents open and read real pages (the owner's own site, marketplace listings), not just search snippets (Isreal, 12 Dec 2026, 13:42: "make sure the agents actually study the business... use all the tools out there").
+  if (search && fetches > 0) body.tools.push({ type: "web_fetch_20250910", name: "web_fetch", max_uses: Math.min(fetches, 8), max_content_tokens: 6000 });
   // Worldwide (Isreal, 12 Dec 2026, 09:43): searches are run from the owner's own country, not always the UK.
   let convo = messages, data;
   for (let round = 0; round < 5; round++) {
     const r = await fetch(API, {
       method: "POST", signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", ...((body.tools || []).some((t) => t.name === "web_fetch") ? { "anthropic-beta": "web-fetch-2025-09-10" } : {}) },
       body: JSON.stringify({ ...body, _busy: undefined, messages: convo, ...(onStep ? { stream: true } : {}) }),
     });
     if (!r.ok) {
@@ -164,6 +166,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
         console.log("AI busy", r.status, "retry", body._busy, "after", wait, "ms");
         await new Promise((ok) => setTimeout(ok, wait)); round--; continue;
       }
+      if (r.status === 400 && (body.tools || []).some((t) => t.name === "web_fetch") && /fetch|beta|tool/i.test(t)) { console.log("web fetch rejected, retrying without", t.slice(0, 160)); body.tools = body.tools.filter((t) => t.name !== "web_fetch"); round--; continue; }
       if (r.status === 400 && body.thinking && /thinking/i.test(t)) { console.log("thinking field rejected, retrying without", t.slice(0, 160)); delete body.thinking; round--; continue; }
       if (/credit balance|billing|insufficient/i.test(t)) await alertOnce(env, "credit", "URGENT: Laura has run out of AI credit",
         "Laura's AI account says the credit balance is too low, so she can't answer visitors until it's topped up.\n\nTop up at platform.claude.com (Billing) on the \"Laura's Individual Org\" account. That's a payment, so it's your click.");
@@ -187,6 +190,7 @@ async function claude(env, { system, messages, maxTokens = 900, search = true, m
   // Every page the searches returned (not only the ones cited), so callers can check a link really came back.
   const found = [];
   for (const b of data.content || []) if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const x of b.content) if (x && x.url && !found.includes(x.url)) found.push(x.url);
+  for (const b of data.content || []) if (b.type === "web_fetch_tool_result" && b.content && b.content.url && !found.includes(b.content.url)) found.push(b.content.url);
   return { found: found.slice(0, 60), text: text.trim(), sources: sources.slice(0, 5), stop: data.stop_reason || "", kinds: (data.content || []).map((b) => b.type).join(","), outTok: (data.usage && data.usage.output_tokens) || 0 };
 }
 

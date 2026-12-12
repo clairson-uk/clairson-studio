@@ -167,12 +167,12 @@ TIERS = [
       groups=[("Your AI crew", ["Finds your real competitors and what works for them", "Plans your videos scene by scene, with real examples", "Posts, captions, opening lines and a month's plan", "Replies to reviews, comments and messages", "Ad and offer ideas, or brand deals for creators"]),
               ("You stay in charge", ["You post it yourself", "Cancel any time"])],
       btn=("Try Laura Studio free", "/pro/", "y")),
- # Laura Pro (Isreal, 12 Dec 2026, 09:51: "keep the thirty nine pound and then we're gonna go for 149"; name his pick, 09:53)
- dict(n="Laura Pro", pr="£149", per=" a month", set="Coming soon · built for all-day use · join the list", for_="Your own marketing team: the whole crew, working all day, even while you sleep.", cls="studio", badge="Coming soon",
+ # Laura Studio Pro (Isreal, 12 Dec 2026, 09:51: "keep the thirty nine pound and then we're gonna go for 149"; name his pick, 09:53)
+ dict(n="Laura Studio Pro", pr="£149", per=" a month", set="Coming soon · built for all-day use · join the list", for_="Your own marketing team: the whole crew, working all day, even while you sleep.", cls="studio", badge="Coming soon",
       groups=[("Everything in Laura Studio, plus", ["Built for all-day use: about 5 times the room, around 15 research jobs a day", "Your Monday is ready: every week the crew leaves your plan, a fresh competitor check and new deals in your studio, without you asking", "Deeper research on every job, and your jobs go first"]),
-              ("Room to grow", ["Up to 3 businesses or brands in one account", "Move between Laura Studio and Laura Pro any time"]),
-              ("How the room works", ["Laura Studio: about 3 research jobs a day, plus plenty of quick ones", "Laura Pro: about 15 research jobs a day, plus plenty of quick ones", "Each day's room refills overnight, so it lasts the whole month"])],
-      btn=("Join the list", "/contact/?need=Laura Pro", "y")),
+              ("Room to grow", ["Up to 3 businesses or brands in one account", "Move between Laura Studio and Laura Studio Pro any time"]),
+              ("How the room works", ["Laura Studio: about 3 research jobs a day, plus plenty of quick ones", "Laura Studio Pro: about 15 research jobs a day, plus plenty of quick ones", "Each day's room refills overnight, so it lasts the whole month"])],
+      btn=("Join the list", "/contact/?need=Laura%20Studio%20Pro", "y")),
  dict(n="Growth", pr="£1,495", per=" a month", set="£1,495 to set up, waived for our first 3 clients · live in 10 working days", for_="We do it all for you: website, Google, social media and ads.", cls="hi", badge="Done for you",
       groups=[("Your website", ["Up to five pages, built for phones first", "Hosted and kept up to date for you", "On your own domain, in your name"]),
               ("Getting found", ["Google Business Profile set up properly", "Your social profiles set up to match"]),

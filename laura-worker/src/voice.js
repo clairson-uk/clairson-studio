@@ -60,7 +60,12 @@ async function makeAudio(env, key, text) {
       ? { text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 0.97 } }
       : { text: text.replace(/!/g, "."), model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.72, similarity_boost: 0.75, style: 0, speed: 0.95 } }), // calmer phone voice (Isreal, 11 Dec 2026, 16:22: "too hyper... chill, calm, more professional")
   });
-  if (!r.ok) throw new Error("tts " + r.status);
+  if (!r.ok) {
+    // Voice account refused (401 bad key or out of characters, 402, 429): stop using it for 30 minutes so calls fall
+    // back to the basic Twilio voice instead of Twilio saying "application error" (Isreal, 12 Dec 2026, 20:29).
+    if ([401, 402, 403, 429].includes(r.status)) await env.DB.prepare("INSERT OR REPLACE INTO tts_cache (key, audio, chars, created, text) VALUES ('down', ?, 0, ?, ?)").bind(new Uint8Array(0), new Date().toISOString(), "tts " + r.status).run().catch(() => {});
+    throw new Error("tts " + r.status);
+  }
   const audio = new Uint8Array(await r.arrayBuffer());
   await env.DB.prepare("UPDATE tts_cache SET audio = ? WHERE key = ?").bind(audio, key).run();
   return audio;
@@ -79,6 +84,8 @@ export async function warmVoice(env, t) {
 export async function lauraVoice(env, origin, res) {
   if (!env.ELEVENLABS_API_KEY || !env.DB || !(res instanceof Response)) return res;
   if (!(res.headers.get("content-type") || "").includes("xml")) return res;
+  const down = await env.DB.prepare("SELECT created FROM tts_cache WHERE key = 'down'").first().catch(() => null);
+  if (down && Date.now() - Date.parse(down.created) < 30 * 60e3) return res; // voice account refused lately: basic voice
   let xml = await res.text();
   const found = [...xml.matchAll(/<Say voice="[^"]*" language="[^"]*">([\s\S]*?)<\/Say>/g)];
   const keys = await Promise.all(found.map((m) => ttsKey(env, unesc(m[1])).catch(() => null)));

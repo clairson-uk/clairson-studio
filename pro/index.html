@@ -1373,8 +1373,9 @@ function buildStudio(){const W=20,D=26,HT=6.6,g=new THREE.Group();scene.add(g);S
   const SM=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
   const bx=(w,h,d,m,x,y,z,p,sh)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=sh!==false;(p||g).add(o);return o};
   // floor (also the place you tap to walk)
-  const fT=T(512,512,(x,w,h)=>{x.fillStyle='#d3cabc';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=Math.random()>.5;x.fillStyle=`rgba(${v?255:70},${v?250:60},${v?240:50},${Math.random()*.05})`;x.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,2+Math.random()*6)}},[3,4]);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:fT,roughness:.55}));fl.rotation.x=-Math.PI/2;fl.position.y=.006;fl.receiveShadow=true;fl.userData.ground=1;g.add(fl);picks.push(fl);
+  // warm oak planks (Isreal, 12 Dec 2026: "the floor is too white")
+  const fT=T(1024,1024,(x,w,h)=>{const ph=64;for(let r=0;r<h/ph;r++){let X=-((r*137)%300);while(X<w){const L=240+Math.random()*260,v=Math.random()*18-9;x.fillStyle=`rgb(${176+v},${134+v*.8},${94+v*.6})`;x.fillRect(X,r*ph,L,ph);for(let k=0;k<14;k++){x.strokeStyle=`rgba(${110+Math.random()*30},${74+Math.random()*20},${44},${.12+Math.random()*.1})`;x.lineWidth=1+Math.random()*1.5;x.beginPath();const y=r*ph+4+Math.random()*(ph-8);x.moveTo(X,y);x.bezierCurveTo(X+L*.3,y+(Math.random()-.5)*6,X+L*.7,y+(Math.random()-.5)*6,X+L,y+(Math.random()-.5)*4);x.stroke()}x.fillStyle='rgba(60,40,24,.35)';x.fillRect(X,r*ph,2,ph);X+=L}x.fillStyle='rgba(60,40,24,.3)';x.fillRect(0,r*ph,w,2)}},[2.5,3.2]);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:fT,roughness:.42,metalness:.02}));fl.rotation.x=-Math.PI/2;fl.position.y=.006;fl.receiveShadow=true;fl.userData.ground=1;g.add(fl);picks.push(fl);
   const wallM=SM('#efeae1',{roughness:.95});bx(W,HT,.3,wallM,0,HT/2,-D/2,g,false);bx(.3,HT,D,wallM,-W/2,HT/2,0,g,false);
   // front wall with the way in
   bx(8.4,HT,.3,wallM,-5.8,HT/2,D/2,g,false);bx(8.4,HT,.3,wallM,5.8,HT/2,D/2,g,false);bx(3.2,HT-3.4,.3,wallM,0,HT-(HT-3.4)/2,D/2,g,false);

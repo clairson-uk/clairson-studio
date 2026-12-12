@@ -139,13 +139,14 @@ async function streamed(r, onStep) {
   delete msg._w; delete msg._s; msg.content = blocks.filter(Boolean); return msg;
 }
 
-async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2, onStep }) {
+async function claude(env, { system, messages, maxTokens = 900, search = true, model, timeoutMs, searches = 2, onStep, cc }) {
   const body = { model: model || env.MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages };
   // Claude Sonnet 5.5 thinks before it writes unless told otherwise, and that thinking is paid for out of max_tokens.
   // It was eating the whole allowance and leaving stubs like "30-Day Content" (10 Dec 2026). "between_tools" is its
   // lowest thinking setting: straight to the answer. If the API ever rejects the field, we retry once without it.
   if (/sonnet-5-5/.test(body.model)) body.thinking = { type: "between_tools" };
-  if (search) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: Math.min(Math.max(Number(searches) || 2, 1), 6), user_location: { type: "approximate", country: "GB", timezone: "Europe/London" } }];
+  if (search) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: Math.min(Math.max(Number(searches) || 2, 1), 6), user_location: /^[A-Z]{2}$/.test(cc || "GB") ? { type: "approximate", country: cc || "GB", ...((cc || "GB") === "GB" ? { timezone: "Europe/London" } : {}) } : undefined }];
+  // Worldwide (Isreal, 12 Dec 2026, 09:43): searches are run from the owner's own country, not always the UK.
   let convo = messages, data;
   for (let round = 0; round < 5; round++) {
     const r = await fetch(API, {

@@ -1079,3 +1079,11 @@ form:not(.ask),.bc{background:var(--glass)!important;border:1px solid var(--glas
 .sx.ig .stk{inset:0 15%;margin:auto;aspect-ratio:4/5;height:auto;max-height:70%}
 .sx.fb .fbp{inset:0 11%;margin:auto;aspect-ratio:4/5;height:auto;max-height:70%}
 .sx.tk .hts i{bottom:52%}
+
+/* Cards on dark bands stay readable in Day mode (12 Dec 2026: the "Why it matters" and "Why businesses pick Clairson" cards had pale text on pale glass) */
+.band.night .card{background:rgba(13,16,30,.55)!important;border-color:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.band.night .card h3{color:#fff!important}.band.night .card p{color:rgba(255,255,255,.84)!important}
+
+/* Pricing: details fold away (12 Dec 2026) */
+.tmore{margin-top:6px}.tmore summary{cursor:pointer;list-style:none;font:600 14px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(127,127,127,.12);margin:6px 0}.tmore summary::-webkit-details-marker{display:none}.tmore summary span{font-weight:700;opacity:.7}.tmore[open] summary{opacity:.75}
+.cmpd>summary{cursor:pointer;list-style:none;display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto;width:max-content;font:700 16px Inter,system-ui,sans-serif;padding:14px 24px;border-radius:999px;background:#1F3CFF;color:#fff;box-shadow:0 10px 30px rgba(31,60,255,.25)}.cmpd>summary::-webkit-details-marker{display:none}.cmpd>summary::after{content:"+";font-size:20px;line-height:1}.cmpd[open]>summary::after{content:"\2212"}.cmpd[open]>summary{margin-bottom:24px}

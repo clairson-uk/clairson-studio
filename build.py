@@ -181,7 +181,12 @@ TIERS = [
 def tiers_html():
     out = '<div class="tiers">'
     for i, t in enumerate(TIERS):
-        g = "".join((f'<h4>{h}</h4>' + (f'<ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul>' if xs else '')) for h, xs in t["groups"])
+        # Words fold away, nothing is lost (Isreal, 12 Dec 2026: "visuals seventy percent, words thirty percent, but all of the words are still there")
+        grp = lambda gs: "".join((f'<h4>{h}</h4>' + (f'<ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul>' if xs else '')) for h, xs in gs)
+        gs = t["groups"]; first = gs[:1]; rest = gs[1:]
+        if first and first[0][1] and len(first[0][1]) > 3: rest = [(first[0][0] + " (more)", first[0][1][3:])] + rest; first = [(first[0][0], first[0][1][:3])]
+        n_more = sum(len(xs or []) for _, xs in rest)
+        g = grp(first) + (f'<details class="tmore"><summary>Everything included <span>+{n_more}</span></summary>{grp(rest)}</details>' if rest else "")
         badge = f'<span class="badge">{t["badge"]}</span>' if t.get("badge") else ""
         b, href, k = t["btn"]
         out += f'''<article class="tier {t["cls"]} rv d{i}">{badge}<h3>{t["n"]}</h3><p class="for">{t["for_"]}</p><div class="pr">{t["pr"]}<small>{t["per"]}</small></div><div class="set">{t["set"]}</div><hr>{g}<div class="fill"></div><a class="btn {k}" href="{BOOK if href == 'BOOK' else href}"{' target="_blank" rel="noopener"' if href == 'BOOK' else ''}>{b} {AR}</a></article>'''
@@ -835,7 +840,7 @@ pricing = f'''<section class="phero band solo"><div class="wrap"><div class="cen
 <section class="band" style="margin-top:-40px"><div class="wrap">{tiers_html()}{PRICE_NOTES}</div></section>
 {TWO_WAYS}
 <section class="band panel"><div class="wrap"><div class="head"><div class="rv"><span class="eyebrow">Compare</span><h2>Laura Pro and Growth, side by side.</h2></div><p class="lede rv d1">Do it yourself with an AI crew, or have us do it all for you.</p></div>
- <div class="tblw rv"><table class="cmp"><thead><tr><th></th><th>Laura Pro<br><small style="font:500 13px Inter;opacity:.8">£39 a month · no set-up</small></th><th>Growth<br><small style="font:500 13px Inter;opacity:.8">£1,495 a month · £1,495 set-up</small></th></tr></thead><tbody>{tb}</tbody></table></div>
+ <details class="cmpd rv"><summary>Compare every feature</summary><div class="tblw"><table class="cmp"><thead><tr><th></th><th>Laura Pro<br><small style="font:500 13px Inter;opacity:.8">£39 a month · no set-up</small></th><th>Growth<br><small style="font:500 13px Inter;opacity:.8">£1,495 a month · £1,495 set-up</small></th></tr></thead><tbody>{tb}</tbody></table></div></details>
 </div></section>
 <section class="band"><div class="wrap split" style="align-items:start"><div class="rv"><span class="eyebrow">Q&amp;A</span><h2>Money questions, answered.</h2></div><div class="faq rv d1">{faq_html(FAQ["Prices and paying"]+FAQ["Contracts and ownership"][:2])}</div></div></section>
 {cta("Not sure which plan?","Book a free 15-minute call. We'll tell you honestly which plan fits, or whether you need a plan at all.")}'''

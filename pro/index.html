@@ -113,6 +113,7 @@ body.studio .bub b{color:#14161c}body.studio .bub .opts button{background:#fff;c
 body.studio .bub input,body.studio .bub textarea{background:#fff;color:#14161c;border-color:rgba(20,22,28,.15)}
 body.studio .gapn{color:#4a4e58}
 body.studio .bub b[style*='FFD43B']{color:#9a7300!important}body.studio .bub .ai,body.studio .bub i.ai{background:#14161c;color:#FFD43B}
+@media (max-width:600px){body.studio .bub{width:min(300px,80vw);font-size:13px;padding:12px 13px;border-radius:18px}body.studio .bub b{font-size:14px}}
 </style>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'Bricolage Grotesque';src:url(/fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}@font-face{font-family:'Archivo';src:url(/fonts/archivo-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}#panel h2,#panel h3,#start h2,.card h3,.big1,#ptitle{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;letter-spacing:-.015em}h2,h3{text-wrap:balance}p,li{text-wrap:pretty}</style></head>
 <body>
@@ -1388,7 +1389,7 @@ function buildStudio(){const W=20,D=26,HT=6.6,g=new THREE.Group();scene.add(g);S
   // sun through the window, daylight on the London clock
   Object.values(PRESETS).forEach(p=>p.sun[2]=[38,16,-6]);window.__studioWx=studioWx;studioWx();
   // you come in through the door, the crew and Laura are at work
-  me.g.position.set(-2.2,0,4.2);me.g.rotation.y=Math.PI;if(me.model)me.model.visible=false;people.forEach(q=>{if(q.ring)q.ring.visible=false});try{setView('third')}catch(e){}const port=innerWidth<innerHeight;cam.position.set(port?-8.6:-7.6,port?5.4:4.8,12.3);ctl.target.set(port?1.2:2.4,1.4,port?-1.2:-1);cam.lookAt(ctl.target);ctl.update();
+  me.g.position.set(-2.2,0,4.2);me.g.rotation.y=Math.PI;if(me.model)me.model.visible=false;people.forEach(q=>{if(q.ring)q.ring.visible=false});try{setView('third')}catch(e){}const port=innerWidth<innerHeight;if(port){cam.fov=64;cam.updateProjectionMatrix()}cam.position.set(port?-8.6:-7.6,port?5.4:4.8,12.3);ctl.target.set(port?1.2:2.4,1.4,port?-1.2:-1);cam.lookAt(ctl.target);ctl.update();
   // calm UI words
   document.title='Laura Pro: your AI marketing studio · Clairson';document.body.classList.add('studio')}
 function paintStudio(){const P=STU.P;if(!P.work)return;try{paintWork(P.work);paintFound(P.found);paintDeals(P.deals);paintCal(P.cal)}catch(e){}Object.values(P).forEach(q=>q.t.needsUpdate=true)}

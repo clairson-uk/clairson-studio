@@ -53,6 +53,30 @@ async function commonsPhoto(q) {
   if (!L.length) return null; const a = L[0]; if (L[1]) a.alt = L[1]; return a;
 }
 
+// The real photo from the page the researcher found (Isreal, 12 Dec 2026, 14:27: "it should not be a demo picture, it should be the actual thing you've done research on").
+// Opens the seller's page and takes the picture of that product (an image whose alt text names it), else the page's own share picture.
+async function pagePic(link, name) {
+  if (!/^https?:\/\//i.test(link || "")) return null;
+  try {
+    const r = await fetch(link, { headers: { "User-Agent": "Mozilla/5.0 (compatible; ClairsonLauraStudio/1.0)", "Accept": "text/html" }, redirect: "follow", signal: AbortSignal.timeout(5000), cf: { cacheTtl: 21600 } });
+    if (!r.ok || !/text\/html/i.test(r.headers.get("content-type") || "")) return null;
+    const h = (await r.text()).slice(0, 600000), base = r.url || link;
+    const abs = (u) => { try { const x = new URL(String(u).replace(/&amp;/g, "&").trim(), base); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; } };
+    const words = String(name || "").toLowerCase().replace(/\([^)]*\)/g, " ").split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/with|and|your|from|loaded|classic/.test(w));
+    let best = "", score = 0;
+    for (const m of h.matchAll(/<img\b[^>]*>/gi)) {
+      const tag = m[0], alt = ((tag.match(/\balt\s*=\s*["']([^"']*)/i) || [])[1] || "").toLowerCase();
+      const src = (tag.match(/\b(?:data-src|data-lazy-src|src)\s*=\s*["']([^"']+)/i) || [])[1] || ((tag.match(/\bsrcset\s*=\s*["']([^"'\s,]+)/i) || [])[1]);
+      if (!src || /\.svg(\?|$)|sprite|logo|icon|pixel|placeholder|blank\.gif|data:/i.test(src)) continue;
+      const sc = words.filter((w) => alt.includes(w) || src.toLowerCase().includes(w)).length;
+      if (sc > score) { score = sc; best = abs(src); }
+    }
+    if (!best) best = abs((h.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)/i) || h.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) || [])[1] || "");
+    if (!best) return null;
+    return { url: best, from: new URL(base).hostname.replace(/^www\./, ""), exact: score > 0 };
+  } catch (e) { return null; }
+}
+
 export const FIELDS = [
   ["name", "Business name", "e.g. Jay's Barbers", 80],
   ["trade", "What you do", "e.g. barber shop, skin fades and beard trims", 160],
@@ -403,6 +427,18 @@ export async function handlePro(request, env, { claude: claude0, emailIsreal }) 
 
   // Laura Studio crew page (www.clairson.co.uk/pro/): the real Pro jobs, no sign-in, 5 a day per visitor, 200 a day in total (Isreal agreed, 11 Dec 2026).
   // Live work feed: what the agent is doing right now, polled by the page while a job runs (11 Dec 2026)
+  // A realistic made-up photo of a product when no real one was found (Isreal, 12 Dec 2026, 14:28: "if there's no actual picture, make an illustration of the product... realistic... not 3D or a pencil drawing"). Signed links only, cached.
+  if (request.method === "GET" && p === "/pro/pic") {
+    const q = String(url.searchParams.get("q") || "").slice(0, 300), sg = url.searchParams.get("s") || "";
+    if (!q || !env.AI || sg !== (await hmac(key, "pic:" + q)).slice(0, 24)) return new Response("no", { status: 404 });
+    const cache = caches.default, ck = new Request(url.toString()), hit = await cache.match(ck); if (hit) return hit;
+    try {
+      const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: "Realistic professional photograph of " + q + ". Real food or product photography, natural light, shallow depth of field, shot on a DSLR, true colours, appetising, on a real table or counter. No text, no logos, no people, not 3D render, not a drawing, not cartoon.", steps: 6, seed: [...q].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 100000 });
+      if (!r || !r.image) return new Response("no", { status: 502 });
+      const res = new Response(Uint8Array.from(atob(r.image), (m) => m.codePointAt(0)), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000", "access-control-allow-origin": "*" } });
+      await cache.put(ck, res.clone()); return res;
+    } catch (e) { return new Response("no", { status: 502 }); }
+  }
   if (request.method === "GET" && p === "/pro/steps") {
     const pid = (url.searchParams.get("pid") || "").replace(/[^a-z0-9]/g, "").slice(0, 24);
     const rows = pid ? await all(env, "SELECT n, line FROM job_steps WHERE pid = ? ORDER BY n", pid) : [];
@@ -445,11 +481,11 @@ Reply with JSON only, inside <json></json>:
       gaps: { fetches: 5, search: true, searches: 10, tokens: 4400, prompt: `You are this owner's Product researcher. Use everything you know about this owner (their profile, the research brief, what they sell, their results so far). Job: find businesses online and nearby that sell the same kind of products or services as this owner, look at the full range they sell, and spot what those sellers offer that this owner does not, so the owner can add it (Isreal, 12 Dec 2026, 13:41: "find whoever is selling similar products online and what else they sell that they might not be selling").
 Search their rivals' own websites and menus, Amazon UK and eBay shops in the same category, Etsy shops, TikTok Shop, Google Shopping, Treatwell, Fresha, Fiverr and Gumroad listings, whichever fit their trade. Physical products, services and digital products all count. Pick 5 things that 2 or more similar sellers offer and this owner does not, that fit their customers and could be added within a month. For each: who sells it (names and links), the price they charge, why customers buy it, and the simplest way for this owner to add it. Never invent a seller, price or number; leave out anything you could not find. Plain British English, no em or en dashes.
 SHORT (Isreal, 12 Dec 2026, 13:45: "still a lot of words"): every field is a few words, never a paragraph. why_now max 10 words, evidence max 14, source max 12, fit max 10, each move max 12 words and its why max 12. seller = one real business or listing that sells it now; link = that seller\'s own page where it is on sale (their menu, shop, listing or booking page), never a news article, blog, trade press or federation page. Never write a placeholder like [your price]; if you do not know a number, leave it out.\nReply with JSON only, inside <json></json>:
-{"summary": "one line", "products": [{"name": "the thing they could add", "why_now": "why customers buy it, one line", "evidence": "who sells it and what you saw, short", "price": "price range only, like £6 to £9", "source": "how this owner could add it", "fit": "why it fits this owner", "effort": "low | medium | high", "seller": "who sells it now", "link": "that seller's page where it is on sale"}], "moves": [{"do": "", "why": ""}], "checked": "who and where you looked, one line"}` },
+{"summary": "one line", "products": [{"name": "the thing they could add", "why_now": "why customers buy it, one line", "evidence": "who sells it and what you saw, short", "price": "price range only, like £6 to £9", "source": "how this owner could add it", "fit": "why it fits this owner", "effort": "low | medium | high", "look": "what it looks like served, for a photo: the item, what it comes with and the usual drink, max 22 words", "seller": "who sells it now", "link": "that seller's page where it is on sale"}], "moves": [{"do": "", "why": ""}], "checked": "who and where you looked, one line"}` },
       trending: { fetches: 5, search: true, searches: 9, tokens: 4200, prompt: `You are this owner's Product researcher. Use everything you know about this owner (their profile, the research brief, what they sell, their results so far and anything they told you before) so every suggestion fits them better than generic advice; the more you know, the sharper you get. This covers anything they sell: physical products, services, and digital or online products (courses, templates, e-books, memberships, coaching, apps); for digital products and online services also check Gumroad, Etsy digital listings, Udemy, Teachable, Fiverr, Upwork, Patreon and Shopify app listings (Isreal, 12 Dec 2026, 13:37). Job: find what is selling right now in their exact trade and area that they could add, and prove it. Search recent sources (this month and last: trade press, Google Trends write-ups, TikTok and Instagram trends for their trade, best-seller lists, wholesaler and supplier "new and trending" pages, what nearby rivals have just added to their menus or price lists). Use the big established marketplaces as your evidence (Isreal, 12 Dec 2026, 13:37): Amazon UK (Best Sellers, Movers and Shakers, and the price on the listing), eBay UK (sold listings show what really sells and for how much), Etsy, TikTok Shop, Google Shopping, and for buy-in cost AliExpress and Alibaba (supplier price and minimum order) or UK wholesalers such as Booker, Costco or Faire. For services, use Treatwell, Fresha, Booksy, Checkatrade, Bark and the rivals' own price pages. Pick 5 products or services that fit what they already do, their customers and their price level, and are realistic for a small business to add within a month.
 For each: the evidence you actually found (what source, what it shows, with numbers only if the source states them), a typical selling price from real listings, where a small business can get it or how to make it, and why it fits this owner. Never invent a trend, a number or a supplier. Leave out anything you could not back with a source. Plain British English, no em or en dashes.
 SHORT (Isreal, 12 Dec 2026, 13:45: "still a lot of words"): every field is a few words, never a paragraph. why_now max 10 words, evidence max 14, source max 12, fit max 10, each move max 12 words and its why max 12. seller = one real business or listing that sells it now; link = that seller\'s own page where it is on sale (their menu, shop, listing or booking page), never a news article, blog, trade press or federation page. Never write a placeholder like [your price]; if you do not know a number, leave it out.\nReply with JSON only, inside <json></json>:
-{"summary": "one line", "products": [{"name": "", "why_now": "one line", "evidence": "what the source shows, short", "price": "price range only, like £6 to £9", "source": "where to get it or how to make it", "fit": "why it fits this owner", "effort": "low | medium | high", "seller": "who sells it now", "link": "that seller's page where it is on sale"}], "moves": [{"do": "", "why": ""}], "checked": "where you looked, one line"}` },
+{"summary": "one line", "products": [{"name": "", "why_now": "one line", "evidence": "what the source shows, short", "price": "price range only, like £6 to £9", "source": "where to get it or how to make it", "fit": "why it fits this owner", "effort": "low | medium | high", "look": "what it looks like served, for a photo: the item, what it comes with and the usual drink, max 22 words", "seller": "who sells it now", "link": "that seller's page where it is on sale"}], "moves": [{"do": "", "why": ""}], "checked": "where you looked, one line"}` },
       productcheck: { fetches: 5, search: true, searches: 9, tokens: 4200, prompt: `You are this owner's Product researcher. Use everything you know about this owner (their profile, the research brief, what they sell, their results so far and anything they told you before) so every suggestion fits them better than generic advice; the more you know, the sharper you get. This covers anything they sell: physical products, services, and digital or online products (courses, templates, e-books, memberships, coaching, apps); for digital products and online services also check Gumroad, Etsy digital listings, Udemy, Teachable, Fiverr, Upwork, Patreon and Shopify app listings (Isreal, 12 Dec 2026, 13:37). Job: check one product or service the owner is thinking of selling (it is in the request; if it is a link, read what it is from the link and your searches). Use the big established marketplaces as your evidence (Isreal, 12 Dec 2026, 13:37): Amazon UK (Best Sellers, Movers and Shakers, and the price on the listing), eBay UK (sold listings show what really sells and for how much), Etsy, TikTok Shop, Google Shopping, and for buy-in cost AliExpress and Alibaba (supplier price and minimum order) or UK wholesalers such as Booker, Costco or Faire. For services, use Treatwell, Fresha, Booksy, Checkatrade, Bark and the rivals' own price pages. Find real evidence: who already sells it near them and online and at what price (exact prices with links), whether demand is rising or falling (sources only), what it typically costs to buy in or make if a supplier or wholesaler page shows it, and the risks (rules, licences, seasonality, returns, competition). Then give a clear verdict: "Worth it", "Test small" or "Skip", with the price you would start at and the simplest way to test it this week. Never invent a price, a margin or a number: if you could not find something, say not found. Plain British English, no em or en dashes.
 Reply with JSON only, inside <json></json>:
 {"summary": "one line", "product": "what was checked", "verdict": "Worth it | Test small | Skip", "start_price": "the price you'd start at and why, one line", "range": "lowest to highest price you found", "rivals": [{"name": "", "price": "the price only, like £9.90 (max 14 characters)", "link": "link from your searches"}], "demand": "what the sources show about demand, one or two lines", "cost": "buy-in or making cost if found, else not found", "risks": [""], "test": "the simplest way to test it this week", "moves": [{"do": "", "why": ""}], "checked": "where you looked, one line"}` },
@@ -834,7 +870,15 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       // Make it visual (Isreal, 12 Dec 2026, 14:19: "too many words... make it visual, something they can see"): a free example photo for each product or service.
       if (["trending", "gaps", "compare"].includes(kind)) {
         const L = kind === "compare" ? (data.items || []) : (data.products || []);
-        await Promise.all(L.slice(0, 8).map(async (x) => { const nm = String(x.name || x.product || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" "); if (!nm) return; const ph = await commonsPhoto(nm).catch(() => null); if (ph && ph.url) { x.pic = ph.url; x.picby = ph.credit || ""; } }));
+        await Promise.all(L.slice(0, 8).map(async (x) => {
+          const nm = String(x.name || x.product || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+          const links = kind === "compare" ? (x.rivals || []).map((r) => r.link) : [x.link];
+          let loose = null;
+          for (const l of links.filter(Boolean).slice(0, 3)) { const p = await pagePic(l, nm); if (p && p.exact) { x.pic = p.url; x.picby = "Photo from " + p.from; x.piclink = l; break; } if (p && !loose) loose = { ...p, l }; }
+          if (!x.pic && env.AI && nm) { const q = String(x.look || nm).replace(/\s+/g, " ").trim().slice(0, 300); x.pic = url.origin + "/pro/pic?q=" + encodeURIComponent(q) + "&s=" + (await hmac(key, "pic:" + q)).slice(0, 24); x.picby = "Made by Laura (AI picture)"; x.picex = 1; }
+          if (!x.pic && loose) { x.pic = loose.url; x.picby = "Photo from " + loose.from; x.piclink = loose.l; }
+          if (!x.pic && nm) { const ph = await commonsPhoto(nm.split(" ").slice(0, 4).join(" ")).catch(() => null); if (ph && ph.url) { x.pic = ph.url; x.picby = "Example photo: " + (ph.credit || "Wikimedia Commons"); x.picex = 1; } }
+        }));
       }
       // The summary and the list must agree (Isreal's screenshots, 11 Dec 2026, 20:25: the summary said Chop Life and OG's Kitchen
       // were left out, but both were still listed). Anyone the summary says was left out is taken off the list.

@@ -434,7 +434,7 @@ export async function handlePro(request, env, { claude: claude0, emailIsreal }) 
     if (!q || !env.AI || (q !== TESTQ && sg !== (await hmac(key, "pic:" + q)).slice(0, 24))) return new Response("no", { status: 404 });
     const cache = caches.default, ck = new Request(url.toString()), hit = await cache.match(ck); if (hit) return hit;
     try {
-      const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: "Realistic professional photograph of " + q + ". Real food or product photography, natural light, shallow depth of field, shot on a DSLR, true colours, appetising, on a real table or counter. Every can, bottle, cup and box is plain and unbranded. No text, no logos, no brand names, no people, not 3D render, not a drawing, not cartoon.", steps: 6 });
+      const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: "Realistic professional photograph of " + q + ". Use British meanings: in the UK chips are thick-cut hot fried potato chips, not crisps. Real food or product photography, natural light, shallow depth of field, shot on a DSLR, true colours, appetising, on a real table or counter. Every can, bottle, cup, bag and box is plain and unbranded with no labels. No packets or tubes of snacks unless asked. No text, no logos, no brand names, no people, not 3D render, not a drawing, not cartoon.", steps: 6 });
       if (!r || !r.image) return new Response(q === TESTQ ? "failed: no image, keys " + Object.keys(r || {}).join(",") : "no", { status: 502 });
       const res = new Response(Uint8Array.from(atob(r.image), (m) => m.codePointAt(0)), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000", "access-control-allow-origin": "*" } });
       await cache.put(ck, res.clone()); return res;
@@ -881,7 +881,7 @@ Research like the sharpest marketing manager in this exact trade. Use web search
           const links = kind === "compare" ? (x.rivals || []).map((r) => r.link) : [x.link];
           let loose = null;
           for (const l of links.filter(Boolean).slice(0, 3)) { const p = await pagePic(l, nm); if (p && p.exact) { x.pic = p.url; x.picby = "Photo from " + p.from; x.piclink = l; break; } if (p && !loose) loose = { ...p, l }; }
-          if (!x.pic && env.AI && nm) { const q = String(x.look || nm).replace(/\s+/g, " ").trim().slice(0, 300); x.pic = url.origin + "/pro/pic?q=" + encodeURIComponent(q) + "&s=" + (await hmac(key, "pic:" + q)).slice(0, 24); x.picby = "Made by Laura (AI picture)"; x.picex = 1; }
+          if (!x.pic && env.AI && nm) { const q = (String(x.look || nm).replace(/\s+/g, " ").trim().slice(0, 220) + (profile.trade ? ", as served at a " + String(profile.trade).slice(0, 50) : "") + (profile.town ? " in " + String(profile.town).slice(0, 30) : "")).slice(0, 300); x.pic = url.origin + "/pro/pic?q=" + encodeURIComponent(q) + "&s=" + (await hmac(key, "pic:" + q)).slice(0, 24); x.picby = "Made by Laura (AI picture)"; x.picex = 1; }
           if (!x.pic && loose) { x.pic = loose.url; x.picby = "Photo from " + loose.from; x.piclink = loose.l; }
           if (!x.pic && nm) { const ph = await commonsPhoto(nm.split(" ").slice(0, 4).join(" ")).catch(() => null); if (ph && ph.url) { x.pic = ph.url; x.picby = "Example photo: " + (ph.credit || "Wikimedia Commons"); x.picex = 1; } }
         }));

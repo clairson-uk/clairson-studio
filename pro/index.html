@@ -114,14 +114,14 @@ body.studio .bub input,body.studio .bub textarea{background:#fff;color:#14161c;b
 body.studio .gapn{color:#4a4e58}
 body.studio .bub b[style*='FFD43B']{color:#9a7300!important}body.studio .bub .ai,body.studio .bub i.ai{background:#14161c;color:#FFD43B}
 @media (max-width:600px){body.studio .bub{width:min(300px,80vw);font-size:13px;padding:12px 13px;border-radius:18px}body.studio .bub b{font-size:14px}}
-body.studio .bub::after{content:'Tap anywhere in the studio to close';display:block;margin-top:8px;font-size:11px;color:#8a8f99;letter-spacing:.02em}
+body.studio .bub:after{border-top-color:rgba(250,248,243,.9)}body.studio .bub .bhint{display:block;margin-top:8px;font-size:11px;color:#8a8f99;letter-spacing:.02em}
 #wholeview{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:21}
 #coach{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:22;max-width:min(92vw,560px);text-align:center;padding:10px 16px;border-radius:18px;background:rgba(20,22,28,.82);color:#fff;font:500 13.5px/1.45 Inter,system-ui,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .5s,transform .5s;animation:coachin .6s ease}#coach b{color:#FFD43B;font-weight:700}#coach.off{opacity:0;transform:translate(-50%,8px)}@keyframes coachin{from{opacity:0;transform:translate(-50%,10px)}}
-body.studio .bub::after{content:'Tap anywhere in the studio to close'}
+#lookbar{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:21;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(250,248,243,.8);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 24px rgba(20,22,28,.12);font:600 12px Inter,system-ui,sans-serif;color:#14161c}#lookbar span{padding:0 4px;opacity:.7}#lookbar button{width:38px;height:38px;border-radius:50%;border:0;background:#14161c;color:#fff;font:600 22px/1 Inter,system-ui,sans-serif;cursor:pointer}body.inroom #lookbar,body.walking #lookbar{display:none}
 </style>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'Bricolage Grotesque';src:url(/fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}@font-face{font-family:'Archivo';src:url(/fonts/archivo-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}#panel h2,#panel h3,#start h2,.card h3,.big1,#ptitle{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;letter-spacing:-.015em}h2,h3{text-wrap:balance}p,li{text-wrap:pretty}</style></head>
 <body>
-<div id="plain" hidden role="dialog" aria-label="Your crew as a simple list"><button type="button" id="plx" aria-label="Close the list">Back to the street</button><h2>Your crew</h2><p>Pick a job and the crew gets on with it.</p><div id="pll"></div></div>
+<div id="plain" hidden role="dialog" aria-label="Your crew as a simple list"><button type="button" id="plx" aria-label="Close the list">Back to the studio</button><h2>Your crew</h2><p>Pick a job and the crew gets on with it.</p><div id="pll"></div></div>
 <div id="scene" aria-label="Your high street with your AI crew. Tap the street to walk, tap a crew member to put them to work."></div>
 <div class="top">
   <div class="brand"><b>Laura Pro</b><span>Your AI marketing crew</span></div>
@@ -138,7 +138,7 @@ body.studio .bub::after{content:'Tap anywhere in the studio to close'}
 <nav id="dock" aria-label="Your crew"></nav>
 <div class="bub" id="bub" hidden></div>
 <div id="start" role="dialog" aria-label="Set up your crew"></div>
-<aside id="panel" aria-live="polite"><button id="px" type="button" aria-label="Back to the street">← Back to the street</button><div id="phead"><h2 id="ptitle"></h2><div class="who" id="pwho"></div><div id="tabs"></div></div><div id="pbody"></div></aside>
+<aside id="panel" aria-live="polite"><button id="px" type="button" aria-label="Back">← Back</button><div id="phead"><h2 id="ptitle"></h2><div class="who" id="pwho"></div><div id="tabs"></div></div><div id="pbody"></div></aside>
 <div id="grow"><b>Your shop grows with you</b><div style="font-size:13px;opacity:.85;margin:4px 0 8px">A small upgrade every week, a big one every month. Slide to see where you'd be.</div><input type="range" id="gr" min="0" max="16" step="1" value="0" aria-label="Weeks with Clairson"><div id="grl" style="font-weight:700;margin-top:4px"></div><button class="btn ghost" id="grx" type="button">Close</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -209,7 +209,7 @@ const hemi=new THREE.HemisphereLight('#cfe0ff','#5a5040',.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:300});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
 
 // The Studio is the front page (Isreal, 12 Dec 2026, 09:12: "Let's go for the studio... change it to the studio"). ?street shows the old high street.
-const STUDIO=!new URLSearchParams(location.search).has('street');
+const STUDIO=!new URLSearchParams(location.search).has('street');if(STUDIO){ctl.dampingFactor=.05;ctl.rotateSpeed=.55;ctl.zoomSpeed=.7}
 // ---------- the high street (after the home page street) ----------
 const LEN=150,HALF=8,BX=STUDIO?8:HALF-1,BZ=STUDIO?10.8:LEN/2-3;
 const paveT=tex(512,512,(x,w,h)=>{x.fillStyle='#b8b2a6';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=0;k<5;k++){const o=r%2?64:0,v=200+Math.floor(hash(r,k)*26-13);x.fillStyle=`rgb(${v},${v-6},${v-14})`;x.fillRect(k*128+o-64+2,r*64+2,124,60)}
@@ -365,6 +365,49 @@ function paintWork(P){const x=P.x,W=P.W,H=P.H,L=results.filter(r=>!r.loading&&!r
     P.hits.push([cx/W,cy/H,(cx+cw)/W,(cy+ch)/H,()=>openPanel(j)])});
   P.t.needsUpdate=true}
 function lastJob(f){return results.find(r=>!r.loading&&!r.error&&r.data&&f(r))}
+// Laura Studio's wall of what the crew can do next (Isreal, 12 Dec 2026, 09:57: "Laura Pro, the wall is the job they have done.
+// Laura Studio is the job they can do"). Picked from what this business hasn't had lately. Studio members (and the owner pass) start
+// a job with one tap; everyone else sees it as a preview of Laura Studio.
+const isStudio=()=>!!(store.get('pass')||store.get('plan')==='studio');
+function nextJobs(){const done=k=>results.some(r=>!r.error&&(r.kind===k||r.tool===k)&&Date.now()-(r.id||0)<6*864e5);
+  const C=[['rivals','scout','Find who you\'re up against'],['content','videos','3 new videos for this week'],['trends','trendcards','What\'s trending you can use'],['laura','deals','Fresh deals for you'],['reviews','visible','Are you showing up on Google?'],['ads','ads','Plan your next ad'],['content','posts','5 posts, ready to go'],['ads','offer','Offer ideas that bring people in']];
+  const L=C.filter(c=>!done(c[1]));return (L.length>=4?L:C).slice(0,4)}
+function studioPitch(){card(`<h2>Laura Studio</h2><p style="margin:6px 0 10px">Built for all-day use. Your crew lines up the next jobs on this wall, and you start any of them with one tap.</p><div style="font-size:14px;line-height:1.6">✓ About 15 research jobs a day<br>✓ Your Monday is ready: plan, competitor check and deals waiting<br>✓ Up to 3 businesses, deeper research, your jobs first</div><p style="margin:12px 0 4px"><b>£149 a month.</b> Payments open soon.</p><div class="opts"><a class="btn" href="/contact/?need=Laura%20Studio" target="_blank" rel="noopener">Join the list</a></div>`)}
+// Studio's "today" wall (Isreal, 12 Dec 2026, 09:58: "rather than making them go search 3 videos, the 3 video ideas are already there...
+// I don't like this idea, I can just switch it right there"). Studio: today's 3 videos are made for you each morning, and each one swaps on the wall.
+// Every tool, not only videos (Isreal, 12 Dec 2026, 09:58: "not only just for the videos, every tool we have... make it very interactive").
+// One tab per crew member; each shows what they made today, ready to open, and videos swap one by one right on the wall.
+const TODAY_TABS=[['content','videos','Videos'],['rivals','scout','Rivals'],['trends','trendcards','Trends'],['laura','deals','Deals'],['ads','ads','Ads']];
+function todayJob(kind){const d0=new Date().toDateString();return results.find(r=>!r.loading&&!r.error&&(r.kind===kind||r.tool===kind)&&r.data&&new Date(r.id||0).toDateString()===d0)}
+function todayVids(){const r=todayJob('videos');return r&&(r.data.videos||[]).length?r:null}
+function itemsOf(r){if(!r||!r.data)return[];if(r.kind==='videos'||r.tool==='videos')return(r.data.videos||[]).map(v=>({t:v.title,s:v.best_time||'Post today'}));
+  const arr=Object.values(r.data).find(v=>Array.isArray(v)&&v.length&&typeof v[0]==='object')||[];
+  return arr.map(o=>({t:o.title||o.name||o.headline||o.trend||o.hook||o.idea||o.text||'',s:o.deadline||o.where||o.why||o.platform||o.format||''})).filter(o=>o.t)}
+function studioMorning(){if(!isStudio()||!biz)return;const d0=new Date().toDateString();if(store.get('autorun')===d0)return;store.set('autorun',d0);
+  TODAY_TABS.forEach((t,k)=>{if(t[1]==='deals'&&todayJob('deals'))return;setTimeout(()=>{try{if(!todayJob(t[1])&&!busy[t[0]])run(t[0],t[1])}catch(e){}},2500+k*25000)})}
+function paintNext(P){const x=P.x,W=P.W,H=P.H,open=isStudio();P.tab=P.tab||0;const T=TODAY_TABS[P.tab],j=todayJob(T[1]),V=itemsOf(j).slice(0,3),isVid=T[1]==='videos';P.hits=[];P.sw=P.sw||[];
+  const cc=T[0]==='laura'?{col:'#FFD43B',n:'Laura'}:byId[T[0]]||{col:'#fff',n:''},col=cc.col;
+  panelBg(x,W,H,'#FFD43B');x.textAlign='left';x.textBaseline='alphabetic';eyebrow(x,'Today',40,58,'#FFD43B');
+  x.font='700 15px Inter,system-ui,sans-serif';const tag='LAURA STUDIO',tw=x.measureText(tag).width+28;x.fillStyle='rgba(255,212,59,.16)';rr(x,W-40-tw,34,tw,32,16);x.fill();x.fillStyle='#FFD43B';x.fillText(tag,W-40-tw+14,56);
+  // tabs
+  let tx=40;TODAY_TABS.forEach((t,k)=>{const on=k===P.tab,tc=t[0]==='laura'?'#FFD43B':(byId[t[0]]||{col:'#fff'}).col,ready=!!todayJob(t[1]);x.font='600 17px Inter,system-ui,sans-serif';const w=x.measureText(t[2]).width+(ready?52:36);
+    x.fillStyle=on?tc+'33':'rgba(255,255,255,.05)';rr(x,tx,76,w,40,20);x.fill();x.strokeStyle=on?tc:'rgba(255,255,255,.14)';x.lineWidth=2;rr(x,tx,76,w,40,20);x.stroke();x.fillStyle=on?'#fff':SOFT;x.fillText(t[2],tx+18,102);
+    if(ready){x.fillStyle=tc;x.beginPath();x.arc(tx+w-18,96,5,0,7);x.fill()}const a=tx;P.hits.push([a/W,70/H,(a+w)/W,122/H,()=>{P.tab=k;paintNext(P)}]);tx+=w+10});
+  x.fillStyle=INK;x.font='500 30px '+SERIF;x.fillText(clip1(x,V.length?(isVid?'Your 3 videos for today':cc.n+' has this ready for you'):(busy[T[0]]?cc.n+' is on it now…':'Ready every morning with Laura Studio'),W-80),40,162);
+  const top=184,foot=80,rh=(H-top-foot)/3;
+  if(!V.length){x.fillStyle=SOFT;x.font='500 23px Inter,system-ui,sans-serif';const msg=busy[T[0]]?'Watch their screen light up. It lands here when it\'s done.':open?'Tap and '+cc.n+' makes it now, built on real, live information.':'With Laura Studio, every crew member\'s work for today is already here when you arrive. Open it, or swap anything you don\'t like.';
+    lines(x,msg,40,top+40,W-80,32,4);P.hits.push([0,top/H,1,(H-foot)/H,()=>open?(busy[T[0]]||run(T[0],T[1])):studioPitch()])}
+  V.forEach((v,i)=>{const y=top+i*rh,sw=isVid&&P.sw[i]&&P.sw[i].disabled;if(i){x.fillStyle='rgba(255,255,255,.08)';x.fillRect(40,y,W-80,2)}
+    x.fillStyle=col+'26';x.beginPath();x.arc(64,y+rh/2,19,0,7);x.fill();x.fillStyle=col;x.font='700 19px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText(String(i+1),64,y+rh/2+7);x.textAlign='left';
+    const tr=isVid?W-370:W-250;x.fillStyle=INK;x.font='500 24px '+SERIF;x.fillText(clip1(x,sw?'Finding a new idea…':v.t,tr-100),98,y+rh/2-2);x.fillStyle=SOFT;x.font='600 14px Inter,system-ui,sans-serif';x.fillText(clip1(x,String(v.s||'').toUpperCase(),tr-100),98,y+rh/2+22);
+    const ob=W-152;x.textAlign='center';x.font='700 16px Inter,system-ui,sans-serif';
+    if(isVid){const sb=ob-108;x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;rr(x,sb,y+rh/2-19,96,38,19);x.stroke();x.fillStyle='#fff';x.fillText('SWAP',sb+48,y+rh/2+6);
+      P.hits.push([sb/W,y/H,(sb+100)/W,(y+rh)/H,()=>{if(!open)return studioPitch();P.sw[i]=P.sw[i]&&P.sw[i].disabled?P.sw[i]:{disabled:false,textContent:''};vidSwap(j.data,i,P.sw[i]);paintNext(P);const w=setInterval(()=>{if(!P.sw[i].disabled){clearInterval(w);paintNext(P)}},800)}])}
+    x.fillStyle=col;rr(x,ob,y+rh/2-19,112,38,19);x.fill();x.fillStyle='#fff';x.fillText('OPEN ›',ob+56,y+rh/2+6);x.textAlign='left';
+    const go=()=>{if(STU.seated)studioStand();if(isVid)VI.cur=i;openPanel(j)};P.hits.push([0,y/H,(isVid?ob-112:ob)/W,(y+rh)/H,go]);P.hits.push([ob/W,y/H,1,(y+rh)/H,go])});
+  // redo / more for this tool
+  const fy=H-foot+18;x.font='600 17px Inter,system-ui,sans-serif';const lbl=V.length?(isVid?'3 MORE VIDEOS':'MAKE A FRESH ONE'):'';if(lbl){const w=x.measureText(lbl).width+40;x.strokeStyle=col+'aa';x.lineWidth=2;rr(x,40,fy,w,40,20);x.stroke();x.fillStyle=col;x.fillText(lbl,60,fy+26);P.hits.push([40/W,(fy-6)/H,(40+w)/W,1,()=>open?run(T[0],T[1]):studioPitch()])}
+  P.t.needsUpdate=true}
 function paintFound(P){const x=P.x,W=P.W,H=P.H,j=lastJob(r=>r.crew==='reviews'&&r.data.score!=null),sc=j?Math.max(0,Math.min(100,+j.data.score||0)):null;P.hits=[[0,0,1,1,()=>j?openPanel(j):run('reviews','visible')]];
   panelBg(x,W,H,'#3bd88a');x.textAlign='left';eyebrow(x,'Found score',36,60,'#3bd88a');icn(x,'pin',W-52,48,28,'#3bb273');
   const cx=W/2,cy=H*.47,r=128;x.lineWidth=14;x.lineCap='round';x.strokeStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();if(sc!=null){x.save();x.shadowColor='#3bd88a';x.shadowBlur=16;x.strokeStyle=sc>=70?'#3bd88a':sc>=40?'#ffd43b':'#ff8a5b';x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*sc/100);x.stroke();x.restore()}
@@ -516,7 +559,7 @@ function dress(p){if(p.model)return;if(p.isLaura&&window.makeLaura){const L=make
 function play(p,n,once){if(p&&p.face&&(n==='Yes'||n==='Wave'||n==='ThumbsUp'||n==='Jump'))feel(p,'happy',1800);if(PRO_LOOK&&p&&!p.isLaura&&p!==me&&(n==='Jump'||n==='Dance'||n==='WalkJump'))n='Yes';if(p&&p.char){if(p.cur===n&&!once)return;p.char.set(n,once);p.cur=n;return}if(!p||!p.acts||!p.acts[n])return;if(p.cur===n&&!once)return;const a=p.acts[n];a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat);a.fadeIn(.25).play();if(p.curA&&p.curA!==a)p.curA.fadeOut(.25);p.cur=n;p.curA=a;if(once)setTimeout(()=>{if(p.cur===n)play(p,'Idle')},1800)}
 // the crew stand in front of the owner's shop, facing the street
 CREW.forEach((c,i)=>{const m=(CREW.length-1)/2,z=-7-(m-2)*3.5+i*3.5,x=4.4-Math.abs(i-m)*.45;c.p=bot(c.col,x,z,-Math.PI/2+(i-m)*.12);c.p.hit.userData.crew=c.id});
-const laura=bot('#1c1c22',-4.5,9,Math.PI*.8,{h:2.9,trim:'#f4f1ea'});laura.isLaura=1;dress(laura);byId.laura={id:'laura',n:'Laura',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything'],['deals','🎯 Deals I found for you']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=3.55;laura.g.add(halo);
+const laura=bot('#1c1c22',-4.5,9,Math.PI*.8,{h:2.9,trim:'#f4f1ea'});laura.isLaura=1;dress(laura);byId.laura={id:'laura',n:'Laura',col:'#FFD43B',w:'',jobs:[['ask','Ask me anything'],['deals','🎯 Deals I found for you']],p:laura};laura.hit.userData.laura=1;const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.06,8,32),glow('#FFD43B'));halo.rotation.x=Math.PI/2;halo.position.y=3.55;laura.g.add(halo);if(STUDIO)halo.visible=false;
 // Laura looks different from the crew (Isreal, 11 Dec 2026: "mini female Laura... the life of the party, always moving"):
 // smaller, a ponytail and bow, a skirt and a headset, and she wanders the street, dances and waves at people.
 function lauraLook(){if(!laura.model||laura.look)return;laura.look=1;const m=laura.model,head=m.getObjectByName('Head'),hips=m.getObjectByName('Hips');if(!head)return;
@@ -533,7 +576,7 @@ const lauraT={t:3,tgt:null};
 function lauraLife(dt){if(!laura.model)return;if(laura.char)laura.char.update(dt);else lauraLook();if(laura._photo)return;if(bubAt===laura||($('#panel')&&$('#panel').classList.contains('open'))){return}
   const g=laura.g,L=lauraT;if(L.tgt){const dx=L.tgt.x-g.position.x,dz=L.tgt.z-g.position.z,D=Math.hypot(dx,dz);if(D<.3){L.tgt=null;L.t=3+Math.random()*4;play(laura,['Dance','Wave','ThumbsUp','Jump','Yes','Dance'][Math.floor(Math.random()*6)],true)}else{const sp=Math.min(3.2,D);g.position.x+=dx/D*sp*dt;g.position.z+=dz/D*sp*dt;g.rotation.y=turnTo(g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-8*dt));play(laura,'Walking')}return}
   if(laura.char)g.rotation.y=turnTo(g.rotation.y,Math.atan2(me.g.position.x-g.position.x,me.g.position.z-g.position.z),1-Math.exp(-3*dt));
-  L.t-=dt;if(L.t<=0){const near=Math.random()<.35?me.g.position:Math.random()<.5&&CREW.length?CREW[Math.floor(Math.random()*CREW.length)].p.g.position:{x:0,z:me.g.position.z+(Math.random()-.5)*30};L.tgt={x:Math.max(-BX,Math.min(BX,near.x+(Math.random()-.5)*4-(near===me.g.position?0:1.5))),z:Math.max(-BZ,Math.min(STUDIO?7.2:BZ,near.z+(Math.random()-.5)*5))}}}
+  L.t-=dt;if(L.t<=0){const near=STUDIO?(Math.random()<.5?{x:-2.2,z:1.5}:(()=>{const S=SPOTS[Math.floor(Math.random()*SPOTS.length)];return{x:S[0],z:S[1]}})()):Math.random()<.35?me.g.position:Math.random()<.5&&CREW.length?CREW[Math.floor(Math.random()*CREW.length)].p.g.position:{x:0,z:me.g.position.z+(Math.random()-.5)*30};L.tgt={x:Math.max(-BX,Math.min(BX,near.x+(Math.random()-.5)*4-(near===me.g.position?0:1.5))),z:Math.max(-BZ,Math.min(STUDIO?7.2:BZ,near.z+(Math.random()-.5)*5))}}}
 let view='third';
 const me=bot('#f4f4f8',0,24,Math.PI,{noPick:true,trim:'#1f3554'});me.hit.userData.me=1;picks.push(me.hit);
 // neighbours out shopping, so the street feels alive (no rings: they are not part of your crew)
@@ -541,7 +584,7 @@ const walkers=[];['#9cc2c4','#d9a62e','#c94fd8','#e8384f'].forEach((c,i)=>{const
 new THREE.GLTFLoader().load('/world/assets/RobotExpressive.glb',g=>{gl=g;people.forEach(dress);drawShots()});
 
 // ---------- talking ----------
-const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html;bub.hidden=false;bub._h=0}// Tap the same crew button again to close its box and get back to the street (Isreal, 11 Dec 2026, 11:11)
+const bub=$('#bub');let bubAt=null;function say(p,html){bubAt=p;bub.innerHTML=html+(STUDIO?'<span class="bhint">Tap anywhere in the studio to close</span>':'');bub.hidden=false;bub._h=0}// Tap the same crew button again to close its box and get back to the street (Isreal, 11 Dec 2026, 11:11)
 function dockClose(b){const P=$('#panel'),open=P&&P.classList.contains('open');if(!b.classList.contains('on')||(!open&&bub.hidden))return false;if(open)$('#px').click();hush();b.classList.remove('on');return true}
 function hush(){bub.hidden=true;bubAt=null}
 const opts=arr=>'<div class="opts">'+arr.map(([k,l])=>`<button type="button" data-k="${esc(k)}">${esc(l)}</button>`).join('')+'</div>';
@@ -1226,13 +1269,13 @@ const keys={};addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.a
 const _f=new THREE.Vector3(),_r=new THREE.Vector3(),_d=new THREE.Vector3();let spd=0,face=Math.PI;
 const turnTo=(cur,want,k)=>{let d=((want-cur+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return cur+d*k};
 function stepMe(dt){let dirX=0,dirZ=0,want=0,run2=false,D=1e9;
-  if(keys.w||keys.s||keys.a||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright){cam.getWorldDirection(_f);_f.y=0;_f.normalize();_r.set(-_f.z,0,_f.x);_d.set(0,0,0);if(keys.w||keys.arrowup)_d.add(_f);if(keys.s||keys.arrowdown)_d.sub(_f);if(keys.d||keys.arrowright)_d.add(_r);if(keys.a||keys.arrowleft)_d.sub(_r);run2=!!keys.shift;if(_d.lengthSq()){_d.normalize();dirX=_d.x;dirZ=_d.z;want=run2?11:6}}
-  else if(target){const dx=target.x-me.g.position.x,dz=target.z-me.g.position.z;D=Math.hypot(dx,dz);run2=D>5;if(D<.2){target=null;mk.visible=false;if(arrive){const f=arrive;arrive=null;f()}}else{dirX=dx/D;dirZ=dz/D;want=Math.min(run2?15:8,3+D*3.5)}}
+  if(keys.w||keys.s||keys.a||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright){cam.getWorldDirection(_f);_f.y=0;_f.normalize();_r.set(-_f.z,0,_f.x);_d.set(0,0,0);if(keys.w||keys.arrowup)_d.add(_f);if(keys.s||keys.arrowdown)_d.sub(_f);if(keys.d||keys.arrowright)_d.add(_r);if(keys.a||keys.arrowleft)_d.sub(_r);run2=!!keys.shift;if(_d.lengthSq()){_d.normalize();dirX=_d.x;dirZ=_d.z;want=STUDIO?(run2?5:3.2):run2?11:6}}
+  else if(target){const dx=target.x-me.g.position.x,dz=target.z-me.g.position.z;D=Math.hypot(dx,dz);run2=D>5;if(D<.2){target=null;mk.visible=false;if(arrive){const f=arrive;arrive=null;f()}}else{dirX=dx/D;dirZ=dz/D;want=STUDIO?Math.min(run2?4.6:3.4,1.6+D*1.6):Math.min(run2?15:8,3+D*3.5)}}
   // ease the speed up and down so starts and stops feel like a person, not a switch
-  spd+=(want-spd)*(1-Math.exp(-(want>spd?9:14)*dt));if(spd<.05)spd=0;
+  spd+=(want-spd)*(1-Math.exp(-(STUDIO?(want>spd?4:6):(want>spd?9:14))*dt));if(spd<.05)spd=0;
   if(want>0&&spd>0){const ox=me.g.position.x,oz=me.g.position.z,st=Math.min(spd*dt,D);me.g.position.x=Math.max(-BX-.3,Math.min(BX+.3,ox+dirX*st));me.g.position.z=Math.max(-BZ-.3,Math.min(BZ+.3,oz+dirZ*st));
     face=Math.atan2(dirX,dirZ);me.g.rotation.y=turnTo(me.g.rotation.y,face,1-Math.exp(-14*dt));if(view==='first')yaw=me.g.rotation.y;
-    play(me,spd>8?'Running':'Walking');if(view!=='first'){const mx=me.g.position.x-ox,mz=me.g.position.z-oz;ctl.target.x+=mx;ctl.target.z+=mz;cam.position.x+=mx;cam.position.z+=mz}}
+    play(me,spd>8?'Running':'Walking');if(STUDIO&&me.acts){const a=me.acts[spd>8?'Running':'Walking'];if(a)a.timeScale=Math.max(.45,Math.min(1.1,spd/4.2))}if(view!=='first'){const mx=me.g.position.x-ox,mz=me.g.position.z-oz;ctl.target.x+=mx;ctl.target.z+=mz;cam.position.x+=mx;cam.position.z+=mz}}
   else{spd=0;play(me,'Idle')}}
 
 // ---------- music: made live in the browser, a different mood each visit ----------
@@ -1422,19 +1465,21 @@ function buildStudio(){const W=20,D=26,HT=6.6,g=new THREE.Group();scene.add(g);S
   P.found=rmPanel(2.6,3,520,600);P.found.m.position.set(-W/2+.17,2.8,3.4);P.found.m.rotation.y=Math.PI/2;
   P.deals=rmPanel(2.6,3,520,600);P.deals.m.position.set(-W/2+.17,2.8,6.6);P.deals.m.rotation.y=Math.PI/2;
   P.cal=rmPanel(2.6,1.4,700,380);P.cal.m.position.set(-W/2+.17,2.6,9.8);P.cal.m.rotation.y=Math.PI/2;
+  P.next=rmPanel(4.6,3.1,900,606);P.next.m.position.set(-7.2,3.1,-D/2+.2);P.next.m.rotation.y=0;
   Object.values(P).forEach(q=>{g.add(q.m);q.m.userData.sp=q;q.m.userData.dyn=1;picks.push(q.m);q.m.material.transparent=true;q.m.material.depthWrite=false;q.k=0;q.base=q.m.position.clone();q.m.renderOrder=2});
   {const n=260,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=-8+Math.random()*16.5;pos[i*3+1]=.4+Math.random()*5.2;pos[i*3+2]=-12+Math.random()*24}const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));STU.dust=new THREE.Points(gm,new THREE.PointsMaterial({color:'#fff6e0',size:.045,transparent:true,opacity:.5,depthWrite:false}));STU.dust.userData.dyn=1;g.add(STU.dust)}
-  paintStudio();
+  paintStudio();/* Studio's morning run waits until Laura Studio opens (Isreal, 12 Dec 2026, 09:59: 'studio coming soon') */
   // sun through the window, daylight on the London clock
   Object.values(PRESETS).forEach(p=>p.sun[2]=[38,16,-6]);window.__studioWx=studioWx;studioWx();
   // you come in through the door, the crew and Laura are at work
-  me.g.position.set(-.6,0,4.2);me.g.rotation.y=Math.PI*1.15;people.forEach(q=>{if(q.ring)q.ring.visible=false});try{setView('third')}catch(e){}const port=innerWidth<innerHeight;if(port){cam.fov=70;cam.updateProjectionMatrix();ctl.maxDistance=22}cam.position.set(port?-9:-7.6,port?7.2:4.8,12.5);ctl.target.set(port?1.4:2.4,port?.6:1.4,port?-2.6:-1);cam.lookAt(ctl.target);ctl.update();
+  me.g.position.set(.2,0,2.4);me.g.rotation.y=Math.PI*1.15;people.forEach(q=>{if(q.ring)q.ring.visible=false});try{setView('third')}catch(e){}const port=innerWidth<innerHeight;if(port){cam.fov=70;cam.updateProjectionMatrix();ctl.maxDistance=22}cam.position.set(port?-9:-7.6,port?7.2:4.8,12.5);ctl.target.set(port?1.4:2.4,port?.6:1.4,port?-2.6:-1);cam.lookAt(ctl.target);ctl.update();
   // calm UI words
   document.title='Laura Pro: your AI marketing studio · Clairson';document.body.classList.add('studio');
   // how to get around (Isreal, 12 Dec 2026: "let them know that they can tap around... that's the way to move around")
+  const lk=document.createElement('div');lk.id='lookbar';lk.innerHTML='<button type="button" aria-label="Look left" data-turn="1">‹</button><span>Look</span><button type="button" aria-label="Look right" data-turn="-1">›</button>';lk.addEventListener('click',e=>{const b=e.target.closest('[data-turn]');if(b)STU.turn=(STU.turn||0)+(+b.dataset.turn)*Math.PI/5});document.body.appendChild(lk);
   const ov=document.createElement('button');ov.id='wholeview';ov.type='button';ov.className='chip';ov.textContent='Whole studio';ov.onclick=()=>{if(STU.seated)studioStand();if(view==='first')setView('third');const port=innerWidth<innerHeight;cam.position.set(port?-9:-7.6,port?6:4.8,12.3);ctl.target.set(port?1.4:2.4,port?.9:1.4,port?-2.6:-1);ctl.update()};document.body.appendChild(ov);
   if(!store.get('coach')){const c=document.createElement('div');c.id='coach';c.innerHTML='<b>Tap the floor</b> to walk · <b>drag</b> to look around · <b>pinch</b> to zoom · <b>tap</b> anyone to talk';document.body.appendChild(c);const off=()=>{c.classList.add('off');store.set('coach',1);setTimeout(()=>c.remove(),600)};setTimeout(off,9000);R.domElement.addEventListener('pointerdown',()=>setTimeout(off,1500),{once:true})}}
-function paintStudio(){const P=STU.P;if(!P.work)return;try{paintWork(P.work);paintFound(P.found);paintDeals(P.deals);paintCal(P.cal)}catch(e){}Object.values(P).forEach(q=>q.t.needsUpdate=true)}
+function paintStudio(){const P=STU.P;if(!P.work)return;try{paintWork(P.work);paintFound(P.found);paintDeals(P.deals);paintCal(P.cal);if(P.next)paintNext(P.next)}catch(e){}Object.values(P).forEach(q=>q.t.needsUpdate=true)}
 function studioWx(){const H=+new Date().toLocaleString('en-GB',{hour:'numeric',hour12:false,timeZone:'Europe/London'}),night=H<7||H>=19;
   const S=night?['#0e1530','#2a3260','#c9a06a',.35,'#ffcf96']:H<10?['#9fc3ea','#f6dcc0','#fff2df',1.1,'#fff1dc']:H<16?['#8fb8ea','#d8e7f6','#ffffff',1.25,'#fffaf0']:['#5a6fb0','#f3a978','#ffd9a8',1.0,'#ffc890'];
   const x=STU.skyC.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,S[0]);gr.addColorStop(.6,S[1]);gr.addColorStop(1,S[2]);x.fillStyle=gr;x.fillRect(0,0,64,256);STU.skyT.needsUpdate=true;STU.city.material.color.set(night?'#1a1f3a':'#9aa3b5');
@@ -1449,25 +1494,26 @@ function drawScreen(d,c,busyK,t){const x=d.x,W=256,H=150,on=busyK>0;const gr=x.c
 // The crew move about the studio (Isreal, 12 Dec 2026, 09:27: "let the AI walk around the studio... they should have a bit of freedom").
 // Free: wander to the window light, Laura's table, the wall of work, the lounge, a colleague's desk; chat, nod, come back.
 // Working: straight back to their desk, turned to their screen.
-const SPOTS=[[-1.2,2.4],[-3.6,2.4],[-1.6,-2.8],[-3.8,-2.8],[-8.2,3.4],[-8.2,6.2],[-7.8,-1.5],[-4.4,-6.2],[-6.8,-6.4],[1.4,-10.8],[-2.5,-10.8],[0.8,5.2],[0.5,-6],[-7.6,-9.6]];
+const SPOTS=[[-1.6,-2.8],[-3.8,-2.8],[-8.2,-1.5],[-7.8,1.2],[-4.4,-6.2],[-6.8,-6.4],[1.4,-10.8],[-2.5,-10.8],[0.5,-6],[-7.6,-9.6],[1.2,-1.6]];
 function crewLife(dt){CREW.forEach((c,i)=>{const p=c.p;if(!p||!p.g)return;const g=p.g,w=p.wd||(p.wd={home:{x:g.position.x,z:g.position.z,ry:g.rotation.y},t:4+i*2.2+Math.random()*6,tgt:null,away:false});
     const b=!!busy[c.id],held=bubAt===p||($('#panel')&&$('#panel').classList.contains('open')&&b);
     if(b&&w.away){w.tgt={x:w.home.x,z:w.home.z};w.away=false}
     if(w.tgt&&!held){const dx=w.tgt.x-g.position.x,dz=w.tgt.z-g.position.z,D=Math.hypot(dx,dz);
       if(D<.25){w.tgt=null;if(w.away){w.t=5+Math.random()*7;play(p,['Yes','ThumbsUp','Wave','Idle'][Math.floor(Math.random()*4)],true)}else{w.t=b?2:8+Math.random()*10;play(p,'Idle')}}
-      else{const sp=Math.min(1.7,D*1.5);g.position.x+=dx/D*sp*dt;g.position.z+=dz/D*sp*dt;g.rotation.y=turnTo(g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-7*dt));play(p,'Walking')}return}
+      else{const sp=Math.min(1.7,D*1.5);g.position.x+=dx/D*sp*dt;g.position.z+=dz/D*sp*dt;g.rotation.y=turnTo(g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-7*dt));play(p,'Walking');if(p.acts&&p.acts.Walking)p.acts.Walking.timeScale=.55}return}
     if(!w.away){g.rotation.y=turnTo(g.rotation.y,b?Math.PI/2:w.home.ry,1-Math.exp(-4*dt));if(b){play(p,'Idle');return}}
     if(held)return;w.t-=dt;if(w.t>0){if(w.away&&w.face!=null)g.rotation.y=turnTo(g.rotation.y,w.face,1-Math.exp(-3*dt));return}
     if(w.away){w.tgt={x:w.home.x,z:w.home.z};w.away=false;return}
     const taken=CREW.map(q=>q.p&&q.p.wd&&q.p.wd.spot);let k=Math.floor(Math.random()*SPOTS.length);for(let n=0;n<6&&taken.includes(k);n++)k=Math.floor(Math.random()*SPOTS.length);
     if(Math.random()<.25){const o=CREW[(i+1+Math.floor(Math.random()*(CREW.length-1)))%CREW.length];if(o&&o.p&&o.p.wd&&!o.p.wd.away){w.tgt={x:o.p.wd.home.x-1.3,z:o.p.wd.home.z+.6};w.face=Math.PI/2;w.away=true;w.spot=-1;return}}
     const S=SPOTS[k];w.spot=k;w.tgt={x:S[0]+(Math.random()-.5)*.6,z:S[1]+(Math.random()-.5)*.6};w.away=true;w.face=S[0]<-7.5?-Math.PI/2:S[1]<-9?Math.PI:Math.atan2(-2.4-S[0],-.6-S[1])})}
-function studioTick(dt,t){crewLife(dt);people.forEach(q=>{if(q.plate&&q!==me){q.plate.visible=q.g.position.distanceTo(cam.position)>5.5}});Object.values(STU.P).forEach(q=>{if(!q.base)return;const d=Math.hypot(me.g.position.x-q.base.x,me.g.position.z-q.base.z),want=STU.seated||d<6.5?1:.35;q.k+=(want-q.k)*Math.min(1,dt*3);q.m.material.opacity=.3+.7*q.k;q.m.position.x=q.base.x+.25*q.k+Math.sin(t*1.3+q.base.z)*.02*q.k;q.m.position.y=q.base.y+Math.sin(t*1.1+q.base.z)*.03*q.k;const sc=.94+.06*q.k;q.m.scale.set(sc,sc,1)});if(me.ring&&me.ring.visible)me.ring.visible=false;if(STU.dust){const a=STU.dust.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+dt*.06*(1+(i%5)*.3),x=a.getX(i)-dt*.12;if(y>5.6)y=.4;if(x<-9)x=8.5;a.setXY(i,x,y)}a.needsUpdate=true;STU.dust.material.opacity=STU.night?.12:.5}CREW.forEach(c=>{const d=STU.desks[c.id];if(!d)return;const b=!!busy[c.id];
+function studioTick(dt,t){crewLife(dt);if(STU.turn){const a=STU.turn*Math.min(1,dt*4);STU.turn-=a;if(Math.abs(STU.turn)<.002)STU.turn=0;const o=cam.position.clone().sub(ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),a);cam.position.copy(ctl.target).add(o)}people.forEach(q=>{if(q.plate&&q!==me){q.plate.visible=q.g.position.distanceTo(cam.position)>5.5}});Object.values(STU.P).forEach(q=>{if(!q.base)return;const d=Math.hypot(me.g.position.x-q.base.x,me.g.position.z-q.base.z),want=STU.seated||d<6.5?1:.35;q.k+=(want-q.k)*Math.min(1,dt*3);q.m.material.opacity=.3+.7*q.k;if(q.m.rotation.y===0)q.m.position.z=q.base.z+.25*q.k;else q.m.position.x=q.base.x+.25*q.k+Math.sin(t*1.3+q.base.z)*.02*q.k;q.m.position.y=q.base.y+Math.sin(t*1.1+q.base.z)*.03*q.k;const sc=.94+.06*q.k;q.m.scale.set(sc,sc,1)});if(me.ring&&me.ring.visible)me.ring.visible=false;if(STU.dust){const a=STU.dust.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+dt*.06*(1+(i%5)*.3),x=a.getX(i)-dt*.12;if(y>5.6)y=.4;if(x<-9)x=8.5;a.setXY(i,x,y)}a.needsUpdate=true;STU.dust.material.opacity=STU.night?.12:.5}CREW.forEach(c=>{const d=STU.desks[c.id];if(!d)return;const b=!!busy[c.id];
     if(STU.was[c.id]&&!b){d.flash=1;setTimeout(paintStudio,300)}STU.was[c.id]=b;
     d.k+=((b?1:0)-d.k)*Math.min(1,dt*3);d.pool.material.opacity=d.k*(.42+Math.sin(t*3)*.12)+(d.flash||0)*.5;d.pool.scale.setScalar(1+d.k*.15+Math.sin(t*2)*.04*d.k+(d.flash||0)*.5);if(d.beam){d.beam.material.opacity=d.k*(.28+Math.sin(t*2.4)*.08)+(d.flash||0)*.4;d.beam.lookAt(cam.position.x,d.beam.position.y,cam.position.z)}
     if(d.flash>0)d.flash=Math.max(0,d.flash-dt*.8);
     if(b||d.flash>0||d._last!==b){if(!d._nt||t>d._nt){drawScreen(d,c,d.k,t);d._nt=t+.12}d._last=b}});
-  if(!STU.seated&&!$('#panel').classList.contains('open')&&(t%4)<dt*1.5)paintStudio();
+  // repaint the wall only when something changed, not every few seconds (Isreal, 12 Dec 2026, 10:01: "it's not smooth")
+  if((t%1.5)<dt*1.5){const k=results.map(r=>r.id+(r.loading?'l':'')+(r.error?'e':'')).join(',')+'|'+Object.keys(busy).join(',')+'|'+new Date().getDate();if(k!==STU.pk){STU.pk=k;paintStudio()}}
   if(STU.seated&&STU.tw&&!STU.free){const w=STU.tw;if(w.k<1){w.k=Math.min(1,w.k+dt*1.4);const e=1-Math.pow(1-w.k,3);cam.position.lerpVectors(w.fp,w.tp,e);ctl.target.lerpVectors(w.ft,w.tt,e);cam.lookAt(ctl.target)}
     // sitting is not a fixed frame (Isreal, 12 Dec 2026, 09:48): drag to look along the wall, pinch or scroll to zoom in on any panel
     else{STU.free=true;Object.assign(ctl,{enabled:true,minDistance:2,maxDistance:8.2,minAzimuthAngle:Math.PI/2-1.05,maxAzimuthAngle:Math.PI/2+1.05,minPolarAngle:.95,maxPolarAngle:1.95,enablePan:true,screenSpacePanning:true})}}
@@ -1520,7 +1566,7 @@ let lampT=0,skipN=0;const panelEl=$('#panel');
   if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max((bub._h||(bub._h=bub.offsetHeight))+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}
   requestAnimationFrame(loop)})();
 // first visit: Laura greets you; returning: your crew is ready
-bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura · your marketing assistant <span style="font-size:10px;background:#FFD43B33;color:#FFD43B;border-radius:6px;padding:1px 5px;vertical-align:middle">AI</span></b>Welcome back, ${esc(biz.name)} (${esc(biz.trade)}, ${esc(biz.town)}). Ready for you today: <b>${esc(todayPick()[2])}</b>.${!biz.dealsAt||Date.now()-biz.dealsAt>6*864e5?' And it\'s time for this week\'s 🎯 deal hunt.':''}${gapNote()}<div class="opts"><button type="button" id="tdy">Do it now</button>${!biz.dealsAt||Date.now()-biz.dealsAt>6*864e5?'<button type="button" id="tdl">🎯 See my deals</button>':''}<button type="button" id="nb">Not you? Start again</button></div>`);$('#tdy').onclick=()=>{const p=todayPick();run(p[0],p[1])};if($('#tdl'))$('#tdl').onclick=()=>$('#dealc').click();gapWire();$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
+bizChip();setTimeout(()=>{if(biz){paintSign(biz.name,Math.floor(shopWeeks/4)>=3);say(laura,`<b style="color:#FFD43B">Laura · your marketing assistant <span style="font-size:10px;background:#FFD43B33;color:#FFD43B;border-radius:6px;padding:1px 5px;vertical-align:middle">AI</span></b>Welcome back, ${esc(String(biz.name).replace(/\s*\(.*\)\s*$/,''))}. Ready for you today: <b>${esc(todayPick()[2])}</b>.${!biz.dealsAt||Date.now()-biz.dealsAt>6*864e5?' And it\'s time for this week\'s 🎯 deal hunt.':''}${gapNote()}<div class="opts"><button type="button" id="tdy">Do it now</button>${!biz.dealsAt||Date.now()-biz.dealsAt>6*864e5?'<button type="button" id="tdl">🎯 See my deals</button>':''}<button type="button" id="nb">Not you? Start again</button></div>`);$('#tdy').onclick=()=>{const p=todayPick();run(p[0],p[1])};if($('#tdl'))$('#tdl').onclick=()=>$('#dealc').click();gapWire();$('#nb').onclick=()=>{biz=null;store.set('biz',null);bizChip();results.length=0;$('#panel').classList.remove('open');paintSign('Your business');onboard()}}else onboard()},600);
 window.lpShot=o=>sceneShot(o,'#FFD43B');window.proBiz=()=>biz;function photoMode(id,pose,dist,ang,face){const p=id==='laura'?laura:(byId[id]&&byId[id].p);if(!p)return 'no robot';document.body.classList.add('photo');hush&&hush();
   scene.children.forEach(o=>{if(o===p.g||o.isLight||FOLLOW.some(f=>f.p===p&&f.mesh===o))o.visible=true;else if(!o.isLight)o.visible=false});
   people.forEach(q=>{if(q!==p&&q.g)q.g.visible=false});if(p.ring)p.ring.visible=false;if(p.plate)p.plate.visible=false;

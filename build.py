@@ -168,7 +168,7 @@ TIERS = [
               ("You stay in charge", ["You post it yourself", "Cancel any time"])],
       btn=("Try Laura Pro free", "/pro/", "y")),
  # Laura Studio (Isreal, 12 Dec 2026, 09:51: "keep the thirty nine pound and then we're gonna go for 149"; name his pick, 09:53)
- dict(n="Laura Studio", pr="£149", per=" a month", set="Built for all-day use · join the list", for_="Your own marketing team: the whole crew, working all day, even while you sleep.", cls="studio", badge="New",
+ dict(n="Laura Studio", pr="£149", per=" a month", set="Coming soon · built for all-day use · join the list", for_="Your own marketing team: the whole crew, working all day, even while you sleep.", cls="studio", badge="Coming soon",
       groups=[("Everything in Laura Pro, plus", ["Built for all-day use: about 5 times the room, around 15 research jobs a day", "Your Monday is ready: every week the crew leaves your plan, a fresh competitor check and new deals in your studio, without you asking", "Deeper research on every job, and your jobs go first"]),
               ("Room to grow", ["Up to 3 businesses or brands in one account", "Move between Laura Pro and Laura Studio any time"]),
               ("How the room works", ["Laura Pro: about 3 research jobs a day, plus plenty of quick ones", "Laura Studio: about 15 research jobs a day, plus plenty of quick ones", "Each day's room refills overnight, so it lasts the whole month"])],

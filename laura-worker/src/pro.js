@@ -588,21 +588,30 @@ Only facts from your searches or the profile; write "not found" rather than gues
       const ip0 = request.headers.get("cf-connecting-ip") || "x", who0 = "find:" + (await hmac(key, ip0)).slice(0, 16), d0 = today();
       const n0 = ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", d0, who0)) || {}).n || 0;
       if (n0 >= 8) return reply({ error: "That's enough searching for today. Pick 'It's new' and describe it instead." }, 429);
+      // A creator's username always finds them (Isreal, 12 Dec 2026, 10:43: "find a way to always find people's username")
+      const hm = q.name.match(/(?:instagram\.com|tiktok\.com|youtube\.com)\/@?([A-Za-z0-9._]{2,30})/i), h0 = (hm ? hm[1] : q.name).replace(/^@/, "").trim(), isH = !!b.creator && /^[A-Za-z0-9._]{2,30}$/.test(h0);
       const sys0 = "You find real businesses anywhere in the world online for Laura Pro, Clairson's AI marketing tool. You are an AI. Report only what your web searches returned. British English, no em or en dashes.";
-      const msg0 = b.creator ? `Find this content creator's public profiles: name or handle "${q.name}", who posts about ${q.trade || "their niche"}${q.town && q.town !== "UK" ? `, based in ${q.town}` : ""}. Search Instagram, TikTok, YouTube and Facebook for this exact handle or name (for example search "${q.name} instagram" and "${q.name} tiktok"). Reply with JSON only, inside <json></json>:
+      const msg0 = b.creator ? `Find this content creator's public profiles: name or handle "${q.name}", who posts about ${q.trade || "their niche"}${q.town && q.town !== "UK" ? `, based in ${q.town}` : ""}. Search Instagram, TikTok, YouTube and Facebook for this exact handle or name.${isH ? ` Run these searches: "@${h0}" instagram, site:instagram.com ${h0}, "@${h0}" tiktok, and ${h0} youtube.` : ` For example search "${q.name} instagram" and "${q.name} tiktok".`} Reply with JSON only, inside <json></json>:
 {"matches": [{"name": "the handle as shown", "trade": "what they post about", "address": "", "link": "the profile link that came back from your searches", "source": "Instagram, TikTok, YouTube or Facebook", "about": "their bio in short, and follower count only if a search result showed it"}], "note": "one line if nothing matched"}
 Up to 4 matches, best first, only profiles you actually found, never guess.` : `Find this business online: name "${q.name}", in or near ${q.town}${q.trade ? `, the owner says it is a ${q.trade}` : ""}. Search Google listings, its website, Facebook, Instagram, TikTok and directories. Reply with JSON only, inside <json></json>:
 {"matches": [{"name": "exact name as listed", "trade": "what it actually is", "address": "street and town if shown", "link": "a full link that came back from your searches", "source": "Google, website, Facebook, Instagram, TikTok or a directory", "about": "what it sells or does, prices or opening hours if shown, rating and review count if shown, in two lines"}], "note": "one line, e.g. if the name is common or nothing matched"}
 Up to 4 matches, best first, only businesses you actually found, never guess. If nothing matches, return an empty list.`;
       let found0 = null, urls0 = [];
       try {
-        const r = await claude(env, { system: sys0, messages: [{ role: "user", content: msg0 }], maxTokens: 1600, search: true, searches: 3 });
+        const r = await claude(env, { system: sys0, messages: [{ role: "user", content: msg0 }], maxTokens: 1600, search: true, searches: isH ? 5 : 3 });
         urls0 = [...new Set([...(r.sources || []).map((x) => x.url), ...(r.found || [])])];
         const m = String(r.text || "").match(/<json>([\s\S]*?)<\/json>/) || String(r.text || "").match(/(\{[\s\S]*\})/);
         found0 = JSON.parse(m ? m[1] : "{}");
       } catch (e) { found0 = { matches: [], note: "I couldn't search just now." }; }
       const ok0 = (u) => typeof u === "string" && urls0.some((x) => x.split("?")[0].replace(/\/$/, "") === u.split("?")[0].replace(/\/$/, "") || u.startsWith(x) || x.startsWith(u));
       (found0.matches || []).forEach((x) => { if (!ok0(x.link)) x.link = ""; });
+      if (isH) { // the username they typed is their address: always offer it, marked so they check it is them
+        const M = (found0.matches = (found0.matches || []).filter((x) => x && x.name)), lo = h0.toLowerCase(), has = (re) => M.some((x) => re.test(String(x.link || "")) && String(x.link).toLowerCase().includes(lo));
+        if (!has(/instagram\.com/i)) M.push({ name: "@" + h0, trade: q.trade, address: "", link: "https://www.instagram.com/" + h0 + "/", source: "Instagram", about: "The Instagram account for the username you typed. Tap the link to check it's you.", typed: true });
+        if (!has(/tiktok\.com/i) && M.length < 4) M.push({ name: "@" + h0, trade: q.trade, address: "", link: "https://www.tiktok.com/@" + h0, source: "TikTok", about: "The TikTok account for the same username, if you have one. Tap to check.", typed: true });
+        M.sort((a, c) => (a.typed ? 1 : 0) - (c.typed ? 1 : 0));
+        if (M.every((x) => x.typed)) found0.note = "Search didn't show your profile yet, often because it's new or private. Here's the link for the username you typed.";
+      }
       await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(d0, who0).run().catch(() => {});
       return reply({ kind: "find", data: { matches: (found0.matches || []).slice(0, 4), note: found0.note || "" } });
     }

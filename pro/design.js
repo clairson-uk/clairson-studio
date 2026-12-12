@@ -1,4 +1,4 @@
-// Laura Pro post designer (Isreal, 11 Dec 2026, 17:35: "upload their own pictures, edit the pictures, then download...
+// Laura Studio post designer (Isreal, 11 Dec 2026, 17:35: "upload their own pictures, edit the pictures, then download...
 // very high quality posts they can design... options and buttons"). Runs in the browser only: no AI credit, photos never leave the phone.
 (function () {
   var SIZES = [['Square', 1080, 1080], ['Portrait', 1080, 1350], ['Story', 1080, 1920]];
@@ -112,7 +112,7 @@
       '<label class="l">Font</label><div class="ch" data-c="font">' + FONTS.map(function (f, i) { return '<button type="button" data-v="' + i + '"' + (i ? '' : ' class="on"') + '>' + f[0] + '</button>' }).join('') + '</div></div>' +
       // size
       '<div class="pn" data-pn="4"><label class="l">Where it\'s going</label><div class="ch" data-c="size">' + SIZES.map(function (z, i) { return '<button type="button" data-v="' + i + '"' + (i === 1 ? ' class="on"' : '') + '>' + z[0] + ' ' + z[1] + '×' + z[2] + '</button>' }).join('') + '</div><div class="hint">Portrait suits Instagram and Facebook feeds. Story suits TikTok, Reels and Stories.</div></div>' +
-      '<button class="dl" type="button" data-dl>⬇ Download high quality</button><div class="hint" style="text-align:center">Made with Laura Pro</div></div></div>';
+      '<button class="dl" type="button" data-dl>⬇ Download high quality</button><div class="hint" style="text-align:center">Made with Laura Studio</div></div></div>';
     document.body.appendChild(ov);
     var cv = ov.querySelector('canvas'), x = cv.getContext('2d');
     ov.querySelector('[data-t="head"]').value = S.head; ov.querySelector('[data-t="sub"]').value = S.sub;

@@ -70,7 +70,7 @@ const DASH = SHELL("Clairson HQ", `<header><b>clairs<span>&#9673;</span>n HQ</b>
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const card=(title)=>{const c=el('div','card');c.appendChild(el('h2','',title));return c};
 const when=(s)=>{if(!s)return '';const d=new Date(s);return isNaN(d)?String(s):d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-const LABEL={view:'Page views',start:'Start page visits',open:'Chats opened',ask:'First questions',book:'Book a call clicks',prices:'See prices taps',check:'Business Check taps',pro:'Laura Pro interest',voice:'Voice used'};
+const LABEL={view:'Page views',start:'Start page visits',open:'Chats opened',ask:'First questions',book:'Book a call clicks',prices:'See prices taps',check:'Business Check taps',pro:'Laura Studio interest',voice:'Voice used'};
 fetch('/hq/data',{credentials:'same-origin'}).then(r=>{if(r.status===401){location.reload();throw 0}return r.json()}).then(d=>{
   const m=document.getElementById('m');m.textContent='';
   const sum=(days)=>{const o={};for(const r of d.events){if(days.includes(r.day))o[r.kind]=(o[r.kind]||0)+r.n}return o};

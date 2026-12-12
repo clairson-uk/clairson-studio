@@ -1,5 +1,5 @@
 // Clairson's shared library (11 Dec 2026, Isreal: "any business that asks a question on our website, we research
-// that business and the top competitors, so we have it in the library that we can pass to Laura Pro, automatically").
+// that business and the top competitors, so we have it in the library that we can pass to Laura Studio, automatically").
 // What it keeps: public findings about who is doing well in a trade and town, with the links the searches returned.
 // What it never keeps: who asked. Entries are filed by trade and town, not by visitor or by the asking business's name.
 

@@ -35,10 +35,10 @@
          ['Roughly how much a month for marketing?',[['low','Under £100'],['mid','£100 to £1,000'],['high','Over £1,000'],['skip','Rather not say']]]];
   var PAGE={website:['/websites/','See our websites'],social:['/social-media/','See social media'],ads:['/ads/','See how we run ads'],customers:['/how-we-work/','See how we work'],unsure:['/work/','See our work']};
   function fit(a){if(a[1]==='diy')return 'pro';if(a[0]==='website'&&a[1]!=='diy')return 'custom';if(a[1]==='done'&&a[2]==='high')return 'growth';if(a[2]==='low')return 'pro';return 'call'}
-  var R={pro:['Laura Pro','Your own AI marketing crew for £39 a month. It finds your competitors, plans your videos and posts, and gets you found on Google. Try 5 jobs free, no card.',['/pro/','Try Laura Pro free','y'],['/laura/','See what it does','l']],
+  var R={pro:['Laura Studio','Your own AI marketing crew for £39 a month. It finds your competitors, plans your videos and posts, and gets you found on Google. Try 5 jobs free, no card.',['/pro/','Try Laura Studio free','y'],['/laura/','See what it does','l']],
     growth:['Growth, done for you','£1,495 a month. We run your website, social media and ads on up to 3 platforms, with a strategy call every two weeks. Ad budget is paid separately, straight to the platform.',[CALL,'Book a free 15-minute call','y'],['/pricing/','See what’s included','l']],
     custom:['A website, made for you','Priced after a free 15-minute call: a website on its own, a launch or more locations. No obligation.',[CALL,'Book a free 15-minute call','y'],['/websites/','See our websites','l']],
-    call:['Start with a free call','15 minutes on Google Meet. We look at what you have and tell you honestly what fits: Laura Pro, Growth or something custom.',[CALL,'Book a free 15-minute call','y'],['/laura/','Or try Laura Pro free','l']]};
+    call:['Start with a free call','15 minutes on Google Meet. We look at what you have and tell you honestly what fits: Laura Studio, Growth or something custom.',[CALL,'Book a free 15-minute call','y'],['/laura/','Or try Laura Studio free','l']]};
   var A=[],step=0,P=null;
   function hidePro(h){var e=d.getElementById('lpro');if(e)e.style.visibility=h?'hidden':''}
   function chip(){return;var c=d.getElementById('cw-chip');if(c)return;c=d.createElement('button');c.id='cw-chip';c.type='button';c.textContent='✨ Find what fits you';c.onclick=function(){c.remove();A=[];step=0;open()};d.body.appendChild(c)}
@@ -53,7 +53,7 @@
     P.querySelector('.cw-x').onclick=close}
   function intro(done){var o=d.createElement('div');o.id='cw-in';o.setAttribute('role','dialog');o.setAttribute('aria-label','Welcome to Clairson');
     o.innerHTML='<button class="cw-k" type="button">Skip</button><h2 class="cw-s"><span class="cw-y">Welcome.</span></h2><p class="cw-s" style="animation-delay:.5s">We help UK businesses get found and get customers.</p><div class="cw-g">'+
-      [['🌐','Websites','built and kept up to date'],['🎬','Social media','posts and short videos'],['📣','Ads','Facebook, Instagram, TikTok, Google'],['🤖','Laura Pro','your AI crew, £39 a month']].map(function(t,i){return'<div class="cw-t" style="animation-delay:'+(1.1+i*.35)+'s"><i>'+t[0]+'</i><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join('')+
+      [['🌐','Websites','built and kept up to date'],['🎬','Social media','posts and short videos'],['📣','Ads','Facebook, Instagram, TikTok, Google'],['<img src="/pro/icon-192.png" alt="" style="width:1.15em;height:1.15em;border-radius:22%;vertical-align:-.18em;display:inline-block">','Laura Studio','your AI crew, £39 a month']].map(function(t,i){return'<div class="cw-t" style="animation-delay:'+(1.1+i*.35)+'s"><i>'+t[0]+'</i><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join('')+
       '</div><p class="cw-s" style="animation-delay:3.2s;margin-top:26px;color:#FFD43B;opacity:1">Let’s find what fits you</p><span class="cw-bar"></span>';
     d.body.appendChild(o);var end=function(){if(!o.parentNode)return;o.classList.add('cw-out');setTimeout(function(){o.remove();done()},600)};
     o.querySelector('.cw-k').onclick=end;var t=setTimeout(end,7000);d.addEventListener('keydown',function e(ev){if(ev.key==='Escape'){clearTimeout(t);end();d.removeEventListener('keydown',e)}})}
@@ -63,7 +63,7 @@
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start);else start();
   // Welcome box on the home page: hide it to see the pictures, bring it back with one tap, both smooth
   // (Isreal, 11 Dec 2026, 19:31: "people can't see the imagery... close it... open it up again... very smooth").
-  // The floating buttons (Laura Pro, Book a free call) stay, but glide in once the box is out of the way.
+  // The floating buttons (Laura Studio, Book a free call) stay, but glide in once the box is out of the way.
   (function(){var H=d.querySelector('.hxpanel'),W=H&&H.querySelector('.cwh');if(!W)return;
     var s2=d.createElement('style');s2.textContent=
       '.hxpanel{position:relative;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .45s ease}'+

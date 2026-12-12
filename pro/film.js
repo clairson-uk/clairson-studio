@@ -1,4 +1,4 @@
-/* Laura Pro film-along (11 Dec 2026). Three guides for getting a script filmed:
+/* Laura Studio film-along (11 Dec 2026). Three guides for getting a script filmed:
    voice (Laura, AI, reads each clip out), steps (one clip on screen at a time),
    record (film each clip in the page, then join them into one video with the on-screen words).
    Nothing is uploaded: the camera, the clips and the joined video stay on the owner's device. */

@@ -1,4 +1,4 @@
-// Laura Pro app: lets anyone install it (free). Network first, so the app is always the latest version.
+// Laura Studio app: lets anyone install it (free). Network first, so the app is always the latest version.
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

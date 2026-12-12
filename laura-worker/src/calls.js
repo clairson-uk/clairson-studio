@@ -199,7 +199,7 @@ export async function handleTwilio(request, env, emailIsreal, claude, ctx) {
     const inbound = String(row.ask || "").startsWith("Isreal rang Laura");
     const talkRow = await env.DB.prepare("SELECT talk FROM calls WHERE id = ?").bind(id).first().catch(() => null);
     let turns = []; try { turns = JSON.parse((talkRow && talkRow.talk) || "[]"); } catch {}
-    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="3" timeout="8" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Pro, Theo, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram, Facebook, YouTube, Wolverton, Milton Keynes, Kwaku, Stripe, ElevenLabs, Twilio, Cloudflare, GitHub, website, scout, trend spotter, content maker, deal hunter, MK Business Awards" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
+    const gather = (t) => `<Gather input="speech" language="${LANG}" speechTimeout="3" timeout="8" speechModel="phone_call" enhanced="true" hints="Clairson, Laura, Laura Studio, Theo, HQ, Studio, Growth, Clients, Metricool, TikTok, Instagram, Facebook, YouTube, Wolverton, Milton Keynes, Kwaku, Stripe, ElevenLabs, Twilio, Cloudflare, GitHub, website, scout, trend spotter, content maker, deal hunter, MK Business Awards" action="${origin}/twilio/answer?id=${id}&amp;k=${key}" method="POST">${say(t)}</Gather>` +
       `<Redirect method="POST">${origin}/twilio/answer?id=${id}&amp;k=${key}</Redirect>`;
     if (silent && !turns.length) return twiml(say("No problem, it's in your email too. Bye."));
     if (!silent && wantsRepeat(heard)) {

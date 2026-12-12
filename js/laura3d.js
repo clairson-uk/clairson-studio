@@ -17,7 +17,7 @@
     var THREE = w.THREE, W = 128, H = 168;
     var box = d.createElement('div');
     box.id = 'laura3d';
-    box.innerHTML = '<canvas width="' + W * 2 + '" height="' + H * 2 + '" aria-hidden="true"></canvas><button type="button" aria-label="Open Laura Pro, your AI marketing crew">Laura · AI marketing assistant</button><span class="l3say">Hi! Try my crew free</span>';
+    box.innerHTML = '<canvas width="' + W * 2 + '" height="' + H * 2 + '" aria-hidden="true"></canvas><button type="button" aria-label="Open Laura Studio, your AI marketing crew">Laura · AI marketing assistant</button><span class="l3say">Hi! Try my crew free</span>';
     var css = d.createElement('style');
     css.textContent = '#laura3d{position:fixed;right:14px;bottom:14px;width:' + W + 'px;height:' + H + 'px;z-index:59;opacity:0;transform:translateY(16px) scale(.9);transition:opacity .5s,transform .5s;pointer-events:none}' +
       '#laura3d.in{opacity:1;transform:none}#laura3d canvas{width:100%;height:100%;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 10px 18px rgba(13,15,26,.35))}' +

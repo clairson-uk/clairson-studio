@@ -96,7 +96,7 @@ export async function serveAudio(env, path) {
   return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=86400" } });
 }
 
-// Laura Pro filming coach: one spoken line -> a cached audio link in Laura's own voice.
+// Laura Studio filming coach: one spoken line -> a cached audio link in Laura's own voice.
 export async function coachVoice(request, env) {
   const H = { "content-type": "application/json", "access-control-allow-origin": request.headers.get("origin") || "*" };
   const out = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: H });

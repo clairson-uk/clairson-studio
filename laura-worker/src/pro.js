@@ -931,6 +931,10 @@ Research like the sharpest marketing manager in this exact trade. Use web search
           if (!q) return; const ph = seen[q] || (seen[q] = commonsPhoto(q)); const r = await ph; if (r && a.picture) a.picture.img = r; }));
         // different ads, different photos where we can
         const used = new Set(); for (const a of data.ads) { const im = a.picture && a.picture.img; if (!im) continue; if (used.has(im.url) && im.alt) { a.picture.img = im.alt; } used.add(a.picture.img.url); }
+        // A realistic AI picture of the ad's own product shot beats a random stock photo (Isreal, 12 Dec 2026, 16:41: "make it clear the picture side")
+        if (env.AI) await Promise.all(data.ads.map(async (a) => { const w = String((a.picture && a.picture.what) || "").replace(/\s+/g, " ").trim(); if (!w) return;
+          const q = (w.slice(0, 200) + (profile.trade ? ", at a " + String(profile.trade).slice(0, 50) : "") + (profile.town ? " in " + String(profile.town).slice(0, 30) : "")).slice(0, 300);
+          a.picture.img = { url: url.origin + "/pro/pic?q=" + encodeURIComponent(q) + "&s=" + (await hmac(key, "pic:" + q)).slice(0, 24), ai: true }; }));
       }
       (data.ideas || []).forEach((p) => { if (p.based_on && !ok(p.based_on.link)) p.based_on.link = ""; });
       if (data.examples) data.examples = data.examples.filter((x) => x && ok(x.link));

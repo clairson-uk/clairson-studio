@@ -167,6 +167,11 @@ TIERS = [
       groups=[("Your AI crew", ["Finds your real competitors and what works for them", "Plans your videos scene by scene, with real examples", "Posts, captions, opening lines and a month's plan", "Replies to reviews, comments and messages", "Ad and offer ideas, or brand deals for creators"]),
               ("You stay in charge", ["You post it yourself", "Cancel any time"])],
       btn=("Try Laura Pro free", "/pro/", "y")),
+ # Laura Studio (Isreal, 12 Dec 2026, 09:51: "keep the thirty nine pound and then we're gonna go for 149"; name his pick, 09:53)
+ dict(n="Laura Studio", pr="£149", per=" a month", set="About 5 times the daily room of Laura Pro · join the list", for_="For owners, creators and small teams who use their crew all day.", cls="studio", badge="New",
+      groups=[("Everything in Laura Pro, plus", ["About 5 times the room each day for research jobs: scouts, videos, deal hunts", "Your crew rests far less, even on your busiest days", "Move between Laura Pro and Laura Studio any time"]),
+              ("How the room works", ["Laura Pro: about 3 research jobs a day, plus plenty of quick ones", "Laura Studio: about 15 research jobs a day, plus plenty of quick ones", "Each day's room refills overnight, so it lasts the whole month"])],
+      btn=("Join the list", "/contact/?need=Laura Studio", "y")),
  dict(n="Growth", pr="£1,495", per=" a month", set="£1,495 to set up, waived for our first 3 clients · live in 10 working days", for_="We do it all for you: website, Google, social media and ads.", cls="hi", badge="Done for you",
       groups=[("Your website", ["Up to five pages, built for phones first", "Hosted and kept up to date for you", "On your own domain, in your name"]),
               ("Getting found", ["Google Business Profile set up properly", "Your social profiles set up to match"]),

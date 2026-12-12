@@ -549,7 +549,7 @@ If you could not confirm a trend is current from this month's results, set "gene
     // A 6-digit code is emailed (typed in, so it works in the iPhone home-screen app too). The studio is saved under the account, so it opens on any device.
     // Switched on by setting the RESEND_KEY secret; until then the studio works as before.
     const AUTH_ON = Boolean(env.RESEND_KEY);
-    const authDb = async () => { for (const q of ["CREATE TABLE IF NOT EXISTS lp_codes (eh TEXT PRIMARY KEY, code_h TEXT, exp INTEGER, tries INTEGER)", "CREATE TABLE IF NOT EXISTS lp_accounts (eh TEXT PRIMARY KEY, email TEXT, username TEXT UNIQUE, created TEXT, profile TEXT, updated TEXT)"]) await env.DB.prepare(q).run().catch(() => {}); };
+    const authDb = async () => { for (const q of ["CREATE TABLE IF NOT EXISTS lp_codes (eh TEXT PRIMARY KEY, code_h TEXT, exp INTEGER, tries INTEGER)", "CREATE TABLE IF NOT EXISTS lp_accounts (eh TEXT PRIMARY KEY, email TEXT, username TEXT UNIQUE, created TEXT, profile TEXT, updated TEXT)", "ALTER TABLE lp_accounts ADD COLUMN mkt TEXT"]) await env.DB.prepare(q).run().catch(() => {}); };
     const normEmail = (e) => String(e || "").trim().toLowerCase().slice(0, 120);
     const okEmail = (e) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e);
     const ehOf = async (e) => (await hmac(key, "lp-email:" + e)).slice(0, 24);
@@ -585,6 +585,7 @@ If you could not confirm a trend is current from this month's results, set "gene
           await env.DB.prepare("INSERT INTO lp_accounts (eh, email, username, created, profile, updated) VALUES (?, ?, ?, ?, '', ?)").bind(eh, email, u, new Date().toISOString(), new Date().toISOString()).run();
           acct = { username: u, profile: "" };
         }
+        if (b.mkt === true) await env.DB.prepare("UPDATE lp_accounts SET mkt = ? WHERE eh = ?").bind("yes " + new Date().toISOString(), eh).run().catch(() => {});
         await env.DB.prepare("DELETE FROM lp_codes WHERE eh = ?").bind(eh).run();
         let prof = null; try { prof = acct.profile ? JSON.parse(acct.profile) : null; } catch (e) {}
         return reply({ ok: true, token: await tokFor(eh), username: acct.username, profile: prof });
@@ -601,7 +602,7 @@ If you could not confirm a trend is current from this month's results, set "gene
       return reply({ error: "bad request" }, 400);
     }
     const acctEh = AUTH_ON ? await tokEh(b && b.lpt) : "";
-    if (AUTH_ON && !acctEh && b && b.crew !== "feedback" && !(typeof b.pass === "string" && b.pass.length > 20) && !String(env.OWNER_IPS || "").split(",").map((x) => x.trim()).filter(Boolean).includes(request.headers.get("cf-connecting-ip") || "") && !same(String(request.headers.get("x-nightly-test") || ""), key)) return reply({ error: "Sign in to open your studio.", signin: true }, 401);
+    if (AUTH_ON && !acctEh && b && b.crew !== "feedback" && b.crew !== "find" && !(typeof b.pass === "string" && b.pass.length > 20) && !String(env.OWNER_IPS || "").split(",").map((x) => x.trim()).filter(Boolean).includes(request.headers.get("cf-connecting-ip") || "") && !same(String(request.headers.get("x-nightly-test") || ""), key)) return reply({ error: "Sign in to open your studio.", signin: true }, 401);
     // Owner feedback from inside Laura Pro (Isreal, 11 Dec 2026: five owners try it and tell us what to improve).
     if (b && b.crew === "feedback") {
       const f = (k, n) => String(b[k] || "").replace(/\s+/g, " ").trim().slice(0, n);

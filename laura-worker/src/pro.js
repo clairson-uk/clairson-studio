@@ -435,10 +435,10 @@ export async function handlePro(request, env, { claude: claude0, emailIsreal }) 
     const cache = caches.default, ck = new Request(url.toString()), hit = await cache.match(ck); if (hit) return hit;
     try {
       const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: "Realistic professional photograph of " + q + ". Real food or product photography, natural light, shallow depth of field, shot on a DSLR, true colours, appetising, on a real table or counter. No text, no logos, no people, not 3D render, not a drawing, not cartoon.", steps: 6, seed: [...q].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 100000 });
-      if (!r || !r.image) return new Response("no", { status: 502 });
+      if (!r || !r.image) return new Response(q === TESTQ ? "failed: no image, keys " + Object.keys(r || {}).join(",") : "no", { status: 502 });
       const res = new Response(Uint8Array.from(atob(r.image), (m) => m.codePointAt(0)), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000", "access-control-allow-origin": "*" } });
       await cache.put(ck, res.clone()); return res;
-    } catch (e) { return new Response("no", { status: 502 }); }
+    } catch (e) { console.log("pic maker failed", String(e && e.message || e).slice(0, 200)); return new Response(q === TESTQ ? "failed: " + String(e && e.message || e).slice(0, 160) : "no", { status: 502 }); }
   }
   if (request.method === "GET" && p === "/pro/steps") {
     const pid = (url.searchParams.get("pid") || "").replace(/[^a-z0-9]/g, "").slice(0, 24);

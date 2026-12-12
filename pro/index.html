@@ -154,6 +154,11 @@ body.studio .bub .btn{background:#14161c;color:#fff;border:1px solid #14161c}bod
 <script>
 {
 const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// The free taster is once per device, whichever page or tab it's opened from (Isreal, 12 Dec 2026, 11:21). Every job carries a random code kept in this browser
+// and a short summary of the screen and settings; the worker scrambles both before counting (see the privacy notice).
+{let dv='';try{dv=localStorage.getItem('lp-dev')||'';if(!dv){dv=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'').slice(0,32);localStorage.setItem('lp-dev',dv)}}catch(e){}
+ const dk=[screen.width,screen.height,devicePixelRatio,(Intl.DateTimeFormat().resolvedOptions().timeZone||''),navigator.language,navigator.hardwareConcurrency||0,navigator.platform||''].join('|');
+ const F=window.fetch.bind(window);window.fetch=(u,o)=>{try{if(typeof u==='string'&&u.indexOf('/pro/try')>0&&o&&typeof o.body==='string'){const b=JSON.parse(o.body);if(b&&typeof b==='object'&&!Array.isArray(b)){b.dev=dv;b.dk=dk;o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(e){}return F(u,o)}}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=innerWidth<640;
 try{const _u=new URL(location.href),_p=_u.searchParams.get('pass');if(_p){localStorage.setItem('lp-pass',JSON.stringify(_p));_u.searchParams.delete('pass');history.replaceState(null,'',_u.pathname+(_u.search||''))}}catch(e){}
 if(/[?&]start=fresh/.test(location.search)){try{Object.keys(localStorage).filter(k=>k.startsWith('lp-')).forEach(k=>localStorage.removeItem(k))}catch(e){}history.replaceState(null,'',location.pathname)}

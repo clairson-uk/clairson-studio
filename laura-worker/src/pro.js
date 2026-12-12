@@ -646,12 +646,18 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     const who = owner ? "try:owner" : "try:" + (await hmac(key, ip)).slice(0, 16), day = today();
     const n = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", day, w)) || {}).n || 0;
     const chat = kind === "ask" || kind === "swap" || Boolean(b.followup); // talking to Laura or a crew member about a result doesn't use up a free job
-    const nFree = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = 'free' AND who = ?", w)) || {}).n || 0;
+    // The free taster is once per person, not per website or tab (Isreal, 12 Dec 2026, 11:21: "as long as they're using the same device, Laura should detect it").
+    // Counted three ways, all scrambled: the IP address, a random code saved in the browser, and the device's screen and settings joined to the network.
+    const devId = typeof b.dev === "string" && /^[a-z0-9]{8,40}$/i.test(b.dev) ? "try:d:" + (await hmac(key, b.dev)).slice(0, 16) : "";
+    const devKey = typeof b.dk === "string" && b.dk.length > 8 ? "try:k:" + (await hmac(key, b.dk.slice(0, 200) + "|" + ip.split(/[.:]/).slice(0, 2).join("."))).slice(0, 16) : "";
+    const FREEKEYS = [who, devId, devKey].filter(Boolean);
+    const nFree1 = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = 'free' AND who = ?", w)) || {}).n || 0;
+    const nFree = async () => Math.max(0, ...(await Promise.all(FREEKEYS.map(nFree1))));
     if (owner) { if (!TEST_PHASE && (await n(who)) >= 60) return reply({ error: "That's 60 owner test jobs today, the cap that protects Laura's AI credit (11 Dec 2026: testing used the whole credit in a day). It resets at midnight.", limit: true }, 429); }
     // Per-visitor limit is OFF until launch (Isreal, 11 Dec 2026, 01:26: "don't even put that setting there yet until we make it live").
     // At launch set VISITOR_LIMIT back to 5. The 200-a-day total below stays on as the safety net for the AI credit.
     else if (!TEST_PHASE && chat && (await n(who + ":chat")) >= 30) return reply({ error: "That's a lot of questions for today. Laura will be back tomorrow.", limit: true }, 429);
-    else if (VISITOR_LIMIT && !chat && (await nFree(who)) >= VISITOR_LIMIT) return reply({ error: `That's your ${VISITOR_LIMIT} free jobs used. To keep your crew working, join Laura Pro: £39 a month, no set-up fee, cancel any time.`, limit: true, paywall: true }, 429);
+    else if (VISITOR_LIMIT && !chat && (await nFree()) >= VISITOR_LIMIT) return reply({ error: `That's your free taster done. Want Laura as your everyday marketing assistant, with your whole crew working every day? Join Laura Pro: £39 a month, no set-up fee, cancel any time.`, limit: true, paywall: true }, 429);
     if (!TEST_PHASE && !owner && (await n("try:all")) >= 120) return reply({ error: "The crew is very busy today. Try again tomorrow.", limit: true }, 429);
     const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
     const wantsTrends = kind === "trendcards" || kind === "videos";
@@ -769,7 +775,7 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       if (kind === "hooks" && Array.isArray(data.hooks)) { const st = await checkHooks(env, claude, profile, data.hooks); if (owner) data.check = st; }
     } else if (data) { (data.learned || []).forEach((x) => { if (x) x.link = ""; }); if (data.deals) data.deals = []; if (data.examples) data.examples = []; (data.hooks || []).forEach((x) => { x.proof = null; }); (data.trends || []).forEach((t) => { t.examples = []; }); (data.types || []).forEach((t) => { if (t.example) t.example.link = ""; }); (data.checks || []).forEach((c) => { c.link = ""; }); (data.competitors || []).forEach((c) => (c.link = "")); (data.videos || []).forEach((v) => { if (v.example) v.example.link = ""; v.examples = []; }); }
     if (!owner && chat) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, who + ":chat").run().catch(() => {});
-    if (!owner && !chat) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES ('free', ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(who).run().catch(() => {});
+    if (!owner && !chat) for (const w of FREEKEYS) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES ('free', ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(w).run().catch(() => {});
     for (const w of owner ? [who, "try:" + kind] : [who, "try:all", "try:" + kind]) await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(day, w).run().catch(() => {});
     if (spyKey && data && Array.isArray(data.posts)) {
       try {
@@ -787,7 +793,7 @@ Research like the sharpest marketing manager in this exact trade. Use web search
     }
     { const tot = (await n("try:all")) + (await n("try:owner")); if (tot === 40 || tot === 80 || (tot > 80 && tot % 50 === 0)) await emailIsreal(env, `Laura Pro: ${tot} jobs today`, `Laura Pro has run ${tot} jobs today. That uses AI credit fast (about 20p a research job). Check the balance at platform.claude.com and top up or turn on auto-reload if needed.`).catch(() => {}); }
     env.DB.prepare("INSERT INTO job_log (at, who, kind, searches, ms, owner, chars) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), String(who || "").slice(0, 40), kind, nSearch, Date.now() - jobT0, owner ? 1 : 0, (text || JSON.stringify(data || "")).length).run().catch(() => {});
-    return reply({ kind, data, body: text || null, left: owner ? null : Math.max(0, VISITOR_LIMIT - (await nFree(who))) });
+    return reply({ kind, data, body: text || null, left: owner ? null : Math.max(0, VISITOR_LIMIT - (await nFree())) });
   }
 
   if (request.method === "GET" && p === "/pro") return (await memberFromCookie(request, env)) ? html(APP()) : html(loginPage());

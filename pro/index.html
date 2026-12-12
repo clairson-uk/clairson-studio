@@ -550,7 +550,7 @@ const opts=arr=>'<div class="opts">'+arr.map(([k,l])=>`<button type="button" dat
 function card(html){hush();const c=$('#start');c.innerHTML=html;c.classList.add('open');return c}
 // The installable app is for paying members (Isreal, 11 Dec 2026). Members: owner pass now, Stripe members once payments open.
 const isMember=()=>!!(store.get('member')||store.get('pass'));let instEv=null;
-{const l=document.createElement('link');l.rel='manifest';l.href='/pro/manifest.webmanifest';document.head.appendChild(l);const t=document.createElement('link');t.rel='apple-touch-icon';t.href='/pro/icon-192.png';document.head.appendChild(t);if('serviceWorker'in navigator)navigator.serviceWorker.register('/pro/sw.js',{scope:'/pro/'}).catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e})}
+{const l=document.createElement('link');l.rel='manifest';l.href='/pro/manifest.webmanifest';document.head.appendChild(l);const t=document.createElement('link');t.rel='apple-touch-icon';t.href='/pro/apple-touch-icon.png?v=2';document.head.appendChild(t);if('serviceWorker'in navigator)navigator.serviceWorker.register('/pro/sw.js',{scope:'/pro/'}).catch(()=>{});addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e})}
 function natLabel(){const t=((biz&&biz.town)||'')+' ';return /\b(uk|england|scotland|wales|london|united kingdom)\b/i.test(t)||homeLand()==='UK'?'UK':'National'}
 function homeLand(){try{const r=(new Intl.Locale(navigator.language||'en-GB')).maximize().region||'GB';return r==='GB'?'UK':new Intl.DisplayNames(['en'],{type:'region'}).of(r)}catch(e){return 'UK'}}
 // Never show raw code to the owner (11 Dec 2026): mend a cut-off reply, or say so plainly

@@ -900,7 +900,7 @@ function openPanel(job){shown=job;const c=byId[job.crew];$('#panel').classList.a
      if(t==='v'&&d&&d.videos&&d.videos[+x]&&d.videos[+x].scenes[+y])d.videos[+x].scenes[+y].say=txt;if(t==='h'&&d&&d.hooks&&d.hooks[+x])d.hooks[+x].say=txt.replace(/^“|”$/g,'');if(t==='c'&&d&&d.captions&&d.captions[+x])d.captions[+x].text=txt.replace(new RegExp('^'+(biz.name||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),'');
      const card=el.closest('.card')||el.parentElement;const cp=card&&card.querySelector('[data-copy]');if(cp&&t!=='v')cp.dataset.copy=txt;a.insertAdjacentHTML('afterend','<span style="font-size:12px;opacity:.7;margin-left:6px">Saved: Copy and Film use your words.</span>')}
      else{el.contentEditable='true';el.style.outline='2px dashed #FFD43B';el.style.borderRadius='8px';el.focus();a.textContent='✓ Save my words'}}});
-  B.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const p=(d&&d.posts||[])[+b.dataset.pic];if(p)picMaker(p)});
+  B.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const p=(d&&d.posts||[])[+b.dataset.pic];if(p)picMaker(p)});B.querySelectorAll('[data-picv]').forEach(v=>v.onclick=()=>{const b2=B.querySelector(`[data-pic="${v.dataset.picv}"]`);if(b2)b2.click()});
   B.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>{const v=(d.videos||[])[+b.dataset.film];if(v&&window.filmAlong)filmAlong({title:v.title,clips:scenesToClips(v.scenes),caption:[v.caption,(v.hashtags||[]).join(' ')].filter(Boolean).join('\n')})});
   {const wg=$('#w-go');if(wg){document.querySelectorAll('#didit input').forEach(i=>{i.style.cssText+=';min-width:0;border-radius:10px;padding:9px;background:#11162e;color:#fff;border:1px solid rgba(255,255,255,.22);font:14px Inter,system-ui,sans-serif'});wg.onclick=()=>{const num=id=>($(id).value.replace(/[^0-9.kK]/g,'')||'');const w={d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}),label:job.label,what:(job.story||'').split('\n')[0].slice(0,90),views:num('#w-v'),likes:num('#w-l'),cust:num('#w-c'),note:$('#w-n').value.trim().slice(0,160)};if(!w.views&&!w.likes&&!w.cust&&!w.note){$('#w-v').focus();return}biz.wins=(biz.wins||[]).concat(w).slice(-30);store.set('biz',biz);$('#w-m').textContent='Saved. Your crew will use it next time.';wg.disabled=true;play(laura,'Dance',true)}}}
   {const sum=()=>{try{return JSON.stringify(d||job.body||'').replace(/https?:\S+/g,'').slice(0,1200)}catch(e){return ''}};const ag=$('#again'),go=$('#again-go'),q=$('#again-q');
@@ -1063,7 +1063,7 @@ function viewPosts(d){const nm=esc(biz.name),ini=esc((biz.name||'?').trim()[0].t
   (d.posts||[]).forEach((p,i)=>{const pic=p.picture||{},cap=[p.hook,p.body,p.cta,(p.hashtags||[]).join(' ')].filter(Boolean).join('\n\n');
    h+=`<div class="card post"><div class="ptop"><span class="k">Post ${i+1}</span>${p.type?`<span class="k">${esc(p.type)}</span>`:''}<span style="font-size:12px;opacity:.75">${esc(p.best_time||'')}</span></div>
     <div class="ig"><div class="igh"><span class="av">${ini}</span><b>${nm}</b><span style="opacity:.6;font-size:11px;margin-left:auto">How it will look</span></div>
-     <div class="igi"><img alt="${esc(pic.what||'')}" data-col="${byId.content.col}" data-shot="${esc(JSON.stringify({shot:pic.shot,action:pic.what,say:'',setting:pic.setting}))}">${pic.on_screen?`<span class="ot">${esc(pic.on_screen)}</span>`:''}</div>
+     <div class="igi" role="button" tabindex="0" data-picv="${i}" style="cursor:pointer">${window.postPreview?`<img alt="${esc(pic.what||'')}" src="${window.postPreview(p,i)}">`:`<img alt="${esc(pic.what||'')}" data-col="${byId.content.col}" data-shot="${esc(JSON.stringify({shot:pic.shot,action:pic.what,say:'',setting:pic.setting}))}">${pic.on_screen?`<span class="ot">${esc(pic.on_screen)}</span>`:''}`}</div>
      <div class="igb">♡ &nbsp;💬 &nbsp;↗</div><div class="igc" data-ed="p:${i}"><b>${nm}</b> ${esc(p.hook||'')}<br>${esc(p.body||'').replace(/\n/g,'<br>')}<br>${esc(p.cta||'')}<div class="tags" style="margin-top:4px">${(p.hashtags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div>
     ${p.why?`<div class="row"><b>Why it works</b><span>${esc(p.why)}</span></div>`:''}<div class="row"><b>The picture</b><span>${esc(pic.what||'')}${pic.shot?' ('+esc(pic.shot)+')':''}</span></div>
     ${(p.how||[]).length?`<details class="how"><summary>How to make it (${p.how.length} steps)</summary><ol>${p.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
@@ -1606,6 +1606,6 @@ window.proTest={sim:n=>{for(let i=0;i<n;i++)crewLife(.05)},cpos:()=>CREW.map(c=>
 }
 </script>
 <script src="/pro/film.js?v=9"></script>
-<script src="/pro/design.js?v=1" charset="utf-8" defer></script>
+<script src="/pro/design.js?v=2" charset="utf-8" defer></script>
 </body>
 </html>

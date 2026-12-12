@@ -17,14 +17,39 @@
     '#ps input[type=range]{width:100%;accent-color:#FFD43B}#ps .up{display:block;text-align:center;padding:14px;border-radius:14px;border:2px dashed #FFD43B88;background:#FFD43B12;cursor:pointer;font-weight:700}' +
     '#ps .dl{background:#FFD43B;color:#111;border:0;border-radius:14px;padding:14px;font:800 16px Inter,sans-serif;cursor:pointer;margin-top:4px}#ps .hint{font-size:12px;opacity:.6}' +
     '#ps .tg{display:flex;align-items:center;gap:8px;font-size:14px}' +
-    '@media (max-width:760px){#ps .pm{flex-direction:column;padding:8px;gap:8px}#ps .pv{flex:0 0 46vh}#ps .pc{width:auto;flex:1 1 auto}}';
+    '#ps .rs{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:12px;padding:10px;font:600 14px Inter,sans-serif;cursor:pointer}' +
+    '@media (max-width:760px){#ps .pm{flex-direction:column;padding:6px;gap:8px}#ps .pv{flex:0 0 58vh}#ps .pc{width:auto;flex:1 1 auto}#ps .tb button{padding:12px 4px;font-size:14px}#ps .ch button{padding:9px 14px;font-size:14px}#ps input[type=range]{height:28px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  // A finished-looking preview for each post, so the list never shows a blank picture (Isreal, 12 Dec 2026, 10:12:
+  // "I don't like the fact it's a blank screen. People need to be curious enough to say, let me hit design").
+  var PCOL = ['#FFD43B', '#ff2e88', '#5b8cff', '#7ee36a', '#ffb36b', '#2ef2ff'];
+  window.postPreview = function (p, i, bg) {
+    p = p || {}; i = i || 0; var biz = (window.proBiz && window.proBiz()) || {}, pic = p.picture || {};
+    var W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), col = PCOL[i % PCOL.length], L = i % 3;
+    function rr(X, Y, w, h, R) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, R); else x.rect(X, Y, w, h); }
+    function wrap(t, max) { var w = String(t).split(/\s+/), out = [], l = ''; w.forEach(function (q) { var tt = l ? l + ' ' + q : q; if (x.measureText(tt).width > max && l) { out.push(l); l = q } else l = tt }); if (l) out.push(l); return out }
+    if (bg && bg.width) { var r = Math.max(W / bg.width, H / bg.height), w = bg.width * r, h = bg.height * r; x.drawImage(bg, (W - w) / 2, (H - h) / 2, w, h); }
+    else { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1b1f33'); g.addColorStop(.55, '#262b46'); g.addColorStop(1, '#0d0f1a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var rg = x.createRadialGradient(W * .78, H * .22, 10, W * .78, H * .22, 620); rg.addColorStop(0, col + 'aa'); rg.addColorStop(1, col + '00'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      x.globalAlpha = .07; x.strokeStyle = '#fff'; x.lineWidth = 2; for (var k = -H; k < W; k += 46) { x.beginPath(); x.moveTo(k, H); x.lineTo(k + H, 0); x.stroke() } x.globalAlpha = 1; }
+    var dk = x.createLinearGradient(0, H * .35, 0, H); dk.addColorStop(0, 'rgba(0,0,0,0)'); dk.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = dk; x.fillRect(0, 0, W, H);
+    var head = String(pic.on_screen || p.hook || p.headline || '').trim() || 'Your post', sub = String(p.cta || '').trim(), on = col === '#7ee36a' || col === '#FFD43B' || col === '#ffb36b' || col === '#2ef2ff' ? '#111' : '#fff';
+    function fitF(t, maxW, sz, lines, f) { for (var s2 = sz; s2 >= 48; s2 -= 4) { x.font = f.replace('{s}', s2); var Lw = wrap(t, maxW); if (Lw.length <= lines) return { s: s2, L: Lw } } return { s: 48, L: wrap(t, maxW).slice(0, lines) } }
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    if (L === 0) { var f = fitF(head.toUpperCase(), W - 220, 100, 3, '900 {s}px Archivo, Inter, sans-serif'), lh = f.s * 1.08, bh = f.L.length * lh + 60, y0 = H * .6 - bh / 2; x.fillStyle = col; rr(70, y0, W - 140, bh, 26); x.fill(); x.fillStyle = on; f.L.forEach(function (l, k) { x.fillText(l, 110, y0 + 30 + lh * (k + .82)) }); if (sub) { x.font = '700 40px Inter, sans-serif'; x.fillStyle = '#fff'; x.fillText(sub.slice(0, 40), 90, y0 + bh + 66) } }
+    if (L === 1) { var f1 = fitF(head, W - 260, 82, 3, '700 {s}px Inter, sans-serif'), lh1 = f1.s * 1.15, bh1 = f1.L.length * lh1 + (sub ? 120 : 70), y1 = H - bh1 - 90; x.fillStyle = 'rgba(255,255,255,.96)'; rr(70, y1, W - 140, bh1, 30); x.fill(); x.fillStyle = col; rr(70, y1, 16, bh1, 8); x.fill(); x.fillStyle = '#111'; f1.L.forEach(function (l, k) { x.fillText(l, 120, y1 + 35 + lh1 * (k + .8)) }); if (sub) { x.font = '600 38px Inter, sans-serif'; x.fillStyle = '#444'; x.fillText(sub.slice(0, 40), 120, y1 + bh1 - 40) } }
+    if (L === 2) { var f2 = fitF(head, W - 160, 108, 3, '900 {s}px Archivo, Inter, sans-serif'), lh2 = f2.s * 1.06; x.fillStyle = '#fff'; f2.L.forEach(function (l, k) { x.fillText(l, 80, 200 + lh2 * k) }); x.fillStyle = col; x.fillRect(80, 200 + lh2 * (f2.L.length - 1) + 40, 160, 14); if (sub) { x.font = '700 42px Inter, sans-serif'; x.fillStyle = '#fff'; x.fillText(sub.slice(0, 40), 80, 200 + lh2 * (f2.L.length - 1) + 120) } }
+    if (biz.name) { x.font = '700 34px Inter, sans-serif'; var nw = x.measureText(biz.name).width, ny = L === 2 ? H - 60 : 64; x.fillStyle = 'rgba(0,0,0,.45)'; rr(50, ny - 46, nw + 40, 62, 31); x.fill(); x.fillStyle = '#fff'; x.fillText(biz.name, 70, ny - 4) }
+    // a small "Tap to design" chip in the corner
+    x.font = '800 30px Inter, sans-serif'; var tl = 'Tap to design', tw = x.measureText(tl).width + 56; x.fillStyle = 'rgba(255,255,255,.92)'; rr(W - tw - 40, 34, tw, 56, 28); x.fill(); x.fillStyle = '#111'; x.fillText(tl, W - tw - 12, 72);
+    return c.toDataURL('image/jpeg', .86);
+  };
   window.postStudio = function (p) {
     p = p || {};
     var biz = (window.proBiz && window.proBiz()) || {}, pic = p.picture || {};
     var S = { size: 1, layout: 0, filter: 0, font: 0, col: '#FFD43B', head: pic.on_screen || p.hook || p.headline || '', sub: p.cta || '', badge: '', name: true,
-      zoom: 1, ox: 0, oy: 0, bright: 0, contrast: 0, dark: 25 };
+      zoom: 1, ox: 0, oy: 0, bright: 0, contrast: 0, dark: 25, tx: 0, ty: 0, ts: 1, shadow: true };
     var img = null, proc = null, ov = document.createElement('div'); ov.id = 'ps';
     ov.innerHTML = '<div class="pt"><b>🎨 Design your post</b><button type="button" data-x>Close</button></div><div class="pm"><div class="pv"><canvas></canvas></div><div class="pc">' +
       '<div class="tb">' + ['Photo', 'Words', 'Style', 'Size'].map(function (t, i) { return '<button type="button" data-tab="' + i + '"' + (i ? '' : ' class="on"') + '>' + t + '</button>' }).join('') + '</div>' +
@@ -33,7 +58,7 @@
       '<label class="l">Zoom</label><input type="range" min="1" max="3" step="0.01" value="1" data-r="zoom"><label class="l">Filter</label><div class="ch" data-c="filter">' + FILTERS.map(function (f, i) { return '<button type="button" data-v="' + i + '"' + (i ? '' : ' class="on"') + '>' + f + '</button>' }).join('') + '</div>' +
       '<label class="l">Brightness</label><input type="range" min="-60" max="60" value="0" data-r="bright"><label class="l">Contrast</label><input type="range" min="-50" max="60" value="0" data-r="contrast"><label class="l">Darken behind the words</label><input type="range" min="0" max="70" value="25" data-r="dark"></div>' +
       // words
-      '<div class="pn" data-pn="1"><label class="l">Headline</label><textarea rows="2" data-t="head" maxlength="90"></textarea><label class="l">Second line</label><input type="text" data-t="sub" maxlength="70" placeholder="e.g. Book today, link in bio"><label class="l">Badge (optional)</label><input type="text" data-t="badge" maxlength="14" placeholder="e.g. £18 or NEW"><label class="tg"><input type="checkbox" data-name checked> Show my business name</label></div>' +
+      '<div class="pn" data-pn="1"><label class="l">Headline</label><textarea rows="2" data-t="head" maxlength="90"></textarea><label class="l">Second line</label><input type="text" data-t="sub" maxlength="70" placeholder="e.g. Book today, link in bio"><label class="l">Badge (optional)</label><input type="text" data-t="badge" maxlength="14" placeholder="e.g. £18 or NEW"><label class="l">Text size</label><input type="range" min="0.6" max="1.6" step="0.02" value="1" data-r="ts"><label class="tg"><input type="checkbox" data-shadow checked> Soft shadow behind the words</label><label class="tg"><input type="checkbox" data-name checked> Show my business name</label><button type="button" class="rs" data-reset>Put the words back</button><div class="hint">Drag the words on the picture to move them. Drag anywhere else to move the photo.</div></div>' +
       // style
       '<div class="pn" data-pn="2"><label class="l">Layout</label><div class="ch" data-c="layout">' + LAYOUTS.map(function (f, i) { return '<button type="button" data-v="' + i + '"' + (i ? '' : ' class="on"') + '>' + f + '</button>' }).join('') + '</div>' +
       '<label class="l">Colour</label><div class="sw">' + SW.map(function (c, i) { return '<button type="button" data-col="' + c + '" style="background:' + c + '"' + (i ? '' : ' class="on"') + ' aria-label="Colour ' + c + '"></button>' }).join('') + '<input type="color" value="#FFD43B" data-pick style="width:34px;height:34px;border:0;background:none;padding:0"></div>' +
@@ -68,7 +93,7 @@
     function wrap(t, max) { var w = String(t).split(/\s+/), L = [], l = ''; w.forEach(function (q) { var tt = l ? l + ' ' + q : q; if (x.measureText(tt).width > max && l) { L.push(l); l = q } else l = tt }); if (l) L.push(l); return L }
     function rr(X, Y, W, H, R) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, W, H, R); else x.rect(X, Y, W, H); }
     function ink(c) { var h = c.replace('#', ''); if (h.length === 3) h = h.split('').map(function (q) { return q + q }).join(''); var n = parseInt(h, 16), r = n >> 16 & 255, g = n >> 8 & 255, b2 = n & 255; return (r * 299 + g * 587 + b2 * 114) / 1000 > 150 ? '#111' : '#fff' }
-    function fit(text, maxW, size, minSize, lines) { var F = FONTS[S.font]; for (var s = size; s >= minSize; s -= 4) { x.font = F[1] + ' ' + s + 'px ' + F[2]; var L = wrap(text, maxW); if (L.length <= lines) return { s: s, L: L } } x.font = F[1] + ' ' + minSize + 'px ' + F[2]; return { s: minSize, L: wrap(text, maxW).slice(0, lines) } }
+    function fit(text, maxW, size, minSize, lines) { var F = FONTS[S.font]; size = Math.round(size * S.ts); minSize = Math.round(minSize * Math.min(1, S.ts)); for (var s = size; s >= minSize; s -= 4) { x.font = F[1] + ' ' + s + 'px ' + F[2]; var L = wrap(text, maxW); if (L.length <= lines) return { s: s, L: L } } x.font = F[1] + ' ' + minSize + 'px ' + F[2]; return { s: minSize, L: wrap(text, maxW).slice(0, lines) } }
     function draw() {
       var Z = SIZES[S.size], W = Z[1], H = Z[2]; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       var L = S.layout, col = S.col, on = ink(col);
@@ -82,12 +107,19 @@
       if (S.dark && L !== 4) { var g = x.createLinearGradient(0, 0, 0, H), d = S.dark / 100; if (L === 2) { g.addColorStop(0, 'rgba(0,0,0,' + d * 1.4 + ')'); g.addColorStop(.55, 'rgba(0,0,0,0)'); } else if (L === 3) { g.addColorStop(0, 'rgba(0,0,0,' + d + ')'); g.addColorStop(1, 'rgba(0,0,0,' + d + ')'); } else { g.addColorStop(.35, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + d * 1.6 + ')'); } x.fillStyle = g; x.fillRect(0, 0, W, H); }
       var head = S.head.trim(), sub = S.sub.trim(), pad = 70, F = FONTS[S.font];
       x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      if (L === 4) { x.fillStyle = col; x.fillRect(0, area[3], W, H - area[3]); } // the split colour block stays put; only the words move
+      // the words are one movable group (Isreal, 12 Dec 2026, 10:09: "you should be able to move the headline")
+      var bb = null, ofT = x.fillText, ofR = x.fill;
+      x.fillText = function (t, X, Y) { var m = x.measureText(t), w = m.width, sz = parseInt((x.font.match(/(\d+)px/) || [0, 40])[1]), Lx = x.textAlign === 'center' ? X - w / 2 : X, top = x.textBaseline === 'middle' ? Y - sz / 2 : Y - sz * .85; bb = bb ? { l: Math.min(bb.l, Lx), t: Math.min(bb.t, top), r: Math.max(bb.r, Lx + w), b: Math.max(bb.b, top + sz) } : { l: Lx, t: top, r: Lx + w, b: top + sz }; return ofT.call(x, t, X, Y) };
+      x.save(); x.translate(S.tx * W, S.ty * H); if (S.shadow && L !== 1 && L !== 4) { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 22; x.shadowOffsetY = 4 }
       if (L === 0 && head) { var f = fit(head.toUpperCase(), W - pad * 2 - 40, 104, 56, 3), lh = f.s * 1.08, bh = f.L.length * lh + 60, y0 = H * .64 - bh / 2; x.fillStyle = col; rr(pad - 20, y0, W - pad * 2 + 40, bh, 26); x.fill(); x.fillStyle = on; f.L.forEach(function (l, i) { x.fillText(l, pad + 10, y0 + 30 + lh * (i + .82)) }); if (sub) { x.font = '700 40px Inter, sans-serif'; x.fillStyle = '#fff'; x.fillText(sub, pad, y0 + bh + 66) } }
       if (L === 1 && head) { var f1 = fit(head, W - pad * 2 - 60, 84, 46, 3), lh1 = f1.s * 1.15, bh1 = f1.L.length * lh1 + (sub ? 120 : 70), y1 = H - bh1 - 90; x.fillStyle = 'rgba(255,255,255,.95)'; rr(pad - 20, y1, W - pad * 2 + 40, bh1, 30); x.fill(); x.fillStyle = col; rr(pad - 20, y1, 16, bh1, 8); x.fill(); x.fillStyle = '#111'; f1.L.forEach(function (l, i) { x.fillText(l, pad + 20, y1 + 35 + lh1 * (i + .8)) }); if (sub) { x.font = '600 38px Inter, sans-serif'; x.fillStyle = '#444'; x.fillText(sub, pad + 20, y1 + bh1 - 40) } }
       if (L === 2 && head) { var f2 = fit(head, W - pad * 2, 112, 60, 3), lh2 = f2.s * 1.06; x.fillStyle = '#fff'; f2.L.forEach(function (l, i) { x.fillText(l, pad, 170 + lh2 * i) }); x.fillStyle = col; x.fillRect(pad, 170 + lh2 * (f2.L.length - 1) + 40, 160, 14); if (sub) { x.font = '700 42px Inter, sans-serif'; x.fillStyle = '#fff'; x.fillText(sub, pad, 170 + lh2 * (f2.L.length - 1) + 120) } }
       if (L === 3 && head) { x.textAlign = 'center'; var f3 = fit('\u201c' + head + '\u201d', W - pad * 2 - 40, 96, 52, 5), lh3 = f3.s * 1.18, y3 = H / 2 - (f3.L.length * lh3) / 2 + lh3 * .75; x.fillStyle = '#fff'; f3.L.forEach(function (l, i) { x.fillText(l, W / 2, y3 + lh3 * i) }); if (sub) { x.font = '700 40px Inter, sans-serif'; x.fillStyle = col; x.fillText(sub, W / 2, y3 + lh3 * f3.L.length + 30) } x.textAlign = 'left' }
-      if (L === 4) { x.fillStyle = col; x.fillRect(0, area[3], W, H - area[3]); if (head) { var f4 = fit(head, W - pad * 2, 92, 48, 3), lh4 = f4.s * 1.1; x.fillStyle = on; f4.L.forEach(function (l, i) { x.fillText(l, pad, area[3] + 80 + lh4 * (i + .7)) }); if (sub) { x.font = '700 38px Inter, sans-serif'; x.fillText(sub, pad, area[3] + 80 + lh4 * (f4.L.length + .5) + 20) } } }
+      if (L === 4) { if (head) { var f4 = fit(head, W - pad * 2, 92, 48, 3), lh4 = f4.s * 1.1; x.fillStyle = on; f4.L.forEach(function (l, i) { x.fillText(l, pad, area[3] + 80 + lh4 * (i + .7)) }); if (sub) { x.font = '700 38px Inter, sans-serif'; x.fillText(sub, pad, area[3] + 80 + lh4 * (f4.L.length + .5) + 20) } } }
       if (L === 5 && head) { var f5 = fit(head, W - pad * 2, 96, 52, 3), lh5 = f5.s * 1.08, y5 = H - 150 - f5.L.length * lh5; x.fillStyle = '#fff'; f5.L.forEach(function (l, i) { x.fillText(l, pad, y5 + lh5 * (i + .8)) }); if (sub) { x.font = '700 40px Inter, sans-serif'; x.fillStyle = col; x.fillText(sub, pad, y5 + lh5 * f5.L.length + 50) } }
+      x.restore(); x.fillText = ofT; S._tb = bb ? { l: bb.l + S.tx * W - 30, t: bb.t + S.ty * H - 30, r: bb.r + S.tx * W + 30, b: bb.b + S.ty * H + 30 } : null;
+      if (S.selT && S._tb) { x.save(); x.setLineDash([14, 10]); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.85)'; rr(S._tb.l, S._tb.t, S._tb.r - S._tb.l, S._tb.b - S._tb.t, 18); x.stroke(); x.restore() }
       if (S.badge.trim() || L === 5) { var bt = (S.badge.trim() || 'NEW').toUpperCase(), R = 120, bx = W - R - 60, by = R + 70; x.save(); x.translate(bx, by); x.rotate(-.18); x.fillStyle = col; x.beginPath(); for (var k = 0; k < 24; k++) { var a2 = k / 24 * Math.PI * 2, rad = k % 2 ? R * .88 : R; x.lineTo(Math.cos(a2) * rad, Math.sin(a2) * rad) } x.closePath(); x.fill(); x.fillStyle = on; x.textAlign = 'center'; x.textBaseline = 'middle'; var bs = bt.length > 5 ? 44 : 64; x.font = '900 ' + bs + 'px Archivo, Inter, sans-serif'; x.fillText(bt, 0, 4); x.restore(); x.textAlign = 'left'; x.textBaseline = 'alphabetic' }
       if (S.name && biz.name) { x.font = '700 34px Inter, sans-serif'; var nw = x.measureText(biz.name).width, ny = L === 2 ? H - 60 : 64; x.fillStyle = 'rgba(0,0,0,.45)'; rr(pad - 20, ny - 46, nw + 40, 62, 31); x.fill(); x.fillStyle = '#fff'; x.fillText(biz.name, pad, ny - 4) }
     }
@@ -100,9 +132,13 @@
     ov.querySelectorAll('[data-col]').forEach(function (b) { b.onclick = function () { ov.querySelectorAll('[data-col]').forEach(function (q) { q.classList.toggle('on', q === b) }); S.col = b.dataset.col; draw() } });
     ov.querySelector('[data-pick]').oninput = function (e) { S.col = e.target.value; ov.querySelectorAll('[data-col]').forEach(function (q) { q.classList.remove('on') }); draw() };
     ov.querySelector('[data-f]').onchange = function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () { img = i; S.zoom = 1; S.ox = S.oy = 0; ov.querySelector('[data-r="zoom"]').value = 1; process() }; i.src = r.result }; r.readAsDataURL(f) };
-    var drag = null; cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, S.ox, S.oy]; cv.setPointerCapture(e.pointerId) });
-    cv.addEventListener('pointermove', function (e) { if (!drag) return; var k = cv.getBoundingClientRect(); S.ox = drag[2] + (e.clientX - drag[0]) / k.width; S.oy = drag[3] + (e.clientY - drag[1]) / k.height; draw() });
-    cv.addEventListener('pointerup', function () { drag = null });
+    var drag = null; cv.addEventListener('pointerdown', function (e) { var k = cv.getBoundingClientRect(), px = (e.clientX - k.left) / k.width * cv.width, py = (e.clientY - k.top) / k.height * cv.height, onT = S._tb && px >= S._tb.l && px <= S._tb.r && py >= S._tb.t && py <= S._tb.b;
+      drag = [e.clientX, e.clientY, onT ? S.tx : S.ox, onT ? S.ty : S.oy, onT]; S.selT = onT; cv.setPointerCapture(e.pointerId); draw() });
+    cv.addEventListener('pointermove', function (e) { if (!drag) return; var k = cv.getBoundingClientRect(), dx = (e.clientX - drag[0]) / k.width, dy = (e.clientY - drag[1]) / k.height;
+      if (drag[4]) { S.tx = Math.max(-.45, Math.min(.45, drag[2] + dx)); S.ty = Math.max(-.6, Math.min(.6, drag[3] + dy)); } else { S.ox = drag[2] + dx; S.oy = drag[3] + dy; } draw() });
+    cv.addEventListener('pointerup', function () { drag = null; setTimeout(function () { S.selT = false; draw() }, 700) });
+    ov.querySelector('[data-shadow]').onchange = function (e) { S.shadow = e.target.checked; draw() };
+    ov.querySelector('[data-reset]').onclick = function () { S.tx = S.ty = 0; S.ts = 1; ov.querySelector('[data-r="ts"]').value = 1; draw() };
     ov.querySelector('[data-dl]').onclick = function () { draw(); cv.toBlob(function (bl) { var n = ((biz.name || 'post') + '-post').replace(/[^a-z0-9]+/gi, '-') + '.png', f = new File([bl], n, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) navigator.share({ files: [f] }).catch(function () {}); else { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = n; a.click() } }, 'image/png') };
     ov.querySelector('[data-x]').onclick = function () { ov.remove() };
     draw();

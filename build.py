@@ -560,7 +560,7 @@ HV9 = f'''<section class="gm gx3" data-play data-3d data-step="0"><canvas class=
 </div></section>'''
 HV10 = f'''<section class="hx" data-scene data-step="0">
  <div class="hxbg" aria-hidden="true">
-  <video class="hxl on" data-k="street" autoplay muted loop playsinline preload="metadata" poster="/img/video/street-day.jpg"><source src="/img/video/street-day-m.mp4" type="video/mp4" media="(max-width:860px)"><source src="/img/video/street-day-hd.mp4" type="video/mp4"></video>
+  <video class="hxl on" data-k="street" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" preload="metadata" poster="/img/video/street-day.jpg"><source src="/img/video/street-day-m.mp4" type="video/mp4" media="(max-width:860px)"><source src="/img/video/street-day-hd.mp4" type="video/mp4"></video>
   <div class="hxl" data-k="barber" data-src="/img/home/barber.jpg"></div>
   <div class="hxl" data-k="cafe" data-src="/img/home/cafe.jpg"></div>
   <div class="hxl" data-k="groomer" data-src="/img/home/groomer.jpg"></div>

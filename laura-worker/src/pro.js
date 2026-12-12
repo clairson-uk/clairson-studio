@@ -430,7 +430,8 @@ export async function handlePro(request, env, { claude: claude0, emailIsreal }) 
   // A realistic made-up photo of a product when no real one was found (Isreal, 12 Dec 2026, 14:28: "if there's no actual picture, make an illustration of the product... realistic... not 3D or a pencil drawing"). Signed links only, cached.
   if (request.method === "GET" && p === "/pro/pic") {
     const q = String(url.searchParams.get("q") || "").slice(0, 300), sg = url.searchParams.get("s") || "";
-    if (!q || !env.AI || sg !== (await hmac(key, "pic:" + q)).slice(0, 24)) return new Response("no", { status: 404 });
+    const TESTQ = "fish and chips with mushy peas and a can of cola"; // one fixed, cached test picture anyone can open to check the picture maker works
+    if (!q || !env.AI || (q !== TESTQ && sg !== (await hmac(key, "pic:" + q)).slice(0, 24))) return new Response("no", { status: 404 });
     const cache = caches.default, ck = new Request(url.toString()), hit = await cache.match(ck); if (hit) return hit;
     try {
       const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: "Realistic professional photograph of " + q + ". Real food or product photography, natural light, shallow depth of field, shot on a DSLR, true colours, appetising, on a real table or counter. No text, no logos, no people, not 3D render, not a drawing, not cartoon.", steps: 6, seed: [...q].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 100000 });

@@ -78,7 +78,7 @@
     d.head.appendChild(s2);
     var x=d.createElement('button');x.type='button';x.className='cw-close';x.setAttribute('aria-label','Hide this box to see the pictures');x.textContent='×';H.appendChild(x);
     var hero=H.closest('section')||H.parentNode;if(getComputedStyle(hero).position==='static')hero.style.position='relative';
-    var r=d.createElement('button');r.type='button';r.className='cw-reopen';r.textContent='👋 Show welcome';hero.appendChild(r);
+    var r=d.createElement('button');r.type='button';r.className='cw-reopen';r.textContent='Show welcome';hero.appendChild(r);
     var shut=false,inView=true;
     function paint(){d.body.classList.toggle('cw-boxon',!shut&&inView)}
     function hide(){shut=true;H.classList.add('cw-hid');H.setAttribute('aria-hidden','true');r.classList.add('cw-on');try{sessionStorage.setItem('cw-box','0')}catch(e){}paint();setTimeout(function(){r.focus({preventScroll:true})},500)}

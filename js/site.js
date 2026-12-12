@@ -205,3 +205,20 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
   function warm(){order.forEach(load);cycle()}
   if(document.readyState==='complete')setTimeout(warm,600);else window.addEventListener('load',function(){setTimeout(warm,600)});
 })();
+
+/* Visit logger (12 Dec 2026): counts what people look at and click so we can improve the site.
+   No cookies, nothing saved on your device, no IP kept, nothing that says who you are. Daily totals only. */
+(function(){if(navigator.doNotTrack==='1'||window.globalPrivacyControl)return;
+var API='https://laura.clairson-uk.workers.dev/log',P=location.pathname.replace(/\/index\.html$/,'/'),D=matchMedia('(pointer:coarse)').matches||innerWidth<760?'m':'d',Q=[],t0=Date.now(),last='top',seen={},sc={},sent=0;
+function q(k,l){Q.push([k,String(l||'').replace(/\s+/g,' ').trim().slice(0,60)]);if(Q.length>=20)flush()}
+function flush(){if(!Q.length||sent>12)return;var body=JSON.stringify({a:'site',p:P,d:D,ev:Q.splice(0,40)});sent++;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([body],{type:'text/plain'}))))fetch(API,{method:'POST',body:body,keepalive:true}).catch(function(){})}catch(e){}}
+q('view','');try{var r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)q('ref',r.host.replace(/^www\./,'').replace(/^(l|m|lm)\./,''))}catch(e){}
+var params=new URLSearchParams(location.search);if(params.get('utm_source'))q('ref','campaign: '+params.get('utm_source').slice(0,30));
+function name(s){if(s.tagName==='FOOTER')return 'footer';var id=s.id,cls=(s.className&&String(s.className).match(/\bsx-[a-z0-9-]+/)||[])[0],h=s.querySelector('h1,h2,h3');return (h&&h.textContent.trim().slice(0,40))||id||cls||'section'}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var n=name(e.target);last=n;if(!seen[n]){seen[n]=1;q('sec',n)}}})},{threshold:.45});
+document.querySelectorAll('main section, main > div > section, .home2 > section, header.hero, footer').forEach(function(s){io.observe(s)})}
+addEventListener('scroll',function(){var h=document.documentElement,p=(scrollY+innerHeight)/h.scrollHeight;[25,50,75,100].forEach(function(m){if(p>=m/100-.02&&!sc[m]){sc[m]=1;q('scroll',m+'%')}})},{passive:true});
+document.addEventListener('click',function(e){var el=e.target.closest('a,button,[role=button],summary');if(!el||el.closest('form'))return;var l=(el.getAttribute('aria-label')||el.textContent||'').trim();if(!l&&el.href)l=new URL(el.href,location.href).pathname;q('click',l.slice(0,40))},true);
+function bye(){var s=(Date.now()-t0)/1000;q('time',s<10?'under 10s':s<30?'10 to 30s':s<120?'30s to 2 min':s<300?'2 to 5 min':'over 5 min');q('exit',last);flush()}
+var gone=0;addEventListener('pagehide',function(){if(!gone){gone=1;bye()}});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(!gone){gone=1;bye()}}else if(gone){gone=0;t0=Date.now()}});
+setInterval(flush,15000)})();

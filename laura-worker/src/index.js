@@ -16,6 +16,7 @@ import { checkin, morning, afternoon, handleCheckin } from "./checkin.js";
 import { handlePhone } from "./phone.js";
 import { handleHq } from "./hq.js";
 import { lauraVoice, serveAudio, coachVoice } from "./voice.js";
+import { handleLog, visitReport, visitTidy } from "./visits.js";
 import { handlePro, proWeekly, refreshTrends, improvePro, proNightlyTest, handleNightlyRoute } from "./pro.js";
 import { libFromChats } from "./library.js";
 
@@ -444,8 +445,9 @@ export default {
     if (request.method === "GET" && url.pathname.startsWith("/twilio/audio/")) return serveAudio(env, url.pathname);
     if (request.method === "POST" && url.pathname.startsWith("/twilio/checkin")) return lauraVoice(env, url.origin, await handleCheckin(request, env, { emailIsreal, claude }));
     if (request.method === "POST" && url.pathname.startsWith("/twilio/")) return lauraVoice(env, url.origin, await handleTwilio(request, env, emailIsreal, claude, ctx));
-    if (request.method !== "POST" || !["/chat", "/lead", "/event"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
+    if (request.method !== "POST" || !["/chat", "/lead", "/event", "/log"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
     if (!allowedOrigins(env).includes(origin)) return json({ error: "forbidden" }, 403, h);
+    if (url.pathname === "/log") return handleLog(request, env, ctx, h, json);
     if (url.pathname === "/event") {
       const kind = (await request.text().catch(() => "")).trim().slice(0, 20);
       if (!EVENT_KINDS.includes(kind)) return json({ error: "bad request" }, 400, h);
@@ -467,6 +469,8 @@ export default {
     const calls = { "47 7 * * 1-6": morning, "37 14 * * 1-6": afternoon, "7 19 * * 1-6": checkin };
     if (calls[event.cron]) { ctx.waitUntil(calls[event.cron](env, emailIsreal).catch((e) => console.log("checkin failed", String(e && e.message || e).slice(0, 120)))); return; }
     if (event.cron === "13 6 * * 1") ctx.waitUntil(proWeekly(env, { claude, emailIsreal }).catch((e) => console.log("pro weekly failed", String(e && e.message || e).slice(0, 120))));
+    // What visitors did on the site and in Laura Studio last week, as one plain email (12 Dec 2026)
+    if (event.cron === "13 6 * * 1") ctx.waitUntil(visitReport(env).then((t) => t && emailIsreal(env, "Clairson: what visitors did this week", t)).then(() => visitTidy(env)).catch((e) => console.log("visit report failed", String(e && e.message || e).slice(0, 120))));
     if (event.cron === "13 6 * * 1") ctx.waitUntil(improvePro(env, { claude, emailIsreal }).catch((e) => console.log("pro improve failed", String(e && e.message || e).slice(0, 120))));
     // Laura Studio's trend list: looked up fresh whenever it is more than 3 days old.
     if (event.cron === "7 7 * * *") ctx.waitUntil(proNightlyTest(env, { claude, emailIsreal }).catch((e) => console.log("pro nightly test failed", String(e && e.message || e).slice(0, 120))));

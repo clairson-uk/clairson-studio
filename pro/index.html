@@ -158,7 +158,7 @@ body.studio .bub .btn{background:#14161c;color:#fff;border:1px solid #14161c}bod
 const API='https://laura.clairson-uk.workers.dev',$=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* Visit logger (12 Dec 2026, Isreal: "where they're stuck, where they stopped, what they use the most"): daily counts only.
    No cookies, nothing stored, no IP kept, no person-level journeys, never what people type. */
-const VL={q:[],last:'opened',sent:0,off:navigator.doNotTrack==='1'||!!window.globalPrivacyControl};
+const VL={q:[],last:'opened',sent:0,off:navigator.doNotTrack==='1'||!!window.globalPrivacyControl||(()=>{try{return localStorage.getItem('cl-nocount')==='1'}catch(e){return false}})()};
 function vlog(k,l){if(VL.off)return;l=String(l||'').slice(0,60);if(k==='step'||k==='job'||k==='use')VL.last=(k==='job'?'job: ':'')+l;VL.q.push([k,l]);if(VL.q.length>=15)vflush()}
 function vflush(){if(VL.off||!VL.q.length||VL.sent>40)return;const body=JSON.stringify({a:'studio',p:'/pro/',d:matchMedia('(pointer:coarse)').matches?'m':'d',ev:VL.q.splice(0,40)});VL.sent++;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(API+'/log',new Blob([body],{type:'text/plain'}))))fetch(API+'/log',{method:'POST',body,keepalive:true}).catch(()=>{})}catch(e){}}
 addEventListener('pagehide',()=>{vlog('leave',VL.last);vflush()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){vlog('leave',VL.last);vflush()}});setInterval(vflush,20000);

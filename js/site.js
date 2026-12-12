@@ -208,7 +208,7 @@ if(location.pathname.indexOf('/start')===0){try{fetch('https://laura.clairson-uk
 
 /* Visit logger (12 Dec 2026): counts what people look at and click so we can improve the site.
    No cookies, nothing saved on your device, no IP kept, nothing that says who you are. Daily totals only. */
-(function(){if(navigator.doNotTrack==='1'||window.globalPrivacyControl)return;
+(function(){var no=0;try{no=localStorage.getItem('cl-nocount')==='1'}catch(e){}if(no||navigator.doNotTrack==='1'||window.globalPrivacyControl)return;
 var API='https://laura.clairson-uk.workers.dev/log',P=location.pathname.replace(/\/index\.html$/,'/'),D=matchMedia('(pointer:coarse)').matches||innerWidth<760?'m':'d',Q=[],t0=Date.now(),last='top',seen={},sc={},sent=0;
 function q(k,l){Q.push([k,String(l||'').replace(/\s+/g,' ').trim().slice(0,60)]);if(Q.length>=20)flush()}
 function flush(){if(!Q.length||sent>12)return;var body=JSON.stringify({a:'site',p:P,d:D,ev:Q.splice(0,40)});sent++;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([body],{type:'text/plain'}))))fetch(API,{method:'POST',body:body,keepalive:true}).catch(function(){})}catch(e){}}

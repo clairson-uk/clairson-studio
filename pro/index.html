@@ -115,6 +115,9 @@ body.studio .gapn{color:#4a4e58}
 body.studio .bub b[style*='FFD43B']{color:#9a7300!important}body.studio .bub .ai,body.studio .bub i.ai{background:#14161c;color:#FFD43B}
 @media (max-width:600px){body.studio .bub{width:min(300px,80vw);font-size:13px;padding:12px 13px;border-radius:18px}body.studio .bub b{font-size:14px}}
 body.studio .bub::after{content:'Tap anywhere in the studio to close';display:block;margin-top:8px;font-size:11px;color:#8a8f99;letter-spacing:.02em}
+#wholeview{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:21}
+#coach{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:22;max-width:min(92vw,560px);text-align:center;padding:10px 16px;border-radius:18px;background:rgba(20,22,28,.82);color:#fff;font:500 13.5px/1.45 Inter,system-ui,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .5s,transform .5s;animation:coachin .6s ease}#coach b{color:#FFD43B;font-weight:700}#coach.off{opacity:0;transform:translate(-50%,8px)}@keyframes coachin{from{opacity:0;transform:translate(-50%,10px)}}
+body.studio .bub::after{content:'Tap anywhere in the studio to close'}
 </style>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'Bricolage Grotesque';src:url(/fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}@font-face{font-family:'Archivo';src:url(/fonts/archivo-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}#panel h2,#panel h3,#start h2,.card h3,.big1,#ptitle{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;letter-spacing:-.015em}h2,h3{text-wrap:balance}p,li{text-wrap:pretty}</style></head>
 <body>
@@ -208,7 +211,7 @@ const sun=new THREE.DirectionalLight('#fff0d8',1.6);sun.castShadow=true;sun.shad
 // The Studio is the front page (Isreal, 12 Dec 2026, 09:12: "Let's go for the studio... change it to the studio"). ?street shows the old high street.
 const STUDIO=!new URLSearchParams(location.search).has('street');
 // ---------- the high street (after the home page street) ----------
-const LEN=150,HALF=8,BX=STUDIO?8.6:HALF-1,BZ=STUDIO?11.6:LEN/2-3;
+const LEN=150,HALF=8,BX=STUDIO?8:HALF-1,BZ=STUDIO?10.8:LEN/2-3;
 const paveT=tex(512,512,(x,w,h)=>{x.fillStyle='#b8b2a6';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=0;k<5;k++){const o=r%2?64:0,v=200+Math.floor(hash(r,k)*26-13);x.fillStyle=`rgb(${v},${v-6},${v-14})`;x.fillRect(k*128+o-64+2,r*64+2,124,60)}
   x.strokeStyle='rgba(60,55,50,.35)';x.lineWidth=2;for(let r=0;r<=8;r++){x.beginPath();x.moveTo(0,r*64);x.lineTo(w,r*64);x.stroke()}},[4,LEN/8]);
 const paveM=new THREE.MeshStandardMaterial({map:paveT,roughness:.85,metalness:0});
@@ -1427,7 +1430,10 @@ function buildStudio(){const W=20,D=26,HT=6.6,g=new THREE.Group();scene.add(g);S
   // you come in through the door, the crew and Laura are at work
   me.g.position.set(-.6,0,4.2);me.g.rotation.y=Math.PI*1.15;people.forEach(q=>{if(q.ring)q.ring.visible=false});try{setView('third')}catch(e){}const port=innerWidth<innerHeight;if(port){cam.fov=70;cam.updateProjectionMatrix();ctl.maxDistance=22}cam.position.set(port?-9:-7.6,port?7.2:4.8,12.5);ctl.target.set(port?1.4:2.4,port?.6:1.4,port?-2.6:-1);cam.lookAt(ctl.target);ctl.update();
   // calm UI words
-  document.title='Laura Pro: your AI marketing studio · Clairson';document.body.classList.add('studio')}
+  document.title='Laura Pro: your AI marketing studio · Clairson';document.body.classList.add('studio');
+  // how to get around (Isreal, 12 Dec 2026: "let them know that they can tap around... that's the way to move around")
+  const ov=document.createElement('button');ov.id='wholeview';ov.type='button';ov.className='chip';ov.textContent='Whole studio';ov.onclick=()=>{if(STU.seated)studioStand();if(view==='first')setView('third');const port=innerWidth<innerHeight;cam.position.set(port?-9:-7.6,port?6:4.8,12.3);ctl.target.set(port?1.4:2.4,port?.9:1.4,port?-2.6:-1);ctl.update()};document.body.appendChild(ov);
+  if(!store.get('coach')){const c=document.createElement('div');c.id='coach';c.innerHTML='<b>Tap the floor</b> to walk · <b>drag</b> to look around · <b>pinch</b> to zoom · <b>tap</b> anyone to talk';document.body.appendChild(c);const off=()=>{c.classList.add('off');store.set('coach',1);setTimeout(()=>c.remove(),600)};setTimeout(off,9000);R.domElement.addEventListener('pointerdown',()=>setTimeout(off,1500),{once:true})}}
 function paintStudio(){const P=STU.P;if(!P.work)return;try{paintWork(P.work);paintFound(P.found);paintDeals(P.deals);paintCal(P.cal)}catch(e){}Object.values(P).forEach(q=>q.t.needsUpdate=true)}
 function studioWx(){const H=+new Date().toLocaleString('en-GB',{hour:'numeric',hour12:false,timeZone:'Europe/London'}),night=H<7||H>=19;
   const S=night?['#0e1530','#2a3260','#c9a06a',.35,'#ffcf96']:H<10?['#9fc3ea','#f6dcc0','#fff2df',1.1,'#fff1dc']:H<16?['#8fb8ea','#d8e7f6','#ffffff',1.25,'#fffaf0']:['#5a6fb0','#f3a978','#ffd9a8',1.0,'#ffc890'];
@@ -1462,11 +1468,14 @@ function studioTick(dt,t){crewLife(dt);people.forEach(q=>{if(q.plate&&q!==me){q.
     if(d.flash>0)d.flash=Math.max(0,d.flash-dt*.8);
     if(b||d.flash>0||d._last!==b){if(!d._nt||t>d._nt){drawScreen(d,c,d.k,t);d._nt=t+.12}d._last=b}});
   if(!STU.seated&&!$('#panel').classList.contains('open')&&(t%4)<dt*1.5)paintStudio();
-  if(STU.seated&&STU.tw){const w=STU.tw;if(w.k<1){w.k=Math.min(1,w.k+dt*1.4);const e=1-Math.pow(1-w.k,3);cam.position.lerpVectors(w.fp,w.tp,e);ctl.target.lerpVectors(w.ft,w.tt,e);cam.lookAt(ctl.target)}}}
-function studioSit(){if(STU.seated)return studioStand();hush();if(view==='first')setView('third');STU.seated=true;STU.save={p:cam.position.clone(),t:ctl.target.clone()};ctl.enabled=false;
+  if(STU.seated&&STU.tw&&!STU.free){const w=STU.tw;if(w.k<1){w.k=Math.min(1,w.k+dt*1.4);const e=1-Math.pow(1-w.k,3);cam.position.lerpVectors(w.fp,w.tp,e);ctl.target.lerpVectors(w.ft,w.tt,e);cam.lookAt(ctl.target)}
+    // sitting is not a fixed frame (Isreal, 12 Dec 2026, 09:48): drag to look along the wall, pinch or scroll to zoom in on any panel
+    else{STU.free=true;Object.assign(ctl,{enabled:true,minDistance:2,maxDistance:8.2,minAzimuthAngle:Math.PI/2-1.05,maxAzimuthAngle:Math.PI/2+1.05,minPolarAngle:.95,maxPolarAngle:1.95,enablePan:true,screenSpacePanning:true})}}
+  if(STU.seated&&STU.free){ctl.target.x=-9.4;ctl.target.y=Math.max(1.2,Math.min(4.8,ctl.target.y));ctl.target.z=Math.max(-8,Math.min(10.5,ctl.target.z))}}
+function studioSit(){if(STU.seated)return studioStand();hush();if(view==='first')setView('third');STU.seated=true;STU.free=false;STU.save={p:cam.position.clone(),t:ctl.target.clone(),min:ctl.minDistance,max:ctl.maxDistance,minA:ctl.minAzimuthAngle,maxA:ctl.maxAzimuthAngle,minP:ctl.minPolarAngle,maxP:ctl.maxPolarAngle,pan:ctl.enablePan};ctl.enabled=false;
   const L=new THREE.Vector3(-2.2,2.5,-3.2),tt=new THREE.Vector3(-9.8,3.1,-3.2);STU.tw={fp:cam.position.clone(),ft:ctl.target.clone(),tp:L,tt,k:0};
   let b=$('#stand');if(!b){b=document.createElement('button');b.id='stand';b.type='button';b.className='chip y';b.textContent='Stand up';b.onclick=studioStand;document.body.appendChild(b)}b.hidden=false;document.body.classList.add('seated');paintStudio()}
-function studioStand(){if(!STU.seated)return;STU.seated=false;ctl.enabled=view!=='first';cam.position.copy(STU.save.p);ctl.target.copy(STU.save.t);ctl.update();const b=$('#stand');if(b)b.hidden=true;document.body.classList.remove('seated')}
+function studioStand(){if(!STU.seated)return;STU.seated=false;STU.free=false;const S=STU.save;Object.assign(ctl,{minDistance:S.min,maxDistance:S.max,minAzimuthAngle:S.minA,maxAzimuthAngle:S.maxA,minPolarAngle:S.minP,maxPolarAngle:S.maxP,enablePan:S.pan});ctl.enabled=view!=='first';cam.position.copy(STU.save.p);ctl.target.copy(STU.save.t);ctl.update();const b=$('#stand');if(b)b.hidden=true;document.body.classList.remove('seated')}
 function mergeStatic(){try{const keep=new Set([...picks,mk,rainP,stars]),groups=new Map(),drop=[],tmp=new THREE.Matrix4(),nm=new THREE.Matrix3();
   const sig=m=>[m.type,m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.transparent,m.opacity,m.side,m.toneMapped,m.fog,m.depthWrite,m.flatShading,m.map?m.map.uuid:'',m.alphaTest].join('|');
   const dynUp=o=>{for(let p=o;p&&p!==scene;p=p.parent)if(p.userData&&p.userData.dyn)return true;return false};
@@ -1505,7 +1514,7 @@ let lampT=0,skipN=0;const panelEl=$('#panel');
   lauraLife(dt);walkers.forEach(w=>{const p=w.p.g.position;p.z+=w.dir*w.sp*dt;if(p.z>LEN/2-4)w.dir=-1;if(p.z<-LEN/2+4)w.dir=1;w.p.g.rotation.y=w.dir>0?0:Math.PI;play(w.p,'Walking')});
   if(rainP.visible){const a=rainG.attributes.position.array,sn=PRESETS[wx].snow,fall=sn?2.2:22;for(let i=0;i<RN;i++){a[i*3+1]-=fall*dt;if(sn)a[i*3]+=Math.sin(t+i)*dt*.4;if(a[i*3+1]<0){a[i*3+1]=25;a[i*3]=me.g.position.x+(Math.random()-.5)*40;a[i*3+2]=me.g.position.z+(Math.random()-.5)*60}}rainG.attributes.position.needsUpdate=true}
   sun.target.position.copy(me.g.position);sun.position.copy(me.g.position).add(sunOff.set(...PRESETS[wx].sun[2]));
-  if(view==='first'){cam.position.copy(me.g.position).add(v.set(0,3.3,0));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw+Math.PI,0)}else{if(!(CQ.c||CQ.q.length)&&!(STU.seated))ctl.update();if(!ROOM.on&&!ROOM.walk&&!STU.seated){const lim=STUDIO?9.3:view==='top'||cam.position.y>22?HALF+10:HALF-.9;if(Math.abs(cam.position.x)>lim)cam.position.x=Math.sign(cam.position.x)*lim;const zl=STUDIO?12.4:LEN/2-3;if(Math.abs(cam.position.z)>zl)cam.position.z=Math.sign(cam.position.z)*zl;if(Math.abs(ctl.target.x)>(STUDIO?9:HALF-1))ctl.target.x=Math.sign(ctl.target.x)*(STUDIO?9:HALF-1)}if(cam.position.y<1.6&&!ROOM.on&&!ROOM.walk&&!STU.seated)cam.position.y=1.6;if(STUDIO&&cam.position.y>6.1)cam.position.y=6.1}
+  if(view==='first'){cam.position.copy(me.g.position).add(v.set(0,3.3,0));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw+Math.PI,0)}else{if(!(CQ.c||CQ.q.length)&&!(STU.seated&&!STU.free))ctl.update();if(!ROOM.on&&!ROOM.walk&&!STU.seated){const lim=STUDIO?9.3:view==='top'||cam.position.y>22?HALF+10:HALF-.9;if(Math.abs(cam.position.x)>lim)cam.position.x=Math.sign(cam.position.x)*lim;const zl=STUDIO?12.4:LEN/2-3;if(Math.abs(cam.position.z)>zl)cam.position.z=Math.sign(cam.position.z)*zl;if(Math.abs(ctl.target.x)>(STUDIO?9:HALF-1))ctl.target.x=Math.sign(ctl.target.x)*(STUDIO?9:HALF-1)}if(cam.position.y<1.6&&!ROOM.on&&!ROOM.walk&&!STU.seated)cam.position.y=1.6;if(STUDIO&&!ROOM.on){cam.position.x=Math.max(-9.5,Math.min(9.4,cam.position.x));cam.position.z=Math.max(-12.5,Math.min(12.5,cam.position.z));cam.position.y=Math.max(.9,Math.min(6.1,cam.position.y))}}
   if((lampT+=dt)>.6){lampT=0;lampNear()}
   const covered=panelEl.classList.contains('open')&&panelEl.offsetWidth>=innerWidth-24;if(!covered||(++skipN%20===0))R.render(scene,cam);
   if(bubAt&&!bub.hidden){const p=bubAt.g.getWorldPosition(v).clone();p.y+=bubAt.h+.9;p.project(cam);if(p.z>1){bub.style.opacity=0}else{bub.style.opacity=1;bub.style.left=Math.max(170,Math.min(innerWidth-170,(p.x+1)/2*innerWidth))+'px';bub.style.top=Math.max((bub._h||(bub._h=bub.offsetHeight))+66,Math.min(innerHeight-90,(1-p.y)/2*innerHeight))+'px'}}

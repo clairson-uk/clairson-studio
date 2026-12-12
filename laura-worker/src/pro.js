@@ -831,6 +831,11 @@ Research like the sharpest marketing manager in this exact trade. Use web search
       (data.items || []).forEach((it) => { it.rivals = (it.rivals || []).filter((r) => r && r.price && ok(r.link)); if (!it.rivals.length && it.verdict !== "unknown") { it.verdict = "unknown"; it.low = it.high = ""; } });
       if (kind === "productcheck") data.rivals = (data.rivals || []).filter((r) => r && r.price && ok(r.link));
       if (kind === "trending" || kind === "gaps") (data.products || []).forEach((x) => { if (!ok(x.link) || /\/(news|blog|blogs|article|articles|press|insights|magazine)\b|federation|association|\.gov\.|wikipedia|bbc\.|theguardian|independent\.co|forbes|mintel|statista|kantar/i.test(String(x.link))) x.link = ""; });
+      // Make it visual (Isreal, 12 Dec 2026, 14:19: "too many words... make it visual, something they can see"): a free example photo for each product or service.
+      if (["trending", "gaps", "compare"].includes(kind)) {
+        const L = kind === "compare" ? (data.items || []) : (data.products || []);
+        await Promise.all(L.slice(0, 8).map(async (x) => { const nm = String(x.name || x.product || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" "); if (!nm) return; const ph = await commonsPhoto(nm).catch(() => null); if (ph && ph.url) { x.pic = ph.url; x.picby = ph.credit || ""; } }));
+      }
       // The summary and the list must agree (Isreal's screenshots, 11 Dec 2026, 20:25: the summary said Chop Life and OG's Kitchen
       // were left out, but both were still listed). Anyone the summary says was left out is taken off the list.
       if (Array.isArray(data.competitors) && data.summary) {

@@ -1093,3 +1093,20 @@ form:not(.ask),.bc{background:var(--glass)!important;border:1px solid var(--glas
 .tiers .tier.studio.studio{background:linear-gradient(160deg,#14161c,#232634)!important;color:#fff!important;border:1px solid #FFD43B!important}.tier.studio h3,.tier.studio .pr,.tier.studio .pr small{color:#fff!important}.tier.studio .for,.tier.studio li,.tier.studio .set{color:rgba(255,255,255,.84)!important}.tier.studio h4{color:#FFD43B!important}.tier.studio li::marker{color:#FFD43B}.tier.studio .tmore summary{background:rgba(255,255,255,.1);color:#fff}
 
 .tmore summary{white-space:nowrap}
+/* Home: every section its own look, more of the page used (12 Dec 2026, 13:30) */
+@media(min-width:1100px){.home2 .wrap{max-width:1360px}}
+.home2 .tabs{background:linear-gradient(180deg,#fff 0,#fff 70%,var(--panel) 100%)}
+.home2 .tabs .tabp > section:first-child .head h2{font-size:clamp(34px,4.4vw,60px)}
+.home2 .sx-jr{background:radial-gradient(1200px 500px at 85% 0%,rgba(31,60,255,.16),transparent 60%),linear-gradient(180deg,#eef1ff,#f7f8ff);border-block:1px solid #dfe4ff}
+.home2 .sx-jr .eyebrow{background:var(--co);color:#fff}
+.home2 .sx-facts{background:#fff;position:relative}
+.home2 .sx-facts::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--co),var(--yel))}
+.home2 .sx-facts .head{text-align:center;display:block;max-width:820px;margin-inline:auto}
+.home2 .sx-facts .head .lede{margin-inline:auto}
+.home2 .sx-chk{background:var(--night)!important;color:#fff}
+.home2 .sx-chk h2,.home2 .sx-chk h3,.home2 .sx-chk p{color:inherit}
+.home2 .sx-next{background:linear-gradient(180deg,#fff9e3,#fffdf5)!important;border-top:1px solid #f3e3a6}
+.home2 .sx-next .eyebrow{background:var(--yel);color:var(--ink)}
+/* Every page: wider on big screens, and plain sections alternate their background so each one reads as its own block (12 Dec 2026, 13:30) */
+@media(min-width:1100px){main .wrap{max-width:1320px}}
+main > section.band:not(.night):not(.panel):not(.phero):not(.solo):not([class*="sx-"]):nth-of-type(even){background:linear-gradient(180deg,#f6f7fc,#fbfbfe)}

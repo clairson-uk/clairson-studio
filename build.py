@@ -881,7 +881,17 @@ SEC['gallery'] = f'''<section class="band" style="padding-top:0"><div class="wra
  <div class="row" style="margin-top:36px"><a class="btn b" href="/work/">See all our work {AR}</a><a class="btn o" href="{BOOK}" target="_blank" rel="noopener">Want yours? Book a free call</a></div>
 </div></section>'''
 _jr = JOURNEY.replace('<div class="jv"><img src="/img/work/plumb-m.jpg" alt="A phone website designed by Clairson" loading="lazy"></div>', f'<div class="jv jvm">{phone_mock("plumber")}</div>')
-NEWHOME = _noc(HV10 + MARQ + SEC["facts"] + _jr + _tabs() + SEC["tail"])
+# Home order and look (Isreal and friends, 12 Dec 2026, 13:30: "anyone that lands should understand what it's all about... each section differentiated... use more of the page... intuitive"):
+# what we do first, then how customers find you, then the numbers, then the free check, then the next step. Each section gets its own background and layout.
+NEWHOME = _noc(HV10 + MARQ + _tabs() + _jr + SEC["facts"] + SEC["tail"])
+def _sx(h, marker, cls):
+    i = h.find(marker)
+    if i < 0: return h
+    j = h.rfind('<section class="', 0, i)
+    return h if j < 0 else h[:j] + '<section class="' + cls + ' ' + h[j + len('<section class="'):]
+for _mk, _c in [("Scroll. Search.", "sx-jr"), ("What working with", "sx-facts"), ("Where is your", "sx-chk"), ("Pick your next step", "sx-next")]:
+    NEWHOME = _sx(NEWHOME, _mk, _c)
+NEWHOME = '<div class="home2">' + NEWHOME + '</div>'
 _pv = {"websites": site_mock("barber"), "ads": ad_feed("cafe") + ad_story("barber") + ad_feed("plumber", True), "social": reel("cafe") + reel("groomer") + reel("barber"), "strategy": STRAT}
 NEWHOME = _re.sub(r'<img src="/img/work/ad-barber\.jpg"[^>]*>', '<span class="jvbg" style="position:absolute;inset:0;background:url(/img/scene/barber.jpg) center/cover" role="img" aria-label="A short video ad for a barber"></span>', NEWHOME)
 NEWHOME = _re.sub(r'<img src="/img/work/svc-(websites|ads|social|strategy)\.jpg"[^>]*>', lambda m: f'<div class="picv pv-{m.group(1)}">{_pv[m.group(1)]}</div>', NEWHOME)

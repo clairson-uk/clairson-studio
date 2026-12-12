@@ -545,6 +545,63 @@ If you can't find 3 different ones that are real and current, give fewer rather 
 If you could not confirm a trend is current from this month's results, set "general": true. Never name a song. Never invent a number or a link.` },
     };
     const b = await request.json().catch(() => null);
+    // Sign-in with a verified email and a username (Isreal, 12 Dec 2026, 11:22: "tied to a verified email... they need an entry to it, because it's premium").
+    // A 6-digit code is emailed (typed in, so it works in the iPhone home-screen app too). The studio is saved under the account, so it opens on any device.
+    // Switched on by setting the RESEND_KEY secret; until then the studio works as before.
+    const AUTH_ON = Boolean(env.RESEND_KEY);
+    const authDb = async () => { for (const q of ["CREATE TABLE IF NOT EXISTS lp_codes (eh TEXT PRIMARY KEY, code_h TEXT, exp INTEGER, tries INTEGER)", "CREATE TABLE IF NOT EXISTS lp_accounts (eh TEXT PRIMARY KEY, email TEXT, username TEXT UNIQUE, created TEXT, profile TEXT, updated TEXT)"]) await env.DB.prepare(q).run().catch(() => {}); };
+    const normEmail = (e) => String(e || "").trim().toLowerCase().slice(0, 120);
+    const okEmail = (e) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e);
+    const ehOf = async (e) => (await hmac(key, "lp-email:" + e)).slice(0, 24);
+    const tokFor = async (eh) => { const exp = String(Date.now() + 180 * 864e5); return eh + "." + exp + "." + (await hmac(key, "lp1." + eh + "." + exp)); };
+    const tokEh = async (t) => { const m = String(t || "").match(/^([A-Za-z0-9_-]{24})\.(\d{13})\.([A-Za-z0-9_-]+)$/); if (!m || Number(m[2]) < Date.now()) return ""; return same(m[3], await hmac(key, "lp1." + m[1] + "." + m[2])) ? m[1] : ""; };
+    if (b && b.auth) {
+      if (b.auth === "status") return reply({ on: AUTH_ON });
+      if (!AUTH_ON) return reply({ error: "Sign-in isn't open yet." }, 503);
+      await authDb();
+      const ip0 = request.headers.get("cf-connecting-ip") || "x", whoA = "auth:" + (await hmac(key, ip0)).slice(0, 16), dA = today();
+      if (b.auth === "start") {
+        const email = normEmail(b.email);
+        if (!okEmail(email)) return reply({ error: "That email doesn't look right. Check it and try again." }, 400);
+        const nA = ((await one(env, "SELECT n FROM usage WHERE day = ? AND who = ?", dA, whoA)) || {}).n || 0;
+        if (nA >= 8) return reply({ error: "That's a lot of codes today. Try again tomorrow, or email clairson.uk@gmail.com." }, 429);
+        const eh = await ehOf(email), acct = await one(env, "SELECT username FROM lp_accounts WHERE eh = ?", eh);
+        const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+        await env.DB.prepare("INSERT INTO lp_codes (eh, code_h, exp, tries) VALUES (?, ?, ?, 0) ON CONFLICT(eh) DO UPDATE SET code_h = excluded.code_h, exp = excluded.exp, tries = 0").bind(eh, await sha(eh + ":" + code), Date.now() + 15 * 60000).run();
+        await env.DB.prepare("INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1").bind(dA, whoA).run().catch(() => {});
+        const sent = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_KEY, "content-type": "application/json" }, body: JSON.stringify({ from: env.RESEND_FROM || "Laura at Clairson <laura@clairson.co.uk>", to: [email], subject: `${code} is your Laura Pro code`, text: `Your Laura Pro code is ${code}\n\nType it into Laura Pro to open your studio. It lasts 15 minutes.\n\nIf you didn't ask for this, ignore this email.\n\nClairson, Milton Keynes. Laura is an AI marketing assistant.` }) }).then((r) => r.ok).catch(() => false);
+        if (!sent) return reply({ error: "I couldn't send the code just now. Try again in a minute." }, 502);
+        return reply({ ok: true, existing: Boolean(acct), username: acct ? acct.username : "" });
+      }
+      if (b.auth === "verify") {
+        const email = normEmail(b.email), eh = await ehOf(email), row = await one(env, "SELECT code_h, exp, tries FROM lp_codes WHERE eh = ?", eh);
+        if (!row || row.exp < Date.now() || row.tries >= 5) return reply({ error: "That code has run out. Ask for a new one." }, 400);
+        if (!same(row.code_h, await sha(eh + ":" + String(b.code || "").replace(/\D/g, "")))) { await env.DB.prepare("UPDATE lp_codes SET tries = tries + 1 WHERE eh = ?").bind(eh).run(); return reply({ error: "That code isn't right. Check the email and try again." }, 400); }
+        let acct = await one(env, "SELECT username, profile FROM lp_accounts WHERE eh = ?", eh);
+        if (!acct) {
+          const u = String(b.username || "").trim().replace(/^@/, "").toLowerCase();
+          if (!/^[a-z0-9._]{3,30}$/.test(u)) return reply({ error: "Pick a username of 3 to 30 letters, numbers, dots or underscores.", needUser: true }, 400);
+          if (await one(env, "SELECT eh FROM lp_accounts WHERE username = ?", u)) return reply({ error: "That username is taken. Try another.", needUser: true }, 409);
+          await env.DB.prepare("INSERT INTO lp_accounts (eh, email, username, created, profile, updated) VALUES (?, ?, ?, ?, '', ?)").bind(eh, email, u, new Date().toISOString(), new Date().toISOString()).run();
+          acct = { username: u, profile: "" };
+        }
+        await env.DB.prepare("DELETE FROM lp_codes WHERE eh = ?").bind(eh).run();
+        let prof = null; try { prof = acct.profile ? JSON.parse(acct.profile) : null; } catch (e) {}
+        return reply({ ok: true, token: await tokFor(eh), username: acct.username, profile: prof });
+      }
+      const eh = await tokEh(b.token);
+      if (!eh) return reply({ error: "Please sign in again.", signin: true }, 401);
+      if (b.auth === "save") {
+        const pj = JSON.stringify(b.profile && typeof b.profile === "object" ? b.profile : {});
+        if (pj.length > 24000) return reply({ error: "too big" }, 400);
+        await env.DB.prepare("UPDATE lp_accounts SET profile = ?, updated = ? WHERE eh = ?").bind(pj, new Date().toISOString(), eh).run();
+        return reply({ ok: true });
+      }
+      if (b.auth === "me") { const a = await one(env, "SELECT username, profile FROM lp_accounts WHERE eh = ?", eh); let prof = null; try { prof = a && a.profile ? JSON.parse(a.profile) : null; } catch (e) {} return reply({ ok: Boolean(a), username: a ? a.username : "", profile: prof }); }
+      return reply({ error: "bad request" }, 400);
+    }
+    const acctEh = AUTH_ON ? await tokEh(b && b.lpt) : "";
+    if (AUTH_ON && !acctEh && b && b.crew !== "feedback" && !(typeof b.pass === "string" && b.pass.length > 20) && !String(env.OWNER_IPS || "").split(",").map((x) => x.trim()).filter(Boolean).includes(request.headers.get("cf-connecting-ip") || "") && !same(String(request.headers.get("x-nightly-test") || ""), key)) return reply({ error: "Sign in to open your studio.", signin: true }, 401);
     // Owner feedback from inside Laura Pro (Isreal, 11 Dec 2026: five owners try it and tell us what to improve).
     if (b && b.crew === "feedback") {
       const f = (k, n) => String(b[k] || "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -651,7 +708,7 @@ Up to 4 matches, best first, only businesses you actually found, never guess. If
     // Counted three ways, all scrambled: the IP address, a random code saved in the browser, and the device's screen and settings joined to the network.
     const devId = typeof b.dev === "string" && /^[a-z0-9]{8,40}$/i.test(b.dev) ? "try:d:" + (await hmac(key, b.dev)).slice(0, 16) : "";
     const devKey = typeof b.dk === "string" && b.dk.length > 8 ? "try:k:" + (await hmac(key, b.dk.slice(0, 200) + "|" + ip.split(/[.:]/).slice(0, 2).join("."))).slice(0, 16) : "";
-    const FREEKEYS = [who, devId, devKey].filter(Boolean);
+    const FREEKEYS = (AUTH_ON ? [who, acctEh ? "try:a:" + acctEh : ""] : [who, devId, devKey]).filter(Boolean);
     const nFree1 = async (w) => ((await one(env, "SELECT n FROM usage WHERE day = 'free' AND who = ?", w)) || {}).n || 0;
     const nFree = async () => Math.max(0, ...(await Promise.all(FREEKEYS.map(nFree1))));
     if (owner) { if (!TEST_PHASE && (await n(who)) >= 60) return reply({ error: "That's 60 owner test jobs today, the cap that protects Laura's AI credit (11 Dec 2026: testing used the whole credit in a day). It resets at midnight.", limit: true }, 429); }

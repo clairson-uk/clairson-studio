@@ -249,6 +249,7 @@ async function handleChat(request, env, h, ctx) {
   } catch (e) {
     console.log("laura upstream error", e.status || "");
     const busy = e.status === 429 || e.status === 529;
+    if (e.credit) return json({ error: "I'm taking a short break right now, back very soon. If you'd like help, email clairson.uk@gmail.com and Isreal will reply." }, 503, h);
     return json({ error: busy ? "I'm very busy right now. Try again in a minute." : "Something went wrong on my side. Try again, or email clairson.uk@gmail.com." }, 502, h);
   }
 }

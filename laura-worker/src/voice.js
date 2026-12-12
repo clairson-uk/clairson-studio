@@ -48,6 +48,21 @@ async function ttsKey(env, text) {
 const COACH = "\u0001coach:";
 const COACH_T = "\u0001coachT:";
 const THEO_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // ElevenLabs premade warm British male, used as "Theo" (Isreal, 11 Dec 2026)
+// Cheap backup voice (Isreal, 12 Dec 2026, 20:47: "bring the most efficient options first"): Deepgram Aura-2 on
+// Cloudflare Workers AI, about $0.03 per 1,000 characters against ElevenLabs' far higher rate. Used when ElevenLabs
+// refuses or fails. "pandora" is meant to be a British female voice: check it by ear on a real call.
+async function deepgramAudio(env, key, text) {
+  if (!env.AI) throw new Error("no AI binding");
+  const out = await env.AI.run("@cf/deepgram/aura-2-en", { text: String(text).replace(/!/g, ".").slice(0, 1900), speaker: env.BACKUP_VOICE || "pandora", encoding: "mp3" });
+  let audio;
+  if (out instanceof ReadableStream) audio = new Uint8Array(await new Response(out).arrayBuffer());
+  else if (out && out.audio) audio = Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0));
+  else if (out instanceof ArrayBuffer || ArrayBuffer.isView(out)) audio = new Uint8Array(out.buffer || out);
+  if (!audio || audio.length < 500) throw new Error("deepgram empty");
+  await env.DB.prepare("UPDATE tts_cache SET audio = ? WHERE key = ?").bind(audio, key).run();
+  return audio;
+}
+
 async function makeAudio(env, key, text) {
   // Filming coach lines (Isreal, 11 Dec 2026: "make it very clear and very smooth"): the higher quality model and full
   // quality audio. Phone calls keep the fast model, because there speed matters most.
@@ -64,6 +79,7 @@ async function makeAudio(env, key, text) {
     // Voice account refused (401 bad key or out of characters, 402, 429): stop using it for 30 minutes so calls fall
     // back to the basic Twilio voice instead of Twilio saying "application error" (Isreal, 12 Dec 2026, 20:29).
     if ([401, 402, 403, 429].includes(r.status)) await env.DB.prepare("INSERT OR REPLACE INTO tts_cache (key, audio, chars, created, text) VALUES ('down', ?, 0, ?, ?)").bind(new Uint8Array(0), new Date().toISOString(), "tts " + r.status).run().catch(() => {});
+    if (!theo && !coach) return deepgramAudio(env, key, text);
     throw new Error("tts " + r.status);
   }
   const audio = new Uint8Array(await r.arrayBuffer());
@@ -85,8 +101,22 @@ export async function lauraVoice(env, origin, res) {
   if (!env.ELEVENLABS_API_KEY || !env.DB || !(res instanceof Response)) return res;
   if (!(res.headers.get("content-type") || "").includes("xml")) return res;
   const down = await env.DB.prepare("SELECT created FROM tts_cache WHERE key = 'down'").first().catch(() => null);
-  if (down && Date.now() - Date.parse(down.created) < 30 * 60e3) return res; // voice account refused lately: basic voice
   let xml = await res.text();
+  if (down && Date.now() - Date.parse(down.created) < 30 * 60e3) {
+    // ElevenLabs refused lately: make each line with the cheap Deepgram voice now, and keep the basic Twilio voice for
+    // any line that isn't ready within 4 seconds, so a call never hears "application error".
+    const found = [...xml.matchAll(/<Say voice="[^"]*" language="[^"]*">([\s\S]*?)<\/Say>/g)];
+    const keys = await Promise.all(found.map(async (m) => {
+      try {
+        const text = unesc(m[1]), key = await ttsKey(env, "\u0001dg:" + text); // own cache key, so Laura's real voice returns once ElevenLabs is back
+        const row = await env.DB.prepare("SELECT length(audio) AS n FROM tts_cache WHERE key = ?").bind(key).first().catch(() => null);
+        if (row && row.n) return key;
+        return await Promise.race([deepgramAudio(env, key, text).then(() => key), new Promise((r) => setTimeout(() => r(null), 4000))]);
+      } catch (e) { return null; }
+    }));
+    found.forEach((m, i) => { if (keys[i]) xml = xml.replace(m[0], `<Play>${origin}/twilio/audio/${keys[i]}.mp3</Play>`); });
+    return new Response(xml, { status: res.status, headers: { "content-type": "text/xml" } });
+  }
   const found = [...xml.matchAll(/<Say voice="[^"]*" language="[^"]*">([\s\S]*?)<\/Say>/g)];
   const keys = await Promise.all(found.map((m) => ttsKey(env, unesc(m[1])).catch(() => null)));
   found.forEach((m, i) => { if (keys[i]) xml = xml.replace(m[0], `<Play>${origin}/twilio/audio/${keys[i]}.mp3</Play>`); });
